@@ -54,6 +54,12 @@ const persistState = (state: PersistedSession) => {
     return
   }
 
+  // Una impersonación vive sólo en memoria: el perfil persistido sigue siendo el
+  // del super admin, que es el que se restaura al recargar.
+  if (state.profile?.impersonator) {
+    return
+  }
+
   try {
     localStorage.setItem(`secure_${STORAGE_KEY}`, JSON.stringify(state))
   } catch (error) {

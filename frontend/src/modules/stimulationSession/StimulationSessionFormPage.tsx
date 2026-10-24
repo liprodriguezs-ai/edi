@@ -1,7 +1,7 @@
 import { PageLoader } from '@/shared/components/PageLoader'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
@@ -19,9 +19,9 @@ import { CollapsibleSection, SuggestField } from '@/modules/stimulationSession/c
 import { MassageGrid } from '@/modules/stimulationSession/components/MassageGrid'
 import { StimulationSessionResource } from '@/modules/stimulationSession/services/StimulationSessionResource'
 import { useStimulationSessionStore } from '@/modules/stimulationSession/store/stimulationSessionStore'
-import { childFullName } from '@/modules/child/schema'
-import { ChildResource } from '@/modules/child/services/ChildResource'
-import type { IChild } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
+import { PatientResource } from '@/modules/patient/services/PatientResource'
+import type { IPatient } from '@/modules/patient/schema'
 import { VisitResource } from '@/modules/visit/services/VisitResource'
 import type { IVisit } from '@/modules/visit/schema'
 import { CrudMode } from '@/shared/enums/CrudMode'
@@ -35,8 +35,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { todayLocalDateString } from '@/shared/utils/dateHelper'
 
 /**
- * REQ-SS-001/002/003 — session form: subject selector (individual child via
- * async search on the child list endpoint, D12; or group), four collapsible
+ * REQ-SS-001/002/003 — session form: subject selector (individual patient via
+ * async search on the patient list endpoint, D12; or group), four collapsible
  * sections (integración, preparación con grid de masaje, actividad central,
  * relajación). Catalogs load on mount of THIS page only (form-open, never
  * list scope).
@@ -48,19 +48,19 @@ export function StimulationSessionFormPage() {
 
   const [entity, setEntity] = useState<IStimulationSession | null>(null)
   const [isLoadingEntity, setIsLoadingEntity] = useState(mode === CrudMode.EDIT)
-  const [selectedChild, setSelectedChild] = useState<IChild | null>(null)
-  const [childVisits, setChildVisits] = useState<IVisit[]>([])
+  const [selectedPatient, setSelectedPatient] = useState<IPatient | null>(null)
+  const [patientVisits, setPatientVisits] = useState<IVisit[]>([])
 
   useEffect(() => {
     if (mode === CrudMode.EDIT && id) {
       setIsLoadingEntity(true)
       const includeParams = {
-        include: 'child,stimulation_group,practitioner,movements,relaxation_zones',
+        include: 'patient,stimulation_group,practitioner,movements,relaxation_zones',
       } as unknown as Partial<StimulationSessionFormValues>
       StimulationSessionResource.show(id, includeParams)
         .then((data) => {
           setEntity(data)
-          if (data.child) setSelectedChild(data.child as unknown as IChild)
+          if (data.patient) setSelectedPatient(data.patient as unknown as IPatient)
         })
         .finally(() => setIsLoadingEntity(false))
     }
@@ -80,8 +80,8 @@ export function StimulationSessionFormPage() {
 
   const defaultValues = useMemo<StimulationSessionFormValues>(
     () => ({
-      subject_type: entity?.stimulation_group_id ? 'group' : 'child',
-      child_id: entity?.child_id ?? '',
+      subject_type: entity?.stimulation_group_id ? 'group' : 'patient',
+      patient_id: entity?.patient_id ?? '',
       stimulation_group_id: entity?.stimulation_group_id ?? '',
       visit_id: entity?.visit_id ?? '',
       session_date: entity?.session_date ?? todayLocalDateString(),
@@ -123,26 +123,26 @@ export function StimulationSessionFormPage() {
   const relaxationField = useFieldArray({ control, name: 'relaxation_zones' })
 
   const subjectType = watch('subject_type')
-  const childId = watch('child_id')
+  const patientId = watch('patient_id')
 
   useEffect(() => {
-    if (subjectType !== 'child' || !childId) {
-      setChildVisits([])
+    if (subjectType !== 'patient' || !patientId) {
+      setPatientVisits([])
       return
     }
     VisitResource.search({
-      filters: [{ field: 'child_id', operator: '=', value: childId }],
+      filters: [{ field: 'patient_id', operator: '=', value: patientId }],
       sort: [{ field: 'visit_date', direction: 'desc' }],
     })
-      .then((response) => setChildVisits(response.data))
-      .catch(() => setChildVisits([]))
-  }, [subjectType, childId])
+      .then((response) => setPatientVisits(response.data))
+      .catch(() => setPatientVisits([]))
+  }, [subjectType, patientId])
 
   const { catalogs, isLoading: isLoadingCatalogs } = useCatalogs({
     [CatalogType.PRACTITIONER_PROFILE]: { _with: 'user' },
     [CatalogType.STIMULATION_GROUP]: { _sort: 'name' },
     [CatalogType.STIMULATION_DYNAMIC]: { _sort: 'name', _filters: { is_active: true } },
-    [CatalogType.BODY_ZONE]: { _sort: 'name', _filters: { is_active: true } },
+    [CatalogType.BODY_ZONE]: { _sort: 'sort_order' },
     [CatalogType.MASSAGE_MOVEMENT]: { _sort: 'name', _filters: { is_active: true } },
     [CatalogType.DIDACTIC_MATERIAL]: { _sort: 'name', _filters: { is_active: true } },
     [CatalogType.SONG]: { _sort: 'name', _filters: { is_active: true } },
@@ -215,11 +215,11 @@ export function StimulationSessionFormPage() {
       >
         <RequiredFieldsLegend />
 
-        <div className="border border-border">
+        <div className="border border-border bg-card">
           <section className="px-4 py-4">
-            <h3 className="mb-4 text-sm font-semibold">Sujeto y datos generales</h3>
+            <h3 className="mb-4 text-[15px] font-semibold tracking-tight">Sujeto y datos generales</h3>
             <FieldGroup>
-              <div className="grid grid-cols-12 gap-4">
+              <FieldGrid>
                 <Field className="col-span-12">
                   <FieldLabel required>Tipo de sesión</FieldLabel>
                   <Controller
@@ -233,7 +233,7 @@ export function StimulationSessionFormPage() {
                         disabled={isSaving}
                       >
                         <label className="flex items-center gap-2 text-sm">
-                          <RadioGroupItem value="child" /> Individual
+                          <RadioGroupItem value="patient" /> Individual
                         </label>
                         <label className="flex items-center gap-2 text-sm">
                           <RadioGroupItem value="group" /> Grupal
@@ -243,30 +243,30 @@ export function StimulationSessionFormPage() {
                   />
                 </Field>
 
-                {subjectType === 'child' ? (
+                {subjectType === 'patient' ? (
                   <>
                     <Field className="col-span-12 sm:col-span-6">
-                      <FieldLabel htmlFor="session-child_id" required>
-                        Niño
+                      <FieldLabel htmlFor="session-patient_id" required>
+                        Paciente
                       </FieldLabel>
                       <Controller
-                        name="child_id"
+                        name="patient_id"
                         control={control}
                         render={({ field }) => (
-                          <SearchSelect<IChild>
-                            id="session-child_id"
+                          <SearchSelect<IPatient>
+                            id="session-patient_id"
                             value={field.value || null}
                             onChange={(v) => field.onChange((v as string | null) ?? '')}
-                            loadOptions={(term) => ChildResource.searchByTerm(term)}
-                            selectedOptions={selectedChild ? [selectedChild] : []}
-                            getOptionLabel={(c) => childFullName(c)}
+                            loadOptions={(term) => PatientResource.searchByTerm(term)}
+                            selectedOptions={selectedPatient ? [selectedPatient] : []}
+                            getOptionLabel={(c) => patientFullName(c)}
                             isDisabled={isSaving}
-                            invalid={Boolean(errors.child_id)}
-                            placeholder="Buscar niño…"
+                            invalid={Boolean(errors.patient_id)}
+                            placeholder="Buscar paciente…"
                           />
                         )}
                       />
-                      <FieldError>{errors.child_id?.message}</FieldError>
+                      <FieldError>{errors.patient_id?.message}</FieldError>
                     </Field>
                     <Field className="col-span-12 sm:col-span-6">
                       <FieldLabel htmlFor="session-visit_id">Visita relacionada (opcional)</FieldLabel>
@@ -278,10 +278,10 @@ export function StimulationSessionFormPage() {
                             id="session-visit_id"
                             value={field.value || null}
                             onChange={(v) => field.onChange((v as string | null) ?? '')}
-                            options={childVisits.map((v) => ({ id: v.id, name: v.receipt_number }))}
+                            options={patientVisits.map((v) => ({ id: v.id, name: v.receipt_number }))}
                             isClearable
-                            isDisabled={isSaving || !childId}
-                            placeholder={childId ? 'Sin visita' : 'Selecciona un niño primero'}
+                            isDisabled={isSaving || !patientId}
+                            placeholder={patientId ? 'Sin visita' : 'Selecciona un paciente primero'}
                           />
                         )}
                       />
@@ -303,12 +303,12 @@ export function StimulationSessionFormPage() {
                           options={catalogs[CatalogType.STIMULATION_GROUP] ?? []}
                           isLoading={isLoadingCatalogs}
                           isDisabled={isSaving}
-                          invalid={Boolean(errors.child_id)}
+                          invalid={Boolean(errors.patient_id)}
                           placeholder="Seleccionar…"
                         />
                       )}
                     />
-                    <FieldError>{errors.child_id?.message}</FieldError>
+                    <FieldError>{errors.patient_id?.message}</FieldError>
                   </Field>
                 )}
 
@@ -350,12 +350,12 @@ export function StimulationSessionFormPage() {
                   />
                   <FieldError>{errors.practitioner_id?.message}</FieldError>
                 </Field>
-              </div>
+              </FieldGrid>
             </FieldGroup>
           </section>
 
         <CollapsibleSection title="Integración" defaultOpen>
-          <div className="grid grid-cols-12 gap-4">
+          <FieldGrid>
             <Field className="col-span-12 sm:col-span-6">
               <FieldLabel htmlFor="session-integration_dynamic_id">Dinámica</FieldLabel>
               <Controller
@@ -389,7 +389,7 @@ export function StimulationSessionFormPage() {
               suggestions={songOptions}
               disabled={isSaving}
             />
-          </div>
+          </FieldGrid>
         </CollapsibleSection>
 
         <CollapsibleSection title="Preparación (masaje)">
@@ -413,7 +413,7 @@ export function StimulationSessionFormPage() {
         </CollapsibleSection>
 
         <CollapsibleSection title="Actividad central">
-          <div className="grid grid-cols-12 gap-4">
+          <FieldGrid>
             <Field className="col-span-12 sm:col-span-6">
               <FieldLabel htmlFor="session-core_stimulation_area_id">Área de estimulación</FieldLabel>
               <Controller
@@ -470,11 +470,11 @@ export function StimulationSessionFormPage() {
               suggestions={songOptions}
               disabled={isSaving}
             />
-          </div>
+          </FieldGrid>
         </CollapsibleSection>
 
         <CollapsibleSection title="Relajación">
-          <div className="grid grid-cols-12 gap-4">
+          <FieldGrid>
             <Field className="col-span-12">
               <FieldLabel>Zonas relajadas</FieldLabel>
               <div className="flex flex-wrap gap-3">
@@ -495,7 +495,7 @@ export function StimulationSessionFormPage() {
               <FieldLabel htmlFor="session-relaxation_notes">Notas</FieldLabel>
               <Textarea id="session-relaxation_notes" disabled={isSaving} {...register('relaxation_notes')} />
             </Field>
-          </div>
+          </FieldGrid>
         </CollapsibleSection>
 
           <section className="border-t border-border px-4 py-6">

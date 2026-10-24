@@ -18,7 +18,6 @@ import { Download } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
 const COLOR_REQUEST = { [CatalogType.RESULT_COLOR]: { _sort: 'sort_order' } }
-const HEALTH_CENTER_REQUEST = { [CatalogType.HEALTH_CENTER]: { _sort: 'name' } }
 
 /**
  * REQ-RPT-006/011 — nominal listing (PII surface, own permission). Same
@@ -31,26 +30,19 @@ export function NominalList() {
   const { entities, pagination, isLoading } = useNominalReportStore()
 
   const [colorFilter, setColorFilter] = useState<string[]>([])
-  const [centerFilter, setCenterFilter] = useState<string[]>([])
 
   const colorCatalog = useLazyCatalogs(useMemo(() => COLOR_REQUEST, []))
-  const centerCatalog = useLazyCatalogs(useMemo(() => HEALTH_CENTER_REQUEST, []))
 
   const applyFilters = useCallback(
-    (next: { color?: string[]; center?: string[] }) => {
+    (next: { color?: string[] }) => {
       const color = next.color ?? colorFilter
-      const center = next.center ?? centerFilter
 
-      const filters: Array<{ field: string; operator: 'in'; value: string[] }> = [
-        color.length > 0 ? { field: 'result_color_id', operator: 'in', value: color } : null,
-        center.length > 0
-          ? { field: 'visit.health_center_id', operator: 'in', value: center }
-          : null,
-      ].filter((f): f is { field: string; operator: 'in'; value: string[] } => f !== null)
+      const filters: Array<{ field: string; operator: 'in'; value: string[] }> =
+        color.length > 0 ? [{ field: 'result_color_id', operator: 'in', value: color }] : []
 
       onSearch({ filters })
     },
-    [colorFilter, centerFilter, onSearch]
+    [colorFilter, onSearch]
   )
 
   return (
@@ -58,7 +50,7 @@ export function NominalList() {
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <PageHeader
           title='Listado nominal'
-          description='Pruebas EDI aplicadas, con datos de identificación del niño'
+          description='Pruebas EDI aplicadas, con datos de identificación del paciente'
         />
         <PermissionGuard permission='report.screening'>
           <Button
@@ -95,20 +87,6 @@ export function NominalList() {
               isLoading={colorCatalog.isLoading}
               onFirstOpen={colorCatalog.enable}
             />
-            <MultiSelectFilter
-              label='Centro de salud'
-              options={(centerCatalog.catalogs[CatalogType.HEALTH_CENTER] ?? []).map((item) => ({
-                value: item.id,
-                label: item.name,
-              }))}
-              value={centerFilter}
-              onChange={(next) => {
-                setCenterFilter(next)
-                applyFilters({ center: next })
-              }}
-              isLoading={centerCatalog.isLoading}
-              onFirstOpen={centerCatalog.enable}
-            />
           </div>
         </SearchList>
 
@@ -124,11 +102,8 @@ export function NominalList() {
               header={
                 <TableHeader>
                   <TableRow>
-                    <TableHead scope='col'>Niño</TableHead>
+                    <TableHead scope='col'>Paciente</TableHead>
                     <TableHead scope='col'>CURP</TableHead>
-                    <TableHead scope='col' className='hidden md:table-cell'>
-                      Centro de salud
-                    </TableHead>
                     <TableHead scope='col'>Fecha de visita</TableHead>
                     <TableHead scope='col'>Color global</TableHead>
                     <TableHead scope='col' className='hidden lg:table-cell'>
@@ -140,14 +115,11 @@ export function NominalList() {
               renderRow={(entity) => (
                 <TableRow key={entity.id}>
                   <TableCell className='font-medium'>
-                    {entity.child
-                      ? `${entity.child.first_name} ${entity.child.last_name_paternal} ${entity.child.last_name_maternal ?? ''}`.trim()
+                    {entity.patient
+                      ? `${entity.patient.first_name} ${entity.patient.last_name_paternal} ${entity.patient.last_name_maternal ?? ''}`.trim()
                       : '—'}
                   </TableCell>
-                  <TableCell className='font-mono'>{entity.child?.curp ?? '—'}</TableCell>
-                  <TableCell className='hidden md:table-cell'>
-                    {entity.visit?.health_center?.name ?? '—'}
-                  </TableCell>
+                  <TableCell className='font-mono'>{entity.patient?.curp ?? '—'}</TableCell>
                   <TableCell className='font-mono tabular-nums'>
                     {displayFormatDate(entity.visit?.visit_date, 'mediumDate')}
                   </TableCell>
@@ -159,13 +131,12 @@ export function NominalList() {
                   </TableCell>
                 </TableRow>
               )}
-              renderCardTitle={(entity) => (entity.child ? entity.child.first_name : '—')}
+              renderCardTitle={(entity) => (entity.patient ? entity.patient.first_name : '—')}
               renderCardFields={(entity) => [
                 {
                   label: 'CURP',
-                  value: <span className='font-mono'>{entity.child?.curp ?? '—'}</span>,
+                  value: <span className='font-mono'>{entity.patient?.curp ?? '—'}</span>,
                 },
-                { label: 'Centro de salud', value: entity.visit?.health_center?.name ?? '—' },
                 {
                   label: 'Color global',
                   value: <ResultColorPill colorKey={entity.result_color?.key} />,

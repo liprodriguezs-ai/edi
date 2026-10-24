@@ -15,7 +15,7 @@ return new class extends Migration
      * official sections (integración, preparación, actividad central,
      * relajación) are column groups, not a generic form engine. Every column
      * is nullable except session_date, practitioner_id and the subject
-     * (REQ-SS-001/002). Subject: exactly one of child_id/stimulation_group_id
+     * (REQ-SS-001/002). Subject: exactly one of patient_id/stimulation_group_id
      * is enforced at the API level (D5); the DB CHECK below is a backstop
      * for at-least-one.
      */
@@ -24,9 +24,9 @@ return new class extends Migration
         Schema::create('stimulation_session', function (Blueprint $table) {
             $table->comment('Early stimulation session (interacción oportuna): concrete record with the four official sections as column groups');
             BaseModel::columns($table, true);
-            $table->uuid('child_id')->nullable()->index()->comment('FK to child (individual session); API enforces exactly one subject (REQ-SS-002)');
+            $table->uuid('patient_id')->nullable()->index()->comment('FK to patient (individual session); API enforces exactly one subject (REQ-SS-002)');
             $table->uuid('stimulation_group_id')->nullable()->index()->comment('FK to stimulation_group (group session)');
-            $table->uuid('visit_id')->nullable()->index()->comment('FK to visit; individual sessions only; must belong to the same child');
+            $table->uuid('visit_id')->nullable()->index()->comment('FK to visit; individual sessions only; must belong to the same patient');
             $table->date('session_date')->comment('Date the session took place (not in the future)');
             $table->uuid('practitioner_id')->index()->comment('FK to practitioner_profile who conducted the session (D6)');
             $table->uuid('integration_dynamic_id')->nullable()->index()->comment('Integration section: FK to tenant catalog stimulation_dynamic');
@@ -42,13 +42,13 @@ return new class extends Migration
             $table->text('observations')->nullable()->comment('General observations of the session');
 
             $table->index(['tenant_id', 'session_date']);
-            $table->index(['tenant_id', 'child_id']);
+            $table->index(['tenant_id', 'patient_id']);
             $table->index(['tenant_id', 'stimulation_group_id']);
         });
 
         DB::statement(
             'ALTER TABLE stimulation_session ADD CONSTRAINT stimulation_session_subject_check '
-            .'CHECK (child_id IS NOT NULL OR stimulation_group_id IS NOT NULL)'
+            .'CHECK (patient_id IS NOT NULL OR stimulation_group_id IS NOT NULL)'
         );
     }
 

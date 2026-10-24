@@ -52,7 +52,7 @@ final class CorrectedAgeCalculatorTest extends TestCase
         return [$tenant, $user->createToken('calc', ['read.corrected_age'])->plainTextToken];
     }
 
-    public function test_premature_child_at_three_months_gets_a_corrected_age_and_group(): void
+    public function test_premature_patient_at_three_months_gets_a_corrected_age_and_group(): void
     {
         [$tenant, $token] = $this->calculatorUser();
 

@@ -6,13 +6,13 @@ namespace Modules\Screening\Services;
 
 use DateTimeImmutable;
 use Illuminate\Support\Collection;
-use Modules\ChildRecord\Models\BirthRecord;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\DevelopmentArea;
 use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\RiskFactor;
 use Modules\Instrument\Models\ScreeningItem;
+use Modules\PatientRecord\Models\BirthRecord;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Screening\Exceptions\ScreeningDomainException;
 use Modules\Screening\Models\Screening;
 use Modules\Screening\Models\ScreeningStatus;
@@ -24,7 +24,7 @@ use Modules\Screening\Support\PerinatalPlausibilityFilter;
 
 /**
  * Draft creation and item bank building (design §5 step 0, REQ-SCR-002/007).
- * Resolves everything server-side: child from visit, frozen version, ages
+ * Resolves everything server-side: patient from visit, frozen version, ages
  * and groups via the engine's own resolvers -- no request field can
  * influence the result (invariant 1).
  */
@@ -42,8 +42,8 @@ final class ScreeningApplicationService
      */
     public function createDraft(array $data): array
     {
-        $visit = Visit::with('child.birth_record')->findOrFail($data['visit_id']);
-        $child = $visit->child;
+        $visit = Visit::with('patient.birth_record')->findOrFail($data['visit_id']);
+        $patient = $visit->patient;
 
         if (Screening::where('visit_id', $visit->id)->exists()) {
             throw ScreeningDomainException::visitAlreadyScreened();
@@ -64,10 +64,10 @@ final class ScreeningApplicationService
 
         $ruleSet = $this->ruleSetProvider->for($version->key);
 
-        $birthDate = new DateTimeImmutable($child->birth_date->toDateString());
+        $birthDate = new DateTimeImmutable($patient->birth_date->toDateString());
         $testDate = new DateTimeImmutable($visit->visit_date->toDateString());
         $gestationalAgeWeeks = PerinatalPlausibilityFilter::gestationalAgeWeeks(
-            $child->birth_record?->gestational_age_weeks
+            $patient->birth_record?->gestational_age_weeks
         );
 
         $ages = $this->ageResolver->resolveAges($birthDate, $testDate, $ruleSet->ageCalculationMode, $gestationalAgeWeeks);
@@ -105,7 +105,7 @@ final class ScreeningApplicationService
 
         $screening = Screening::forceCreate([
             'visit_id' => $visit->id,
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'instrument_version_id' => $version->id,
             'age_group_id' => $chronologicalGroupId,
             'applied_age_group_id' => $appliedGroupId,
@@ -221,7 +221,7 @@ final class ScreeningApplicationService
         return [
             'applied_age_group_code' => $appliedGroupCode,
             'areas' => array_values($areas),
-            'risk_factors' => $this->riskFactorBank($version, $screening->child?->birth_record),
+            'risk_factors' => $this->riskFactorBank($version, $screening->patient?->birth_record),
         ];
     }
 

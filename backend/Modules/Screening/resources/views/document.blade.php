@@ -70,11 +70,11 @@
 
 <table class="grid">
     <tr>
-        <td><div class="k">Niña / Niño</div>
-            {{ trim(($screening->child?->first_name ?? '').' '.($screening->child?->last_name_paternal ?? '').' '.($screening->child?->last_name_maternal ?? '')) ?: '—' }}</td>
-        <td><div class="k">CURP</div>{{ $screening->child?->curp ?: '—' }}</td>
-        <td><div class="k">Sexo</div>{{ $screening->child?->sex?->name ?? '—' }}</td>
-        <td><div class="k">Fecha de nacimiento</div>{{ $date($screening->child?->birth_date) }}</td>
+        <td><div class="k">Paciente</div>
+            {{ trim(($screening->patient?->first_name ?? '').' '.($screening->patient?->last_name_paternal ?? '').' '.($screening->patient?->last_name_maternal ?? '')) ?: '—' }}</td>
+        <td><div class="k">CURP</div>{{ $screening->patient?->curp ?: '—' }}</td>
+        <td><div class="k">Sexo</div>{{ $screening->patient?->sex?->name ?? '—' }}</td>
+        <td><div class="k">Fecha de nacimiento</div>{{ $date($screening->patient?->birth_date) }}</td>
     </tr>
     <tr>
         <td><div class="k">Edad cronológica</div>{{ $screening->chronological_age_days }} días</td>

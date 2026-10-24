@@ -22,7 +22,7 @@ return new class extends Migration
             $table->comment('Massage pair applied in the preparation section of a session: body zone x movement');
             BaseModel::columns($table, true);
             $table->uuid('session_id')->index()->comment('FK to stimulation_session');
-            $table->uuid('body_zone_id')->index()->comment('FK to tenant catalog body_zone');
+            $table->uuid('body_zone_id')->index()->comment('FK to central catalog body_zone');
             $table->uuid('massage_movement_id')->index()->comment('FK to tenant catalog massage_movement');
         });
 

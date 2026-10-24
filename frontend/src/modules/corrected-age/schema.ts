@@ -49,7 +49,7 @@ export type CorrectedAgeResult = {
 
 const REASON_COPY: Record<CorrectedAgeNotApplicableReason, string> = {
   term_birth: 'No aplica: nació a las 37 semanas de gestación o más (embarazo de término).',
-  over_two_years: 'No aplica: el niño tiene 2 años o más.',
+  over_two_years: 'No aplica: el paciente tiene 2 años o más.',
 }
 
 export function notApplicableReasonCopy(reason: CorrectedAgeNotApplicableReason | null): string {

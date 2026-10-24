@@ -6,7 +6,7 @@ use Modules\Nutrition\Services\NutritionalAssessmentService;
 use Modules\Screening\Models\Screening;
 
 /**
- * S5 -- the Prueba EDI somatometry feeds the child's nutritional history.
+ * S5 -- the Prueba EDI somatometry feeds the patient's nutritional history.
  * Registered by NutritionServiceProvider, so the Screening module does not
  * depend on Nutrition.
  */

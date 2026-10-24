@@ -23,7 +23,7 @@ return new class extends Migration
             $table->comment('Applied EDI screening: header, frozen version pointer, server-computed result');
             BaseModel::columns($table, true);
             $table->uuid('visit_id')->index()->comment('FK to visit (one screening per visit, D17)');
-            $table->uuid('child_id')->index()->comment('FK to child (denormalized from visit for history queries)');
+            $table->uuid('patient_id')->index()->comment('FK to patient (denormalized from visit for history queries)');
             $table->uuid('instrument_version_id')->index()->comment('Hard pointer to the version whose rules scored this test; immutable after create');
             $table->uuid('age_group_id')->index()->comment('Chronological age group (FK to age_group)');
             $table->uuid('applied_age_group_id')->index()->comment('Group actually applied after corrected-age substitution');
@@ -54,7 +54,7 @@ return new class extends Migration
         );
 
         DB::statement(
-            'CREATE INDEX screening_tenant_child_idx ON screening (tenant_id, child_id)'
+            'CREATE INDEX screening_tenant_patient_idx ON screening (tenant_id, patient_id)'
         );
 
         DB::statement(
@@ -68,7 +68,7 @@ return new class extends Migration
     public function down(): void
     {
         DB::statement('DROP INDEX IF EXISTS screening_visit_unique');
-        DB::statement('DROP INDEX IF EXISTS screening_tenant_child_idx');
+        DB::statement('DROP INDEX IF EXISTS screening_tenant_patient_idx');
         DB::statement('DROP INDEX IF EXISTS screening_tenant_status_idx');
         Schema::dropIfExists('screening');
     }

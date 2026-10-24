@@ -6,8 +6,8 @@ import { ApiError } from '@/shared/api/apiClient'
  * muestran inline (por eso los endpoints usan `skipPermissionsModal`).
  */
 const BILLING_ERROR_MESSAGES: Record<string, string> = {
-  contact_sales: 'Este volumen necesita un plan a la medida. Contacta al equipo de ventas para continuar.',
-  not_account_owner: 'Solo el propietario de la cuenta de la organización puede realizar esta acción.',
+  not_account_owner:
+    'Solo el propietario de la cuenta de la organización puede realizar esta acción.',
   already_subscribed: 'La organización ya tiene una suscripción activa para este paquete.',
 }
 
@@ -16,7 +16,10 @@ const BILLING_ERROR_MESSAGES: Record<string, string> = {
  * Prioriza el `message` del backend (suele venir contextualizado, ej. owner
  * ambiguo), luego el mapa por código, y por último un texto genérico.
  */
-export function resolveBillingError(error: unknown, fallback = 'No se pudo completar la operación. Inténtalo de nuevo.'): string {
+export function resolveBillingError(
+  error: unknown,
+  fallback = 'No se pudo completar la operación. Inténtalo de nuevo.'
+): string {
   if (error instanceof ApiError) {
     const code = error.payload?.code
     if (error.payload?.message) {

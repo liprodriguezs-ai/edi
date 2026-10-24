@@ -15,9 +15,10 @@ use Modules\Appointment\Exceptions\AppointmentDomainException;
 use Modules\Appointment\Models\Appointment;
 use Modules\Appointment\Models\AppointmentStatus;
 use Modules\Appointment\Models\AppointmentType;
-use Modules\ChildRecord\Services\VisitService;
 use Modules\Clinic\Models\PractitionerProfile;
+use Modules\Clinic\Services\CurrentHealthCenter;
 use Modules\FollowUp\Models\FollowUp;
+use Modules\PatientRecord\Services\VisitService;
 use QCH\Core\Support\TenantTime;
 
 /**
@@ -43,7 +44,7 @@ final class AppointmentLifecycleService
      */
     public function book(array $data): Appointment
     {
-        $this->assertFollowUpBelongsToChild($data['follow_up_id'] ?? null, $data['child_id']);
+        $this->assertFollowUpBelongsToPatient($data['follow_up_id'] ?? null, $data['patient_id']);
 
         $start = Carbon::parse($data['starts_at']);
 
@@ -115,21 +116,21 @@ final class AppointmentLifecycleService
      */
     private function notifyArrival(Appointment $appointment): void
     {
-        $appointment->loadMissing(['child', 'practitioner']);
+        $appointment->loadMissing(['patient', 'practitioner']);
         $userId = $appointment->practitioner?->user_id;
 
         if ($userId === null) {
             return;
         }
 
-        $childName = trim((string) $appointment->child?->first_name.' '.(string) $appointment->child?->last_name_paternal);
+        $patientName = trim((string) $appointment->patient?->first_name.' '.(string) $appointment->patient?->last_name_paternal);
 
         $this->notifyEvent(
             'appointment.arrived',
             [$userId],
-            ['child' => $childName],
+            ['patient' => $patientName],
             'Paciente en espera',
-            '{child} llegó y está en la sala de espera.',
+            '{patient} llegó y está en la sala de espera.',
             ['category' => NotificationCategory::APPOINTMENT, 'click_action' => '/agenda'],
         );
     }
@@ -149,7 +150,7 @@ final class AppointmentLifecycleService
 
             $now = now();
             $visit = $this->visitService->create([
-                'child_id' => $locked->child_id,
+                'patient_id' => $locked->patient_id,
                 'health_center_id' => $locked->health_center_id,
                 'practitioner_id' => $locked->practitioner_id,
                 'visit_date' => TenantTime::today(),
@@ -239,7 +240,7 @@ final class AppointmentLifecycleService
     /**
      * S8 -- end-of-day close: every scheduled|confirmed appointment of the given
      * clinic day whose start already passed becomes no_show. Arrived ones are
-     * left alone (the child is still in the waiting room).
+     * left alone (the patient is still in the waiting room).
      *
      * @return int number of appointments closed
      */
@@ -288,12 +289,12 @@ final class AppointmentLifecycleService
      */
     private function persistNew(array $data, array $lifecycle): Appointment
     {
-        $healthCenterId = $this->healthCenterFor($data);
+        $healthCenterId = $this->healthCenterFor();
 
         return DB::transaction(function () use ($data, $lifecycle, $healthCenterId): Appointment {
             $appointment = new Appointment;
             $appointment->fill([
-                'child_id' => $data['child_id'],
+                'patient_id' => $data['patient_id'],
                 'practitioner_id' => $data['practitioner_id'],
                 'health_center_id' => $healthCenterId,
                 'appointment_type_id' => $data['appointment_type_id'],
@@ -307,23 +308,12 @@ final class AppointmentLifecycleService
     }
 
     /**
-     * The appointment happens where the practitioner works. A client-sent center
-     * is accepted only when it IS the practitioner's center.
-     *
-     * @param  array<string, mixed>  $data
+     * For now the organization has a single health center; every appointment
+     * happens there.
      */
-    private function healthCenterFor(array $data): ?string
+    private function healthCenterFor(): string
     {
-        $practitionerCenter = PractitionerProfile::query()->whereKey($data['practitioner_id'])->value('health_center_id');
-        $requested = $data['health_center_id'] ?? null;
-
-        if ($requested !== null && $practitionerCenter !== null && $requested !== $practitionerCenter) {
-            throw ValidationException::withMessages([
-                'health_center_id' => 'El profesional no atiende en ese centro de salud.',
-            ]);
-        }
-
-        return $requested ?? $practitionerCenter;
+        return app(CurrentHealthCenter::class)->id();
     }
 
     /**
@@ -382,9 +372,9 @@ final class AppointmentLifecycleService
         }
     }
 
-    private function assertFollowUpBelongsToChild(?string $followUpId, string $childId): void
+    private function assertFollowUpBelongsToPatient(?string $followUpId, string $patientId): void
     {
-        if ($followUpId !== null && FollowUp::query()->whereKey($followUpId)->value('child_id') !== $childId) {
+        if ($followUpId !== null && FollowUp::query()->whereKey($followUpId)->value('patient_id') !== $patientId) {
             throw AppointmentDomainException::followUpMismatch();
         }
     }

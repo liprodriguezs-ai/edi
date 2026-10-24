@@ -63,7 +63,7 @@ function screening(overrides: Partial<IScreening> = {}): IScreening {
   return {
     id: 's-1',
     visit_id: 'v-1',
-    child_id: 'c-1',
+    patient_id: 'c-1',
     instrument_version_id: 'iv-1',
     age_group_id: 'g-3',
     applied_age_group_id: 'g-3',
@@ -86,7 +86,7 @@ function screening(overrides: Partial<IScreening> = {}): IScreening {
     previous_result_color_id: null,
     notes: null,
     screening_status: { id: 'st-draft', key: 'draft', name: 'Borrador' },
-    child: { id: 'c-1', first_name: 'Ana', last_name_paternal: 'Pérez' },
+    patient: { id: 'c-1', first_name: 'Ana', last_name_paternal: 'Pérez' },
     ...overrides,
   }
 }
@@ -211,12 +211,12 @@ describe('ScreeningApplyPage — capture flow', () => {
     expect(screen.getByRole('button', { name: 'Revisar y calificar' })).toBeInTheDocument()
   })
 
-  it('goes back to the tests of the child record', async () => {
+  it('goes back to the tests of the patient record', async () => {
     renderResume()
 
     expect(await screen.findByRole('link', { name: /Volver al expediente/ })).toHaveAttribute(
       'href',
-      '/child/c-1?tab=pruebas'
+      '/patient/c-1?tab=pruebas'
     )
   })
 })

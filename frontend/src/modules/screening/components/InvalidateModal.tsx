@@ -46,7 +46,7 @@ export function InvalidateModal({ screeningId, onClose, onDone }: InvalidateModa
     <ConfirmDialog
       isOpen
       title="Anular prueba"
-      description="Úsalo si la prueba se capturó por error (por ejemplo, a otro niño). Queda marcada como anulada y no se puede deshacer."
+      description="Úsalo si la prueba se capturó por error (por ejemplo, a otro paciente). Queda marcada como anulada y no se puede deshacer."
       confirmLabel="Anular prueba"
       destructive
       loadingLabel="Anulando…"

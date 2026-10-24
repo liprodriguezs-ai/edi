@@ -5,18 +5,18 @@ import { useQuery } from '@tanstack/react-query'
 const HISTORY_LIMIT = 100
 
 export const nutritionQueryKeys = {
-  child: (childId: string) => ['nutritional_assessment', 'child', childId] as const,
+  patient: (patientId: string) => ['nutritional_assessment', 'patient', patientId] as const,
   screening: (screeningId: string, measuresKey = '') =>
     ['nutritional_assessment', 'screening', screeningId, measuresKey] as const,
 }
 
-/** Historial de mediciones del niño, la más reciente primero. */
-export function useChildNutritionalAssessments(childId: string) {
+/** Historial de mediciones del paciente, la más reciente primero. */
+export function usePatientNutritionalAssessments(patientId: string) {
   return useQuery({
-    queryKey: nutritionQueryKeys.child(childId),
+    queryKey: nutritionQueryKeys.patient(patientId),
     queryFn: async (): Promise<INutritionalAssessment[]> => {
       const response = await NutritionalAssessmentResource.search({
-        filters: [{ field: 'child_id', operator: '=', value: childId }],
+        filters: [{ field: 'patient_id', operator: '=', value: patientId }],
         sort: [
           { field: 'measured_on', direction: 'desc' },
           { field: 'created_at', direction: 'desc' },

@@ -8,19 +8,19 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { ChildReportFilters } from '@/modules/reports/components/ChildReportFilters'
+import { PatientReportFilters } from '@/modules/reports/components/PatientReportFilters'
 import { ExportExcelButton } from '@/modules/reports/components/ExportExcelButton'
 import {
   NutritionCells,
   ScreeningCells,
   STICKY_CELL,
 } from '@/modules/reports/components/ReportCells'
-import { useChildReportExport } from '@/modules/reports/hooks/useChildReportExport'
-import { useEdiConcentrateList } from '@/modules/reports/hooks/useChildReportLists'
+import { usePatientReportExport } from '@/modules/reports/hooks/usePatientReportExport'
+import { useEdiConcentrateList } from '@/modules/reports/hooks/usePatientReportLists'
 import { impactAxesFromMeta } from '@/modules/reports/schema'
-import { EdiConcentrateResource } from '@/modules/reports/services/ChildReportResource'
+import { EdiConcentrateResource } from '@/modules/reports/services/PatientReportResource'
 import { formatMonthYear } from '@/modules/reports/utils/reportFormat'
-import { useEdiConcentrateStore } from '@/modules/reports/store/childReportStores'
+import { useEdiConcentrateStore } from '@/modules/reports/store/patientReportStores'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { TableEmptyState } from '@/shared/components/molecules/TableEmptyState'
 import { TableLoadingState } from '@/shared/components/molecules/TableLoadingState'
@@ -31,7 +31,7 @@ import { Panel } from '@/shared/components/molecules/Panel'
 const GROUP_HEAD = 'text-center border-x'
 
 /**
- * S4(a) — "Concentrado EDI" (legacy /censos/edi-resumen): one row per child
+ * S4(a) — "Concentrado EDI" (legacy /censos/edi-resumen): one row per patient
  * with the previous and the last Prueba EDI, the axes with impact, the
  * latest nutritional status, caregiver and next evaluation.
  */
@@ -42,7 +42,7 @@ export function EdiConcentratePage() {
   const entities = useEdiConcentrateStore((s) => s.entities)
   const pagination = useEdiConcentrateStore((s) => s.pagination)
   const isLoading = useEdiConcentrateStore((s) => s.isLoading)
-  const { onExport, isExporting } = useChildReportExport(
+  const { onExport, isExporting } = usePatientReportExport(
     EdiConcentrateResource,
     paramsSearch,
     'Concentrado EDI'
@@ -53,7 +53,7 @@ export function EdiConcentratePage() {
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <PageHeader
           title='Concentrado EDI'
-          description='Prueba EDI anterior y última por niño, ejes con impacto y estado nutricional'
+          description='Prueba EDI anterior y última por paciente, ejes con impacto y estado nutricional'
         />
         <ExportExcelButton
           permission='report.edi_concentrate'
@@ -63,7 +63,7 @@ export function EdiConcentratePage() {
       </div>
 
       <section className='space-y-6'>
-        <ChildReportFilters paramsSearch={paramsSearch} onSearch={onSearch} onReset={onReset} />
+        <PatientReportFilters paramsSearch={paramsSearch} onSearch={onSearch} onReset={onReset} />
 
         {isLoading ? (
           <TableLoadingState />
@@ -71,7 +71,7 @@ export function EdiConcentratePage() {
           <TableEmptyState
             icon='search'
             title='Sin pruebas EDI para mostrar'
-            description='No hay niños con una Prueba EDI calificada que coincidan con los filtros.'
+            description='No hay pacientes con una Prueba EDI calificada que coincidan con los filtros.'
           />
         ) : (
           <>
@@ -80,13 +80,10 @@ export function EdiConcentratePage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead rowSpan={2} scope='col' className={cn(STICKY_CELL, 'min-w-56')}>
-                      Niño
+                      Paciente
                     </TableHead>
                     <TableHead rowSpan={2} scope='col'>
                       Elaboró
-                    </TableHead>
-                    <TableHead rowSpan={2} scope='col'>
-                      Centro de salud
                     </TableHead>
                     <TableHead rowSpan={2} scope='col'>
                       Fecha de nacimiento
@@ -164,13 +161,12 @@ export function EdiConcentratePage() {
                   {entities.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className={cn(STICKY_CELL, 'font-medium')}>
-                        <div>{row.child_name}</div>
+                        <div>{row.patient_name}</div>
                         <div className='font-mono text-xs text-muted-foreground'>
-                          {row.curp ?? row.external_id ?? ''}
+                          No. Exp. {row.record_number}{row.curp ? ` · ${row.curp}` : null}
                         </div>
                       </TableCell>
                       <TableCell>{row.evaluator_name ?? '—'}</TableCell>
-                      <TableCell>{row.health_center_name ?? '—'}</TableCell>
                       <TableCell className='font-mono tabular-nums whitespace-nowrap'>
                         {displayFormatDate(row.birth_date, 'mediumDate')}
                       </TableCell>

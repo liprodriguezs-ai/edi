@@ -26,8 +26,8 @@ const relaxationZoneSchema = z.object({
  */
 export const stimulationSessionFormSchema = z
   .object({
-    subject_type: z.enum(['child', 'group']),
-    child_id: z.string().optional(),
+    subject_type: z.enum(['patient', 'group']),
+    patient_id: z.string().optional(),
     stimulation_group_id: z.string().optional(),
     visit_id: z.string().optional(),
     session_date: z.string().min(1, 'La fecha de la sesión es requerida'),
@@ -46,9 +46,9 @@ export const stimulationSessionFormSchema = z
     movements: z.array(movementSchema),
     relaxation_zones: z.array(relaxationZoneSchema),
   })
-  .refine((v) => (v.subject_type === 'child' ? Boolean(v.child_id) : Boolean(v.stimulation_group_id)), {
-    message: 'Selecciona un niño o un grupo',
-    path: ['child_id'],
+  .refine((v) => (v.subject_type === 'patient' ? Boolean(v.patient_id) : Boolean(v.stimulation_group_id)), {
+    message: 'Selecciona un paciente o un grupo',
+    path: ['patient_id'],
   })
   .refine(
     (v) => {
@@ -105,8 +105,8 @@ export function buildSessionPayload(values: StimulationSessionFormValues): Recor
     relaxation_zones: values.relaxation_zones,
   }
 
-  if (values.subject_type === 'child') {
-    payload.child_id = values.child_id
+  if (values.subject_type === 'patient') {
+    payload.patient_id = values.patient_id
   } else {
     payload.stimulation_group_id = values.stimulation_group_id
   }
@@ -122,7 +122,7 @@ export function buildSessionPayload(values: StimulationSessionFormValues): Recor
 }
 
 export interface IStimulationSession extends IEntity {
-  child_id?: string | null
+  patient_id?: string | null
   stimulation_group_id?: string | null
   visit_id?: string | null
   session_date: string
@@ -140,7 +140,7 @@ export interface IStimulationSession extends IEntity {
   observations?: string | null
   movements?: IStimulationSessionMovement[]
   relaxation_zones?: IStimulationRelaxationZone[]
-  child?: {
+  patient?: {
     id: string
     first_name: string
     last_name_paternal: string

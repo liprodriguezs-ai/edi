@@ -1,5 +1,6 @@
 import { AccessDeniedPage } from '@/app/AccessDeniedPage'
 import { DashboardLayout } from '@/app/layout/DashboardLayout'
+import { FullWidthRoute } from '@/app/router/FullWidthRoute'
 import { HomeRedirect } from '@/app/router/HomeRedirect'
 import { OnboardingGuard } from '@/app/router/OnboardingGuard'
 import { PermissionRoute } from '@/app/router/PermissionRoute'
@@ -29,12 +30,6 @@ const SelectPlanPage = lazy(() =>
   import('@/modules/checkoutSubscription/SelectPlanPage').then((m) => ({
     default: m.SelectPlanPage,
   }))
-)
-const CompanyListPage = lazy(() =>
-  import('@/modules/company/CompanyListPage').then((m) => ({ default: m.CompanyListPage }))
-)
-const CompanyMePage = lazy(() =>
-  import('@/modules/company/me/CompanyMePage').then((m) => ({ default: m.CompanyMePage }))
 )
 const DashboardPage = lazy(() =>
   import('@/modules/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
@@ -68,9 +63,9 @@ const UserListPage = lazy(() =>
   import('@/modules/user/UserListPage').then((m) => ({ default: m.UserListPage }))
 )
 // Catálogos EDI
-const HealthCenterListPage = lazy(() =>
-  import('@/modules/healthCenter/HealthCenterListPage').then((m) => ({
-    default: m.HealthCenterListPage,
+const MyHealthCenterPage = lazy(() =>
+  import('@/modules/healthCenter/me/MyHealthCenterPage').then((m) => ({
+    default: m.MyHealthCenterPage,
   }))
 )
 const PractitionerListPage = lazy(() =>
@@ -78,14 +73,14 @@ const PractitionerListPage = lazy(() =>
     default: m.PractitionerListPage,
   }))
 )
-const ChildListPage = lazy(() =>
-  import('@/modules/child/ChildListPage').then((m) => ({ default: m.ChildListPage }))
+const PatientListPage = lazy(() =>
+  import('@/modules/patient/PatientListPage').then((m) => ({ default: m.PatientListPage }))
 )
-const ChildFormPage = lazy(() =>
-  import('@/modules/child/ChildFormPage').then((m) => ({ default: m.ChildFormPage }))
+const PatientFormPage = lazy(() =>
+  import('@/modules/patient/PatientFormPage').then((m) => ({ default: m.PatientFormPage }))
 )
-const ChildDetailPage = lazy(() =>
-  import('@/modules/child/ChildDetailPage').then((m) => ({ default: m.ChildDetailPage }))
+const PatientDetailPage = lazy(() =>
+  import('@/modules/patient/PatientDetailPage').then((m) => ({ default: m.PatientDetailPage }))
 )
 const VisitListPage = lazy(() =>
   import('@/modules/visit/VisitListPage').then((m) => ({ default: m.VisitListPage }))
@@ -95,12 +90,6 @@ const AgendaPage = lazy(() =>
 )
 const CaregiverRelationshipPage = lazy(() =>
   import('@/modules/catalogs/pages').then((m) => ({ default: m.CaregiverRelationshipPage }))
-)
-const EducationLevelPage = lazy(() =>
-  import('@/modules/catalogs/pages').then((m) => ({ default: m.EducationLevelPage }))
-)
-const OccupationPage = lazy(() =>
-  import('@/modules/catalogs/pages').then((m) => ({ default: m.OccupationPage }))
 )
 // Instrumento EDI (inspector read-only)
 const InstrumentVersionListPage = lazy(() =>
@@ -154,9 +143,6 @@ const AttendanceSheetPage = lazy(() =>
 const StimulationDynamicPage = lazy(() =>
   import('@/modules/catalogs/pages').then((m) => ({ default: m.StimulationDynamicPage }))
 )
-const BodyZonePage = lazy(() =>
-  import('@/modules/catalogs/pages').then((m) => ({ default: m.BodyZonePage }))
-)
 const MassageMovementPage = lazy(() =>
   import('@/modules/catalogs/pages').then((m) => ({ default: m.MassageMovementPage }))
 )
@@ -199,26 +185,22 @@ const GeneralReportPage = lazy(() =>
 const CorrectedAgePage = lazy(() =>
   import('@/modules/corrected-age/CorrectedAgePage').then((m) => ({ default: m.CorrectedAgePage }))
 )
-// Paquetería — módulo principal + catálogos
-// Incidencias — módulo principal + catálogos
-// Housing
 const UserProfileListPage = lazy(() =>
   import('@/modules/userProfile/UserProfileListPage').then((m) => ({
     default: m.UserProfileListPage,
   }))
 )
-// Tesorería
 // Reportes, configuración y notificaciones
+const NotificationConfigPage = lazy(() =>
+  import('@/modules/notification/NotificationConfigPage').then((m) => ({
+    default: m.NotificationConfigPage,
+  }))
+)
 const NotificationListPage = lazy(() =>
   import('@/modules/notification/NotificationListPage').then((m) => ({
     default: m.NotificationListPage,
   }))
 )
-// Comunicación y accesos
-// Proveedores y proyectos
-// Amenidades
-// Tableros contables
-// Cobranza
 function App() {
   return (
     <RouteErrorBoundary>
@@ -253,8 +235,8 @@ function App() {
 
           {/*
         Activación de invitación: ruta NEUTRA (accesible con o sin sesión). Una
-        persona con cuenta existente puede llegar ya logueada para unirse a una
-        nueva unidad; por eso NO va bajo PublicOnlyRoute (redirige autenticados).
+        persona con cuenta existente puede llegar ya logueada para unirse a otra
+        organización; por eso NO va bajo PublicOnlyRoute (redirige autenticados).
       */}
           <Route
             path='/auth/accept-invitation/:token'
@@ -293,10 +275,8 @@ function App() {
                     <Route path='/dashboard' element={<DashboardPage />} />
                   </Route>
                 </Route>
-                <Route path='/company/me' element={<CompanyMePage />} />
-                <Route element={<PermissionRoute permissionEntity='company' />}>
-                  <Route path='/company' element={<CompanyListPage />} />
-                </Route>
+                {/* Company is gone: old links land on the single health center. */}
+                <Route path='/company/me' element={<Navigate to='/my-center' replace />} />
 
                 <Route element={<PermissionRoute permissionEntity='user' />}>
                   <Route path='/user' element={<UserListPage />} />
@@ -308,6 +288,9 @@ function App() {
 
                 <Route path='/subscription' element={<SubscriptionPage />} />
                 <Route path='/notification-preferences' element={<NotificationPreferencesPage />} />
+                <Route element={<PermissionRoute permission='read.setting' />}>
+                  <Route path='/notification-settings' element={<NotificationConfigPage />} />
+                </Route>
 
                 <Route element={<PermissionRoute permissionEntity='billing_package' />}>
                   <Route path='/billing-package' element={<BillingPackageListPage />} />
@@ -326,41 +309,41 @@ function App() {
                   <Route path='/audit' element={<AuditListPage />} />
                 </Route>
 
-                {/* Clinic + ChildRecord (edi-clinic-and-child-registry) */}
+                {/* Clinic + PatientRecord (edi-clinic-and-patient-registry) */}
                 <Route element={<PermissionRoute permissionEntity='health_center' />}>
-                  <Route path='/health-center' element={<HealthCenterListPage />} />
+                  <Route path='/my-center' element={<MyHealthCenterPage />} />
+                  <Route path='/health-center' element={<Navigate to='/my-center' replace />} />
                 </Route>
                 <Route element={<PermissionRoute permissionEntity='practitioner_profile' />}>
                   <Route path='/practitioner' element={<PractitionerListPage />} />
                 </Route>
-                <Route element={<PermissionRoute permissionEntity='child' />}>
-                  <Route path='/child' element={<ChildListPage />} />
-                  <Route path='/child/new' element={<ChildFormPage />} />
-                  <Route path='/child/:id' element={<ChildDetailPage />} />
-                  <Route path='/child/:id/edit' element={<ChildFormPage />} />
+                <Route element={<PermissionRoute permissionEntity='patient' />}>
+                  <Route path='/patient' element={<PatientListPage />} />
+                  <Route path='/patient/new' element={<PatientFormPage />} />
+                  <Route path='/patient/:id' element={<PatientDetailPage />} />
+                  <Route path='/patient/:id/edit' element={<PatientFormPage />} />
                 </Route>
                 <Route element={<PermissionRoute permissionEntity='visit' />}>
                   <Route path='/visit' element={<VisitListPage />} />
                 </Route>
                 {/* Agenda (odd/tasks/edi-agenda.md) */}
                 <Route element={<PermissionRoute permissionEntity='appointment' />}>
-                  <Route path='/agenda' element={<AgendaPage />} />
+                  <Route element={<FullWidthRoute />}>
+                    <Route path='/agenda' element={<AgendaPage />} />
+                  </Route>
                 </Route>
                 <Route element={<PermissionRoute permissionEntity='caregiver_relationship' />}>
                   <Route path='/caregiver-relationship' element={<CaregiverRelationshipPage />} />
-                </Route>
-                <Route element={<PermissionRoute permissionEntity='education_level' />}>
-                  <Route path='/education-level' element={<EducationLevelPage />} />
-                </Route>
-                <Route element={<PermissionRoute permissionEntity='occupation' />}>
-                  <Route path='/occupation' element={<OccupationPage />} />
                 </Route>
                 <Route element={<PermissionRoute permissionEntity='instrument' />}>
                   <Route path='/instrument' element={<InstrumentVersionListPage />} />
                   <Route path='/instrument/:id' element={<InstrumentVersionDetailPage />} />
                 </Route>
                 <Route element={<PermissionRoute permissionEntity='screening' />}>
-                  <Route path='/screening' element={<ScreeningListPage />} />
+                  {/* Prueba EDI vive en el grupo Reportes del menú */}
+                  <Route element={<FullWidthRoute />}>
+                    <Route path='/screening' element={<ScreeningListPage />} />
+                  </Route>
                   <Route path='/screening/:id' element={<ScreeningDetailPage />} />
                   <Route path='/screening/apply/:visitId' element={<ScreeningApplyPage />} />
                   <Route path='/screening/:id/apply' element={<ScreeningApplyPage />} />
@@ -386,9 +369,6 @@ function App() {
                 <Route element={<PermissionRoute permissionEntity='stimulation_dynamic' />}>
                   <Route path='/stimulation-dynamic' element={<StimulationDynamicPage />} />
                 </Route>
-                <Route element={<PermissionRoute permissionEntity='body_zone' />}>
-                  <Route path='/body-zone' element={<BodyZonePage />} />
-                </Route>
                 <Route element={<PermissionRoute permissionEntity='massage_movement' />}>
                   <Route path='/massage-movement' element={<MassageMovementPage />} />
                 </Route>
@@ -411,20 +391,23 @@ function App() {
                   <Route path='/referral-specialty' element={<ReferralSpecialtyPage />} />
                 </Route>
 
-                {/* Reportes e indicadores (edi-reports-and-indicators) */}
-                <Route element={<PermissionRoute permissionEntity='screening_indicator' />}>
-                  <Route path='/reports/indicators' element={<IndicatorDashboardPage />} />
-                </Route>
-                <Route element={<PermissionRoute permissionEntity='nominal_report' />}>
-                  <Route path='/reports/nominal' element={<NominalListPage />} />
-                </Route>
+                {/* Los reportes usan todo el ancho de la pantalla */}
+                <Route element={<FullWidthRoute />}>
+                  {/* Reportes e indicadores (edi-reports-and-indicators) */}
+                  <Route element={<PermissionRoute permissionEntity='screening_indicator' />}>
+                    <Route path='/reports/indicators' element={<IndicatorDashboardPage />} />
+                  </Route>
+                  <Route element={<PermissionRoute permissionEntity='nominal_report' />}>
+                    <Route path='/reports/nominal' element={<NominalListPage />} />
+                  </Route>
 
-                {/* Concentrado EDI y Reporte general (edi-legacy-parity, S4) */}
-                <Route element={<PermissionRoute permissionEntity='edi_concentrate' />}>
-                  <Route path='/reports/edi-concentrate' element={<EdiConcentratePage />} />
-                </Route>
-                <Route element={<PermissionRoute permissionEntity='general_report' />}>
-                  <Route path='/reports/general' element={<GeneralReportPage />} />
+                  {/* Concentrado EDI y Reporte general (edi-legacy-parity, S4) */}
+                  <Route element={<PermissionRoute permissionEntity='edi_concentrate' />}>
+                    <Route path='/reports/edi-concentrate' element={<EdiConcentratePage />} />
+                  </Route>
+                  <Route element={<PermissionRoute permissionEntity='general_report' />}>
+                    <Route path='/reports/general' element={<GeneralReportPage />} />
+                  </Route>
                 </Route>
 
                 {/* Edad corregida (edi-legacy-parity, S6) */}

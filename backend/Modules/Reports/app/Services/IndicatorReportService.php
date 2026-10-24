@@ -35,7 +35,7 @@ class IndicatorReportService
             'health_center_id' => $healthCenterId,
             'screenings_applied' => $row['screenings_applied'],
             'screenings_completed' => $row['screenings_completed'],
-            'children_screened' => $row['children_screened'],
+            'patients_screened' => $row['patients_screened'],
             'result_green_count' => $row['result_green_count'],
             'result_yellow_count' => $row['result_yellow_count'],
             'result_red_count' => $row['result_red_count'],
@@ -145,7 +145,7 @@ class IndicatorReportService
         return [
             'screenings_applied' => $snapshot->screenings_applied,
             'screenings_completed' => $snapshot->screenings_completed,
-            'children_screened' => $snapshot->children_screened,
+            'patients_screened' => $snapshot->patients_screened,
             'result_green_count' => $snapshot->result_green_count,
             'result_yellow_count' => $snapshot->result_yellow_count,
             'result_red_count' => $snapshot->result_red_count,
@@ -184,7 +184,7 @@ class IndicatorReportService
         return [
             'screenings_applied' => 0,
             'screenings_completed' => 0,
-            'children_screened' => 0,
+            'patients_screened' => 0,
             'result_green_count' => 0,
             'result_yellow_count' => 0,
             'result_red_count' => 0,

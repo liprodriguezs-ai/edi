@@ -28,8 +28,8 @@ export function useOnboardingChecklist(): UseOnboardingChecklistResult {
     queryKey: ONBOARDING_CHECKLIST_QUERY_KEY,
     queryFn: fetchChecklist,
     enabled: isAdmin,
-    // El avance depende de datos creados en otros módulos (torres, unidades,
-    // residentes, etc.). Refetcheamos al volver al dashboard o al reenfocar la
+    // El avance depende de datos creados en otros módulos (usuarios, pacientes,
+    // configuración, etc.). Refetcheamos al volver al dashboard o al reenfocar la
     // ventana para que el progreso refleje lo recién registrado, no el caché.
     staleTime: 30 * 1000,
     refetchOnMount: 'always',

@@ -8,8 +8,7 @@ use Illuminate\Validation\ValidationException;
  * Catálogos tenant-scoped con filas "de sistema".
  *
  * Una fila cuyo `key` no es null es requerida por lógica del backend (default
- * de un flujo automático: avisos de mesa directiva, conceptos de proyecto,
- * etc.). El mecanismo garantiza:
+ * de un flujo automático, p. ej. un estatus o tipo por omisión). El mecanismo garantiza:
  *
  *  - Resolución estable por (tenant, key): idOfKey() TRUENA si la fila falta
  *    (jamás insertar un null silencioso); findByKey() para side-effects

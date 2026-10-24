@@ -67,6 +67,10 @@ return [
     // §5.4.3 — persistent session lasts 30 days without activity (renewed on use).
     'expiration_refresh_minutes' => (int) env('SANCTUM_EXPIRATION_REFRESH_MINUTES', 43200),
 
+    // Super-admin impersonation: access-only token, no refresh. When it expires
+    // the client drops back to the admin's own session.
+    'expiration_impersonation_minutes' => (int) env('SANCTUM_EXPIRATION_IMPERSONATION_MINUTES', 60),
+
     /*
     |--------------------------------------------------------------------------
     | Refresh Token Cookie (httpOnly, secure storage)

@@ -40,7 +40,7 @@ final class ForgedResultIsIgnoredTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $forgedGreenId = ResultColor::GREEN;
 

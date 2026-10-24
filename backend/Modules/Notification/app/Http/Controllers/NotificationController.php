@@ -35,7 +35,7 @@ class NotificationController extends Controller
      * Read is open to every member (§17.2), but without the real
      * read.notification ability the listing is limited to the notifications
      * the user actually received (own notification_user rows) — broadcast
-     * content of other units (amounts, receipt numbers) must not leak.
+     * content addressed to other members must not leak.
      */
     protected function buildFetchQuery(Request $request, array $requestedRelations): Builder
     {

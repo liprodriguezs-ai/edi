@@ -59,7 +59,7 @@ final class NutritionalStatusClassifierTest extends TestCase
         $this->assertSame('no_reference', $this->classifier->classify('male', 12, 9700, 440)['weight_for_height']);
     }
 
-    public function test_children_older_than_60_months_have_no_reference(): void
+    public function test_patients_older_than_60_months_have_no_reference(): void
     {
         $this->assertSame([
             'weight_for_height' => 'no_reference',

@@ -1,4 +1,3 @@
-import type { ICompany } from '@/modules/company/schema'
 import { CrudMode } from '@/shared/enums/CrudMode'
 
 export interface IPaginationMeta {
@@ -37,7 +36,6 @@ export interface IEntity {
   deleted_at?: string | null
   media?: IMedia[]
   tenant_id?: string
-  company?: ICompany
   _method?: string
   [key: string]: unknown
 }
@@ -84,15 +82,6 @@ export enum ERoleUserSlug {
   ADMINISTRATOR = 'administrator',
   /** Recepción: opera la agenda sin poderes clínicos (odd/tasks/edi-agenda.md S14). */
   ASSISTANT = 'assistant',
-  PRESIDENT = 'president',
-  TREASURER = 'treasurer',
-  SECRETARY = 'secretary',
-  VOCAL = 'vocal',
-  OVERSIGHT_COMMITTEE = 'oversight_committee',
-  SECURITY = 'security',
-  OPERATIONS_STAFF = 'operations_staff',
-  RESIDENT = 'resident',
-  RENTER = 'renter',
 }
 
 export const roleRoutes: Record<ERoleUserSlug, string> = {
@@ -100,13 +89,4 @@ export const roleRoutes: Record<ERoleUserSlug, string> = {
   [ERoleUserSlug.ACCOUNT_OWNER]: '/dashboard',
   [ERoleUserSlug.ADMINISTRATOR]: '/dashboard',
   [ERoleUserSlug.ASSISTANT]: '/agenda',
-  [ERoleUserSlug.PRESIDENT]: '/dashboard',
-  [ERoleUserSlug.TREASURER]: '/dashboard',
-  [ERoleUserSlug.SECRETARY]: '/dashboard',
-  [ERoleUserSlug.VOCAL]: '/dashboard',
-  [ERoleUserSlug.OVERSIGHT_COMMITTEE]: '/dashboard',
-  [ERoleUserSlug.SECURITY]: '/access',
-  [ERoleUserSlug.OPERATIONS_STAFF]: '/collaborator/me',
-  [ERoleUserSlug.RESIDENT]: '/my-unit',
-  [ERoleUserSlug.RENTER]: '/my-unit',
 }

@@ -97,7 +97,7 @@ describe('SignupForm — post-registration routing (D5)', () => {
   })
 
   it('routes a non-owner (invited member) to home, not /select-plan', async () => {
-    mockRegister.mockResolvedValue({ roles: [ERoleUserSlug.RESIDENT] })
+    mockRegister.mockResolvedValue({ roles: [ERoleUserSlug.ADMINISTRATOR] })
     renderAt('/register')
 
     fillAndSubmit()

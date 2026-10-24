@@ -5,14 +5,14 @@ namespace Modules\Instrument\Models;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\ChildRecord\Models\Sex;
 use Modules\Instrument\Database\Factories\HeadCircumferenceReferenceFactory;
+use Modules\PatientRecord\Models\Sex;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
 
 /**
  * Percentile band (+-2 SD) of head circumference in integer mm, keyed by
- * (sex, age in months) (D4/D19). sex_id references ChildRecord's central
+ * (sex, age in months) (D4/D19). sex_id references PatientRecord's central
  * sex catalog app-level -- no DB FK.
  */
 #[ObservedBy([GlobalObserver::class])]
@@ -52,7 +52,7 @@ class HeadCircumferenceReference extends BaseModel
     }
 
     /**
-     * App-level relation to ChildRecord's central sex catalog (D19) -- no DB
+     * App-level relation to PatientRecord's central sex catalog (D19) -- no DB
      * FK; Eloquent relations do not require one. Exists so the read-only
      * inspector can `include=sex` without the frontend hardcoding the two
      * fixed sex UUIDs from a different module.

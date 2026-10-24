@@ -8,7 +8,6 @@ use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Modules\ChildRecord\Models\Sex;
 use Modules\Instrument\Database\Seeders\InstrumentSeeder;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\AreaScoringRule;
@@ -20,6 +19,7 @@ use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\ResultColor;
 use Modules\Instrument\Models\ScreeningItem;
 use Modules\Instrument\Models\ScreeningItemOption;
+use Modules\PatientRecord\Models\Sex;
 use Tests\TestCase;
 
 /**

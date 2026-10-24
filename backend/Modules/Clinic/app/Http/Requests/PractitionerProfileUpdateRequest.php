@@ -24,11 +24,6 @@ class PractitionerProfileUpdateRequest extends FormRequest
             ],
             'license_number' => ['sometimes', 'string', 'max:20'],
             'specialty' => ['sometimes', 'string', 'max:255'],
-            'health_center_id' => [
-                'sometimes',
-                'uuid',
-                Rule::exists('health_center', 'id')->where('tenant_id', tenant('id')),
-            ],
         ];
     }
 

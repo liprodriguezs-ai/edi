@@ -7,20 +7,20 @@ import { useQuery } from '@tanstack/react-query'
 const SUGGESTED_HOUR = '09:00'
 
 /** S7 — próxima cita propuesta por el servidor a partir de la conducta del último tamizaje. */
-export function useAppointmentSuggestion(childId: string | undefined, enabled = true) {
+export function useAppointmentSuggestion(patientId: string | undefined, enabled = true) {
   return useQuery({
-    queryKey: ['appointment', 'suggestion', childId],
-    queryFn: () => AppointmentResource.suggestion(childId as string),
-    enabled: Boolean(childId) && enabled,
+    queryKey: ['appointment', 'suggestion', patientId],
+    queryFn: () => AppointmentResource.suggestion(patientId as string),
+    enabled: Boolean(patientId) && enabled,
   })
 }
 
-type SuggestionChild = NonNullable<AppointmentFormPrefill['child']>
+type SuggestionPatient = NonNullable<AppointmentFormPrefill['patient']>
 
 /** Convierte la sugerencia en valores iniciales del formulario de cita. */
-export function suggestionToPrefill(suggestion: IAppointmentSuggestion, child: SuggestionChild): AppointmentFormPrefill {
+export function suggestionToPrefill(suggestion: IAppointmentSuggestion, patient: SuggestionPatient): AppointmentFormPrefill {
   return {
-    child,
+    patient,
     appointmentTypeId: suggestion.appointment_type_id,
     startsAtLocal: suggestion.suggested_date ? `${suggestion.suggested_date}T${SUGGESTED_HOUR}` : undefined,
     followUpId: suggestion.follow_up_id,

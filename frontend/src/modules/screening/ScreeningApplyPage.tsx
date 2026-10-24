@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button'
-import { childFullName } from '@/modules/child/schema'
+import { usePublishRecordPatient } from '@/modules/patient/recordContext'
+import { patientFullName } from '@/modules/patient/schema'
 import { AppliedGroupSummary } from '@/modules/screening/components/AppliedGroupSummary'
 import { AreaNav } from '@/modules/screening/components/AreaNav'
 import { AreaSection } from '@/modules/screening/components/AreaSection'
@@ -17,6 +18,7 @@ import { SomatometryFields } from '@/modules/screening/components/SomatometryFie
 import { ScreeningNutritionalStatus } from '@/modules/nutrition/components/ScreeningNutritionalStatus'
 import { useScreeningApplication } from '@/modules/screening/hooks/useScreeningApplication'
 import { useScreeningDraftStore } from '@/modules/screening/store/screeningDraftStore'
+import { platesInUse } from '@/modules/screening/utils/ediPlates'
 import { CHOSEN_GROUP_PARAM } from '@/modules/screening/utils/ageGroupCopy'
 import { buildCaptureOverview } from '@/modules/screening/utils/captureOverview'
 import { screeningStepIndex, type CaptureView } from '@/modules/screening/utils/statusCopy'
@@ -52,6 +54,8 @@ export function ScreeningApplyPage() {
     useScreeningApplication({ visitId, screeningId: id, ageGroupId: chosenAgeGroupId })
 
   const draft = useScreeningDraftStore()
+  // Part of the patient record: the sidebar keeps showing its menu.
+  usePublishRecordPatient(draft.screening?.patient_id, { unavailable: phase === 'not_applicable' })
   const [view, setView] = useState<CaptureView>('capture')
   const reviewRef = useRef<HTMLDivElement>(null)
   const pendingScrollRef = useRef<string | null>(null)
@@ -155,8 +159,8 @@ export function ScreeningApplyPage() {
     <div className='space-y-6 pb-24'>
       <div className='space-y-2'>
         <PageHeader
-          back={{ to: `/child/${screening.child_id}?tab=pruebas`, label: 'Volver al expediente' }}
-          title={screening.child ? childFullName(screening.child) : 'Prueba EDI'}
+          back={{ to: `/patient/${screening.patient_id}?tab=pruebas`, label: 'Volver al expediente' }}
+          title={screening.patient ? patientFullName(screening.patient) : 'Prueba EDI'}
           meta={
             <span className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5'>
               <span>Edad</span>
@@ -176,7 +180,7 @@ export function ScreeningApplyPage() {
           actions={
             <div className='flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end'>
               <SaveStatusIndicator status={draft.syncStatus} />
-              <EdiToolsBar />
+              <EdiToolsBar plates={platesInUse(bank, draft.alternateRequired)} />
             </div>
           }
         />
@@ -234,12 +238,12 @@ export function ScreeningApplyPage() {
                   </Button>
                   <CloseScreeningAction
                     screeningId={screening.id}
-                    child={screening.child}
+                    patient={screening.patient}
                     onDone={() => navigate(detailPath)}
                   />
                 </>
               )}
-              {statusKey === 'completed' && screening.child && <NextAppointmentButton child={screening.child} />}
+              {statusKey === 'completed' && screening.patient && <NextAppointmentButton patient={screening.patient} />}
             </div>
           </div>
         </div>

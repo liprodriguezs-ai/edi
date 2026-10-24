@@ -7,7 +7,7 @@ import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { TableEmptyState } from '@/shared/components/molecules/TableEmptyState'
 import { TableLoadingState } from '@/shared/components/molecules/TableLoadingState'
 import { ResponsiveDataTable } from '@/shared/components/molecules/ResponsiveDataTable'
-import { childFullName } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
 import { ApplyVisitPickerDialog } from '@/modules/screening/components/ApplyVisitPickerDialog'
 import { type IVisit } from '@/modules/visit/schema'
 import { VisitResource } from '@/modules/visit/services/VisitResource'
@@ -21,7 +21,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 /**
  * Bitácora global de visitas (worklist). Las visitas se REGISTRAN desde el
- * detalle del niño (VisitFormModal, child pre-bound, D12) — esta página es de
+ * detalle del paciente (VisitFormModal, patient pre-bound, D12) — esta página es de
  * consulta/histórico.
  */
 export function VisitListPage() {
@@ -34,8 +34,7 @@ export function VisitListPage() {
     initialSearch: {
       sort: [{ field: 'visit_date', direction: 'desc' }],
       includes: [
-        { relation: 'child' },
-        { relation: 'health_center' },
+        { relation: 'patient' },
         { relation: 'practitioner' },
         { relation: 'practitioner.user' },
       ],
@@ -80,15 +79,12 @@ export function VisitListPage() {
             <ResponsiveDataTable<IVisit>
               rows={entities}
               breakpoint='lg'
-              onRowClick={(visit) => visit.child?.id && navigate(`/child/${visit.child.id}`)}
+              onRowClick={(visit) => visit.patient?.id && navigate(`/patient/${visit.patient.id}`)}
               header={
                 <TableHeader>
                   <TableRow>
                     <TableHead scope='col'>Folio</TableHead>
-                    <TableHead scope='col'>Niño</TableHead>
-                    <TableHead scope='col' className='hidden md:table-cell'>
-                      Centro de salud
-                    </TableHead>
+                    <TableHead scope='col'>Paciente</TableHead>
                     <TableHead scope='col' className='hidden md:table-cell'>
                       Profesional
                     </TableHead>
@@ -100,17 +96,14 @@ export function VisitListPage() {
               renderRow={(visit) => (
                 <TableRow key={visit.id} className='cursor-pointer'>
                   <TableCell className='font-mono font-medium'>{visit.receipt_number}</TableCell>
-                  <TableCell>{visit.child ? childFullName(visit.child) : '—'}</TableCell>
-                  <TableCell className='hidden md:table-cell'>
-                    {visit.health_center?.name ?? '—'}
-                  </TableCell>
+                  <TableCell>{visit.patient ? patientFullName(visit.patient) : '—'}</TableCell>
                   <TableCell className='hidden md:table-cell'>
                     {visit.practitioner?.user?.name ?? '—'}
                   </TableCell>
                   <TableCell className='font-mono tabular-nums'>
                     {displayFormatDate(visit.visit_date, 'mediumDate')}
                   </TableCell>
-                  {/* The row navigates to the child; the action must not bubble into it. */}
+                  {/* The row navigates to the patient; the action must not bubble into it. */}
                   <TableCell className='text-right' onClick={(e) => e.stopPropagation()}>
                     <PermissionGuard permission='create.screening'>
                       <Button variant='ghost' size='sm' onClick={() => handleApplyScreening(visit)}>
@@ -126,8 +119,7 @@ export function VisitListPage() {
               )}
               renderCardTitle={(visit) => visit.receipt_number}
               renderCardFields={(visit) => [
-                { label: 'Niño', value: visit.child ? childFullName(visit.child) : '—' },
-                { label: 'Centro de salud', value: visit.health_center?.name ?? '—' },
+                { label: 'Paciente', value: visit.patient ? patientFullName(visit.patient) : '—' },
                 { label: 'Profesional', value: visit.practitioner?.user?.name ?? '—' },
                 {
                   label: 'Fecha',

@@ -89,8 +89,6 @@ export const billingAvailablePlanSchema = z.object({
    * parseo visible a una clasificación silenciosamente equivocada.
    */
   is_public: z.boolean(),
-  suggested_unit_min: z.number().nullable().optional(),
-  suggested_unit_max: z.number().nullable().optional(),
   modules: z.array(billingPlanModuleSchema),
 })
 
@@ -185,22 +183,6 @@ const swapPreviewLineSchema = z
   })
   .passthrough()
 
-/**
- * Aviso de plan-downgrade-guard (plan-downgrade-guard): presente solo cuando el
- * conteo de unidades activas de la organización no cabe en el plan destino. `.optional()`
- * es DELIBERADO — el objeto padre NO es `.strict()`, así que Zod hace STRIP por
- * default con las claves que faltan; nunca convertir a `.strict()`/`z.strictObject`,
- * ambos consumidores (CheckoutSubscriptionResource, TenantBillingResource) comparten
- * este schema y uno de los dos nunca envía esta clave.
- */
-const unitLimitWarningSchema = z.object({
-  message: z.string(),
-  plan_name: z.string().nullable(),
-  unit_limit: z.number().nullable(),
-  active_units: z.number(),
-  suggested_plan_name: z.string().nullable(),
-})
-
 export const preferentialSwapPreviewSchema = z.object({
   manual: z.boolean().optional(),
   message: z.string().optional(),
@@ -210,7 +192,6 @@ export const preferentialSwapPreviewSchema = z.object({
   amount_due: z.number().optional(),
   currency: z.string().optional(),
   lines: z.array(swapPreviewLineSchema).optional(),
-  unit_limit_warning: unitLimitWarningSchema.optional(),
 })
 
 // ---------------------------------------------------------------------------

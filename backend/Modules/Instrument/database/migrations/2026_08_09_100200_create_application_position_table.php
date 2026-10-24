@@ -11,7 +11,7 @@ return new class extends Migration
      * Run the migrations.
      *
      * CENTRAL support catalog (D2/D3), NOT versioned: the physical position
-     * the child is evaluated in (from cat_edi_posicion), shared vocabulary
+     * the patient is evaluated in (from cat_edi_posicion), shared vocabulary
      * across every instrument edition. legacy_id traces back to the dump.
      */
     public function up(): void

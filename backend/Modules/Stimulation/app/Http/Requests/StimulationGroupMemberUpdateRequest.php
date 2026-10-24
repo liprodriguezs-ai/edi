@@ -10,7 +10,7 @@ class StimulationGroupMemberUpdateRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * stimulation_group_id/child_id are immutable after enrollment (unenroll
+     * stimulation_group_id/patient_id are immutable after enrollment (unenroll
      * and re-enroll to relink) — only the default payment status and the
      * enrollment date are editable.
      */

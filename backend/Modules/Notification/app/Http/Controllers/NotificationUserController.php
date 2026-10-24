@@ -37,7 +37,6 @@ class NotificationUserController extends Controller
         return [
             'notification',
             'user',
-            'company',
             'country',
         ];
     }
@@ -110,7 +109,7 @@ class NotificationUserController extends Controller
     /**
      * Authorize a given action for the current user.
      *
-     * Open on purpose: residents have no Spatie permission for their own center.
+     * Open on purpose: non-admin users have no Spatie permission for their own center.
      * Row-level safety is enforced by buildFetchQuery()/performStore() above.
      *
      * @param  mixed  $ability

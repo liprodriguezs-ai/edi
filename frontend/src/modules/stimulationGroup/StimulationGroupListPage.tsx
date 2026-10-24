@@ -31,7 +31,7 @@ export function StimulationGroupListPage() {
     autoInit: true,
     initialSearch: {
       sort: [{ field: 'name', direction: 'asc' }],
-      includes: [{ relation: 'stimulation_group_type' }, { relation: 'health_center' }],
+      includes: [{ relation: 'stimulation_group_type' }],
     },
   })
 
@@ -63,7 +63,7 @@ export function StimulationGroupListPage() {
     <div className="space-y-6">
       <PageHeader
         title="Grupos de Estimulación"
-        description="Grupos de estimulación temprana por centro de salud"
+        description="Grupos de estimulación temprana"
         actions={
           <PermissionGuard permission="create.stimulation_group">
             <Button
@@ -98,9 +98,6 @@ export function StimulationGroupListPage() {
                   <TableRow>
                     <TableHead scope="col">Nombre</TableHead>
                     <TableHead scope="col">Tipo</TableHead>
-                    <TableHead scope="col" className="hidden md:table-cell">
-                      Centro de salud
-                    </TableHead>
                     <TableHead scope="col">Estado</TableHead>
                     {permissions.canDelete && <TableHead scope="col" className="text-right" />}
                   </TableRow>
@@ -110,7 +107,6 @@ export function StimulationGroupListPage() {
                 <TableRow key={group.id} className="cursor-pointer">
                   <TableCell className="font-medium">{group.name}</TableCell>
                   <TableCell>{group.stimulation_group_type?.name ?? '—'}</TableCell>
-                  <TableCell className="hidden md:table-cell">{group.health_center?.name ?? '—'}</TableCell>
                   <TableCell>
                     <StatusPill tone={group.is_active ? 'b' : 'n'}>{group.is_active ? 'Activo' : 'Inactivo'}</StatusPill>
                   </TableCell>
@@ -132,7 +128,6 @@ export function StimulationGroupListPage() {
               renderCardTitle={(group) => group.name}
               renderCardFields={(group) => [
                 { label: 'Tipo', value: group.stimulation_group_type?.name ?? '—' },
-                { label: 'Centro de salud', value: group.health_center?.name ?? '—' },
                 { label: 'Inicio', value: displayFormatDate(group.start_date, 'mediumDate') },
               ]}
               renderActions={

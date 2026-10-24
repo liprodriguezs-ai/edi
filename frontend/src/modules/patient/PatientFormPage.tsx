@@ -1,0 +1,70 @@
+import { PageLoader } from '@/shared/components/PageLoader'
+import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/shared/components/atoms/PageHeader'
+import { FormCard } from '@/shared/components/molecules/FormCard'
+import { PatientFormFields } from '@/modules/patient/components/PatientFormFields'
+import { usePatientForm } from '@/modules/patient/hooks/usePatientForm'
+import type { IPatient } from '@/modules/patient/schema'
+import { PatientResource } from '@/modules/patient/services/PatientResource'
+import { CrudMode } from '@/shared/enums/CrudMode'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+
+/**
+ * Create/edit patient as a full page, used from the patient list. Inside the
+ * record, "Editar" opens `PatientFormSheet` instead, so the user never leaves
+ * the record. Both share `usePatientForm` and `PatientFormFields`.
+ */
+export function PatientFormPage() {
+  const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
+  const mode = id ? CrudMode.EDIT : CrudMode.CREATE
+
+  const [entity, setEntity] = useState<IPatient | null>(null)
+  const [isLoadingEntity, setIsLoadingEntity] = useState(mode === CrudMode.EDIT)
+
+  useEffect(() => {
+    // isLoadingEntity already starts `true` in edit mode (react-hooks/set-state-in-effect).
+    if (mode === CrudMode.EDIT && id) {
+      PatientResource.show(id)
+        .then(setEntity)
+        .finally(() => setIsLoadingEntity(false))
+    }
+  }, [mode, id])
+
+  const { form, submit, isSaving } = usePatientForm({
+    mode,
+    entity,
+    onSaved: (patient) => navigate(`/patient/${patient.id}`),
+  })
+
+  if (isLoadingEntity) {
+    return <PageLoader />
+  }
+
+  return (
+    <div className='max-w-4xl space-y-6'>
+      <PageHeader
+        title={mode === CrudMode.EDIT ? 'Editar paciente' : 'Nuevo paciente'}
+        description='Datos generales del expediente'
+      />
+
+      <form onSubmit={(e) => void submit(e)}>
+        <FormCard
+          footer={
+            <>
+              <Button type='button' variant='outline' onClick={() => navigate(-1)} disabled={isSaving}>
+                Cancelar
+              </Button>
+              <Button type='submit' loading={isSaving}>
+                {isSaving ? 'Guardando…' : mode === CrudMode.EDIT ? 'Actualizar' : 'Crear'}
+              </Button>
+            </>
+          }
+        >
+          <PatientFormFields form={form} isSaving={isSaving} curpMismatch={entity?.curp_mismatch} />
+        </FormCard>
+      </form>
+    </div>
+  )
+}

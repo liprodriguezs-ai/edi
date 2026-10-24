@@ -19,7 +19,7 @@ class ScheduledReportCreateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'report_model_key' => ['required', 'string', Rule::in(['Screening', 'Child', 'ScreeningIndicator'])],
+            'report_model_key' => ['required', 'string', Rule::in(['Screening', 'Patient', 'ScreeningIndicator'])],
             'params' => ['nullable', 'array'],
             'report_frequency_id' => ['required', 'uuid', Rule::exists('report_frequency', 'id')],
             'recipient_user_id' => [

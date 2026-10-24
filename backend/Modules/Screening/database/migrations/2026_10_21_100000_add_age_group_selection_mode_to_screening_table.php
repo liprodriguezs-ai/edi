@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('age_group_selection_mode', 10)
                 ->default('age')
                 ->after('applied_age_group_id')
-                ->comment("How applied_age_group_id was selected: 'age' (resolved from the child's age, incl. corrected-age substitution) or 'chosen' (picked by the evaluator, Prueba EDI a elección)");
+                ->comment("How applied_age_group_id was selected: 'age' (resolved from the patient's age, incl. corrected-age substitution) or 'chosen' (picked by the evaluator, Prueba EDI a elección)");
         });
     }
 

@@ -22,7 +22,7 @@ public function show(Post $post)
 
 ## Use Scoped Bindings for Nested Resources
 
-Enforce parent-child relationships automatically.
+Enforce parent-patient relationships automatically.
 
 ```php
 Route::get('/users/{user}/posts/{post}', function (User $user, Post $post) {

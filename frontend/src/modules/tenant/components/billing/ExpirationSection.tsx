@@ -60,8 +60,8 @@ export function ExpirationSection({ status, entitlements }: ExpirationSectionPro
         >
           <AlertTriangle className='mt-0.5 h-4 w-4 shrink-0' aria-hidden />
           <span>
-            La organización está bloqueado por falta de pago. Registra un pago manual o reactiva el
-            cobro con tarjeta para restablecer el acceso de los residentes.
+            La organización está bloqueada por falta de pago. Registra un pago manual o reactiva el
+            cobro con tarjeta para restablecer el acceso de su equipo.
           </span>
         </p>
       )}

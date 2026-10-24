@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 export type ApplyMode = 'age' | 'chosen'
 
 const MODE_OPTIONS: ReadonlyArray<{ value: ApplyMode; label: string; description: string }> = [
-  { value: 'age', label: 'Prueba EDI', description: 'El grupo se calcula con la edad del niño.' },
+  { value: 'age', label: 'Prueba EDI', description: 'El grupo se calcula con la edad del paciente.' },
   {
     value: 'chosen',
     label: 'Prueba EDI a elección',
@@ -70,11 +70,11 @@ export function ApplyModeFields({ mode, onModeChange, ageGroupId, onAgeGroupChan
   }
 
   return (
-    <div className="space-y-4">
+    <div className="@container space-y-4">
       <RadioGroup
         value={mode}
         onValueChange={handleModeChange}
-        className="grid gap-3 sm:grid-cols-2"
+        className="grid gap-3 @md:grid-cols-2"
         aria-label="Tipo de prueba"
       >
         {MODE_OPTIONS.map((option) => {

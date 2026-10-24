@@ -3,11 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Modules\ChildRecord\Models\CaregiverRelationship;
-use Modules\ChildRecord\Models\EducationLevel;
-use Modules\ChildRecord\Models\Occupation;
 use Modules\FollowUp\Models\ReferralSpecialty;
-use Modules\Stimulation\Models\BodyZone;
+use Modules\PatientRecord\Models\CaregiverRelationship;
 use Modules\Stimulation\Models\DidacticMaterial;
 use Modules\Stimulation\Models\MassageMovement;
 use Modules\Stimulation\Models\Song;
@@ -27,10 +24,9 @@ use Modules\Stimulation\Models\StimulationGroupType;
  * (HasCatalogKey). Los catálogos con FSM/comportamiento NO viven aquí — son
  * centrales y los siembra CatalogSeeder una sola vez.
  *
- * ESTADO: los catálogos ChildRecord (parentesco del cuidador, escolaridad,
- * ocupación) fueron los primeros en llenar CATALOGS. Los siguientes catálogos
- * EDI —zonas corporales, movimientos de masaje, especialidades de referencia—
- * se agregan a medida que se construyen sus módulos.
+ * Escolaridad, ocupación y zonas corporales NO viven aquí: son vocabulario
+ * oficial de solo lectura y los siembra CatalogSeeder
+ * (odd/tasks/central-readonly-catalogs.md).
  */
 class TenantCatalogSeeder extends Seeder
 {
@@ -49,45 +45,16 @@ class TenantCatalogSeeder extends Seeder
             ['name' => 'Tutor legal'],
             ['name' => 'Otro'],
         ],
-        EducationLevel::class => [
-            ['name' => 'Ninguna'],
-            ['name' => 'Primaria incompleta'],
-            ['name' => 'Primaria'],
-            ['name' => 'Secundaria'],
-            ['name' => 'Bachillerato'],
-            ['name' => 'Licenciatura'],
-            ['name' => 'Posgrado'],
-        ],
-        Occupation::class => [
-            ['name' => 'Hogar'],
-            ['name' => 'Empleada/o'],
-            ['name' => 'Comerciante'],
-            ['name' => 'Campo'],
-            ['name' => 'Estudiante'],
-            ['name' => 'Desempleada/o'],
-            ['name' => 'Otra'],
-        ],
 
         // Stimulation (edi-stimulation-sessions). didactic_material y song
         // arrancan vacíos a propósito (design §8 Q2): son catálogos de
-        // sugerencia, el admin los llena; el niño de estimulación es texto
+        // sugerencia, el admin los llena; el paciente de estimulación es texto
         // libre, nunca un FK a estos catálogos.
         StimulationDynamic::class => [
             ['name' => 'Mamá/bebé'],
             ['name' => 'Bebé/bebé'],
             ['name' => 'Grupal'],
             ['name' => 'Circuito'],
-        ],
-        BodyZone::class => [
-            ['name' => 'Cuello'],
-            ['name' => 'Hombro/brazo'],
-            ['name' => 'Mano'],
-            ['name' => 'Tronco'],
-            ['name' => 'Pierna'],
-            ['name' => 'Pie'],
-            ['name' => 'Cara'],
-            ['name' => 'Pecho y abdomen'],
-            ['name' => 'Espalda'],
         ],
         MassageMovement::class => [
             ['name' => 'Flexión'],

@@ -3,6 +3,7 @@ import type { IRole } from '@/modules/role/schema'
 import type { ITenant } from '@/modules/tenant/schema'
 import type { IUser } from '@/modules/user/schema'
 import { AnonymizeUserAction } from '@/modules/user/components/AnonymizeUserAction'
+import { ImpersonateUserAction } from '@/modules/user/components/ImpersonateUserAction'
 import { RevokeSessionsAction } from '@/modules/user/components/RevokeSessionsAction'
 import { ActionButtonGroup } from '@/shared/components/molecules/ActionButtonGroup'
 import { useRoles } from '@/shared/hooks/useRoles'
@@ -65,6 +66,7 @@ export const UserTableRow = memo<IEntityTableRowProps<IUser>>(({
       </TableCell>
       <TableCell className="actions">
         <div className="flex items-center justify-end gap-1">
+          <ImpersonateUserAction user={entity} />
           <RevokeSessionsAction user={entity} />
           <AnonymizeUserAction user={entity} />
           <ActionButtonGroup

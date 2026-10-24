@@ -17,8 +17,8 @@ describe('nutritionalAssessmentFormSchema', () => {
 
   it('builds the payload in grams and millimetres', () => {
     const values = nutritionalAssessmentFormSchema.parse({ measured_on: '2025-01-10', weight_kg: '9.7', height_cm: '72.3', notes: '' })
-    expect(toNutritionalAssessmentPayload('child-1', values)).toEqual({
-      child_id: 'child-1',
+    expect(toNutritionalAssessmentPayload('patient-1', values)).toEqual({
+      patient_id: 'patient-1',
       measured_on: '2025-01-10',
       weight_grams: 9700,
       height_mm: 723,
@@ -28,6 +28,6 @@ describe('nutritionalAssessmentFormSchema', () => {
 
   it('sends null for an omitted measure', () => {
     const values = nutritionalAssessmentFormSchema.parse({ measured_on: '2025-01-10', weight_kg: '', height_cm: '81' })
-    expect(toNutritionalAssessmentPayload('child-1', values).weight_grams).toBeNull()
+    expect(toNutritionalAssessmentPayload('patient-1', values).weight_grams).toBeNull()
   })
 })

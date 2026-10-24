@@ -60,7 +60,7 @@ class DelegatingModuleRequest extends OrionRequest
 
     /**
      * Orion validates the DelegatingModuleRequest instance, not the sibling
-     * Create/Update request — so without this bridge the child's withValidator()
+     * Create/Update request — so without this bridge the patient's withValidator()
      * (cross-field / after-validation rules) would silently never run. Delegate it
      * here so module FormRequests can declare withValidator() and have it honored.
      */

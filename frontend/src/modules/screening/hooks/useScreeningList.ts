@@ -13,7 +13,7 @@ export function useScreeningList() {
       sort: [{ field: 'created_at', direction: 'desc' }],
       includes: [
         { relation: 'visit' },
-        { relation: 'child' },
+        { relation: 'patient' },
         { relation: 'screening_status' },
         { relation: 'result_color' },
         { relation: 'situation' },

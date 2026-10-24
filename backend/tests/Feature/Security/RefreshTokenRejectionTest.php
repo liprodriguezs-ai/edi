@@ -52,7 +52,7 @@ final class RefreshTokenRejectionTest extends TestCase
         $adminToken = $admin->createToken('admin', $admin->getPermissionsViaRoles()->pluck('name')->toArray())->plainTextToken;
 
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $screeningId = $this->tenantRequest($adminToken, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -78,7 +78,7 @@ final class RefreshTokenRejectionTest extends TestCase
             ->assertStatus(401);
     }
 
-    public function test_deactivated_user_access_token_cannot_read_children(): void
+    public function test_deactivated_user_access_token_cannot_read_patients(): void
     {
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
@@ -89,7 +89,7 @@ final class RefreshTokenRejectionTest extends TestCase
         $user->update(['auth_active' => false]);
 
         $this->tenantRequest($token, $tenant)
-            ->getJson('/api/child')
+            ->getJson('/api/patient')
             ->assertStatus(403);
     }
 

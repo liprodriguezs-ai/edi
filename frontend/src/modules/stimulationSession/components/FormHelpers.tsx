@@ -23,7 +23,7 @@ export function CollapsibleSection({
           type="button"
           className="flex w-full cursor-pointer items-center justify-between px-4 py-4 text-left"
         >
-          <span className="text-sm font-semibold">{title}</span>
+          <span className="text-[15px] font-semibold tracking-tight">{title}</span>
           <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       </CollapsibleTrigger>

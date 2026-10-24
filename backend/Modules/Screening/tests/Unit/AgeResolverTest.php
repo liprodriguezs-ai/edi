@@ -100,7 +100,7 @@ final class AgeResolverTest extends TestCase
     public function test_a_premature_baby_is_corrected_even_at_fifty_nine_days(): void
     {
         // Manual EDI 2021 p.9 and the DGIS instructivo set no minimum age: every
-        // child born before 37 weeks and under 2 years is corrected.
+        // patient born before 37 weeks and under 2 years is corrected.
         $ages = $this->resolver->resolveAges(
             new DateTimeImmutable('2021-01-05'),
             new DateTimeImmutable('2021-03-04'), // exactly 59 days, thirty_day_month

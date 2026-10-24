@@ -13,14 +13,13 @@ export const healthCenterFormSchema = z.object({
     }),
   municipality_id: z.string().min(1, 'El municipio es requerido'),
   address: z.string().min(1, 'La dirección es requerida'),
-  is_active: z.boolean(),
 })
 
 export interface IHealthCenter extends IEntity {
   name: string
   clues_code?: string | null
-  municipality_id: string
-  address: string
+  municipality_id: string | null
+  address: string | null
   is_active: boolean
   municipality?: { id: string; name: string } | null
 }

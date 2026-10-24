@@ -11,8 +11,8 @@
  * resuelve el meta viewport, así que esto es puramente la capa de iOS.
  *
  * ESCAPE DELIBERADO: cualquier elemento (o ancestro) marcado con
- * `data-allow-zoom` deja pasar el gesto. Se usa en los QR de visita y de
- * paquetería, donde acercar es justamente lo que el residente quiere hacer.
+ * `data-allow-zoom` deja pasar el gesto: para contenido donde acercar es
+ * justamente lo que la persona quiere hacer (p. ej. una imagen o un código QR).
  */
 
 const ZOOM_ALLOWED_SELECTOR = '[data-allow-zoom]'

@@ -78,7 +78,7 @@ function screeningFixture(overrides: Partial<IScreening> = {}): IScreening {
   return {
     id: 's-1',
     visit_id: 'v-1',
-    child_id: 'c-1',
+    patient_id: 'c-1',
     instrument_version_id: 'iv-1',
     age_group_id: 'g-1',
     applied_age_group_id: 'g-1',

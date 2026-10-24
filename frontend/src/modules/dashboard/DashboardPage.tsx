@@ -54,7 +54,7 @@ export function DashboardPage() {
                 <Link to='/screening'>Ver Pruebas EDI</Link>
               </Button>
               <Button asChild variant='outline'>
-                <Link to='/child'>Ir a niños</Link>
+                <Link to='/patient'>Ir a pacientes</Link>
               </Button>
             </div>
           </div>

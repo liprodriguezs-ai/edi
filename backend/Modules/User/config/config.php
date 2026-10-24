@@ -4,7 +4,7 @@ return [
     'name' => 'User',
 
     /*
-     * How many days a user invitation (resident or collaborator) stays valid
+     * How many days a user invitation stays valid
      * before it expires and must be resent.
      */
     'invitation_ttl_days' => 7,

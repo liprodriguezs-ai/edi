@@ -6,12 +6,12 @@ namespace Modules\Screening\Tests\Feature;
 
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
 use Modules\Instrument\Models\ResultColor;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Screening\Services\Scoring\Values\SituationKey;
 use Modules\Screening\Tests\Support\WithScreeningFixtures;
 use Tests\Support\WithTenantSetup;
@@ -36,22 +36,22 @@ final class SituationPersistenceTest extends TestCase
     }
 
     /**
-     * @return array{child: Child, healthCenter: HealthCenter, practitioner: PractitionerProfile, birthDate: Carbon}
+     * @return array{patient: Patient, healthCenter: HealthCenter, practitioner: PractitionerProfile, birthDate: Carbon}
      */
-    private function makeChild(): array
+    private function makePatient(): array
     {
         $healthCenter = HealthCenter::factory()->create(['municipality_id' => HealthCenterFactory::defaultMunicipality()->id]);
         $birthDate = now()->subDays(650)->startOfDay();
-        $child = Child::factory()->create(['health_center_id' => $healthCenter->id, 'birth_date' => $birthDate->format('Y-m-d')]);
+        $patient = Patient::factory()->create(['health_center_id' => $healthCenter->id, 'birth_date' => $birthDate->format('Y-m-d')]);
         $practitioner = PractitionerProfile::factory()->create(['health_center_id' => $healthCenter->id]);
 
-        return compact('child', 'healthCenter', 'practitioner', 'birthDate');
+        return compact('patient', 'healthCenter', 'practitioner', 'birthDate');
     }
 
     private function makeVisitAtAge(array $fx, int $ageDays): Visit
     {
         return Visit::factory()->create([
-            'child_id' => $fx['child']->id,
+            'patient_id' => $fx['patient']->id,
             'health_center_id' => $fx['healthCenter']->id,
             'practitioner_id' => $fx['practitioner']->id,
             'visit_date' => $fx['birthDate']->copy()->addDays($ageDays)->format('Y-m-d'),
@@ -80,7 +80,7 @@ final class SituationPersistenceTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChild());
+        $fx = $this->inTenant($tenant, fn () => $this->makePatient());
 
         $visit1 = $this->inTenant($tenant, fn () => $this->makeVisitAtAge($fx, 600));
         $green = $this->g10GreenAnswers($version);
@@ -120,7 +120,7 @@ final class SituationPersistenceTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChild());
+        $fx = $this->inTenant($tenant, fn () => $this->makePatient());
 
         // Draft A created first (later visit_date), not yet scored.
         $visitA = $this->inTenant($tenant, fn () => $this->makeVisitAtAge($fx, 620));
@@ -164,7 +164,7 @@ final class SituationPersistenceTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChild());
+        $fx = $this->inTenant($tenant, fn () => $this->makePatient());
         $green = $this->g10GreenAnswers($version);
 
         $visit1 = $this->inTenant($tenant, fn () => $this->makeVisitAtAge($fx, 600));

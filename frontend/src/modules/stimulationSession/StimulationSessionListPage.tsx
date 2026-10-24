@@ -8,7 +8,7 @@ import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { TableEmptyState } from '@/shared/components/molecules/TableEmptyState'
 import { TableLoadingState } from '@/shared/components/molecules/TableLoadingState'
 import { ResponsiveDataTable } from '@/shared/components/molecules/ResponsiveDataTable'
-import { childFullName } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
 import { type IStimulationSession } from '@/modules/stimulationSession/schema'
 import { StimulationSessionResource } from '@/modules/stimulationSession/services/StimulationSessionResource'
 import { useStimulationSessionStore } from '@/modules/stimulationSession/store/stimulationSessionStore'
@@ -33,7 +33,7 @@ export function StimulationSessionListPage() {
     autoInit: true,
     initialSearch: {
       sort: [{ field: 'session_date', direction: 'desc' }],
-      includes: [{ relation: 'child' }, { relation: 'stimulation_group' }, { relation: 'practitioner' }],
+      includes: [{ relation: 'patient' }, { relation: 'stimulation_group' }, { relation: 'practitioner' }],
     },
   })
 
@@ -60,7 +60,7 @@ export function StimulationSessionListPage() {
   }, [toDelete, onRemove])
 
   const subjectLabel = (session: IStimulationSession) =>
-    session.child ? childFullName(session.child) : (session.stimulation_group?.name ?? '—')
+    session.patient ? patientFullName(session.patient) : (session.stimulation_group?.name ?? '—')
 
   return (
     <div className="space-y-6">

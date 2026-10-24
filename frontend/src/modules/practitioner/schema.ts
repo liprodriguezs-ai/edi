@@ -5,7 +5,6 @@ export const practitionerFormSchema = z.object({
   user_id: z.string().min(1, 'El usuario es requerido'),
   license_number: z.string().min(1, 'La cédula profesional es requerida'),
   specialty: z.string().min(1, 'La especialidad es requerida'),
-  health_center_id: z.string().min(1, 'El centro de salud es requerido'),
 })
 
 export interface IPractitionerProfile extends IEntity {

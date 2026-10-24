@@ -3,8 +3,8 @@
 namespace Modules\Instrument\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\ChildRecord\Models\Sex;
 use Modules\Instrument\Models\HeadCircumferenceReference;
+use Modules\PatientRecord\Models\Sex;
 
 /**
  * @extends Factory<HeadCircumferenceReference>

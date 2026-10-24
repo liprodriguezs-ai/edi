@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import { childFullName } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
 import { ApplyModeFields, type ApplyMode } from '@/modules/screening/components/ApplyModeFields'
 import { ScreeningResource } from '@/modules/screening/services/ScreeningResource'
 import { CHOSEN_GROUP_PARAM } from '@/modules/screening/utils/ageGroupCopy'
@@ -22,7 +22,7 @@ import { useNavigate } from 'react-router-dom'
 interface ApplyVisitPickerDialogProps {
   isOpen: boolean
   onClose: () => void
-  /** Visit already known (child detail, visit list): the picker is skipped. */
+  /** Visit already known (patient detail, visit list): the picker is skipped. */
   visit?: IVisit | null
   initialMode?: ApplyMode
 }
@@ -133,7 +133,7 @@ function ApplyVisitPickerDialogBody({
         {presetVisit ? (
           <p className='text-sm text-muted-foreground'>
             Visita <span className='font-mono'>{presetVisit.receipt_number}</span>
-            {presetVisit.child ? ` · ${childFullName(presetVisit.child)}` : ''}
+            {presetVisit.patient ? ` · ${patientFullName(presetVisit.patient)}` : ''}
           </p>
         ) : (
           <Field>
@@ -147,9 +147,9 @@ function ApplyVisitPickerDialogBody({
               loadOptions={loadVisitOptions}
               selectedOptions={selectedVisit ? [selectedVisit] : undefined}
               getOptionLabel={(visit) =>
-                `${visit.receipt_number} · ${visit.child ? childFullName(visit.child) : 'Sin niño'}`
+                `${visit.receipt_number} · ${visit.patient ? patientFullName(visit.patient) : 'Sin paciente'}`
               }
-              placeholder='Buscar por folio o niño…'
+              placeholder='Buscar por folio o paciente…'
               isDisabled={isChecking}
             />
             <FieldDescription>Busca por folio de la visita.</FieldDescription>

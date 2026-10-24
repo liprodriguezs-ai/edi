@@ -52,7 +52,7 @@ final class FollowUpTenantIsolationTest extends TestCase
         [$tenantA, $tokenA, $tenantB, $tokenB] = $this->twoAdministeredTenants();
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenantA, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($tokenA, $tenantA, $fx['visit'], $this->g10RedAnswers($version));
 
         $followUpId = $this->inTenant($tenantA, fn () => FollowUp::where('screening_id', $screeningId)->firstOrFail()->id);
@@ -68,7 +68,7 @@ final class FollowUpTenantIsolationTest extends TestCase
         [$tenantA, $tokenA, $tenantB, $tokenB] = $this->twoAdministeredTenants();
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenantA, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($tokenA, $tenantA, $fx['visit'], $this->g10RedAnswers($version));
 
         $this->tenantRequest($tokenB, $tenantB)

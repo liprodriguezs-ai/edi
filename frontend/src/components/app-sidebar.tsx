@@ -5,6 +5,8 @@ import { OrganizationSwitcher } from '@/components/organization-switcher'
 import { NavMain } from '@/components/nav-main'
 import { NavSkeleton } from '@/components/nav-skeleton'
 import { NavUser } from '@/components/nav-user'
+import { PatientRecordNav } from '@/modules/patient/components/PatientRecordNav'
+import { useRecordRoute } from '@/modules/patient/recordContext'
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +28,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { sections, isLoading } = useNavSections()
   const openPalette = useCommandPalette((s) => s.setOpen)
   const closeMobileSidebar = useCloseMobileSidebar()
+  // On any screen of a patient record (see recordContext.ts) the same sidebar
+  // shows that record's menu instead of the app menu ("Volver a pacientes"
+  // goes back to it).
+  const recordRoute = useRecordRoute()
 
   // En móvil el sidebar es un Sheet a pantalla completa: hay que cerrarlo antes
   // de abrir la paleta, si no la paleta queda peleando con el menú encima.
@@ -68,9 +74,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        <Skeleton name='sidebar-menu' loading={isLoading} fallback={<NavSkeleton />}>
-          <NavMain sections={sections} />
-        </Skeleton>
+        {recordRoute ? (
+          <PatientRecordNav route={recordRoute} />
+        ) : (
+          <Skeleton name='sidebar-menu' loading={isLoading} fallback={<NavSkeleton />}>
+            <NavMain sections={sections} />
+          </Skeleton>
+        )}
       </SidebarContent>
 
       <SidebarFooter>

@@ -63,7 +63,7 @@ export function ConfirmatoryTestSection({ screening, onSaved }: ConfirmatoryTest
               value={existing.applied_at ? displayFormatDate(existing.applied_at, 'mediumDate') : '—'}
             />
             <DescriptionItem label="Resultado" value={existing.confirmatory_test_result?.name ?? 'Pendiente'} />
-            {existing.notes && <DescriptionItem label="Notas" value={existing.notes} className="sm:col-span-2" />}
+            {existing.notes && <DescriptionItem label="Notas" value={existing.notes} className="@lg:col-span-2" />}
           </DescriptionList>
         ) : (
           <InlineEmpty>Sin prueba confirmatoria registrada.</InlineEmpty>

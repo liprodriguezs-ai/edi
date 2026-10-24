@@ -20,6 +20,8 @@ Branch: `main`, no-git working tree (user directive for this feature: no commits
 - **S13 — Health center belongs to the practitioner.** A client-sent `health_center_id` at booking/walk-in must be the practitioner's own center; otherwise 422 "El profesional no atiende en ese centro de salud.".
 - **S14 — Front-desk role "Recepción" (`assistant`).** Books, confirms, marks arrival, reschedules, cancels and manages the child registry; cannot start care (no `create.visit`), screen, or delete. Assignable by the organization administrator; lands on `/agenda`.
 - **S15 — Agenda opens on the user's center.** Default center: the logged-in practitioner's own center, else the only center all practitioners share, else all centers. A manual choice is remembered per browser.
+- **S16 — Perinatal history is read-only for Recepción.** `birth_record` gets its own permission (`*.birth_record`); Recepción only reads it; the form shows "Sólo lectura" without write permission.
+- **S17 — Recepción's menu shows only what it operates.** No Dashboard, Centros de Salud or Profesionales de Salud for the `assistant` role (agenda catalogs come from /selects, which needs no permission).
 
 Out of scope (later): weekly practitioner schedules + slot computation, recurring stimulation series, WhatsApp reminders to caregivers, caregiver self-booking.
 
@@ -35,6 +37,8 @@ Out of scope (later): weekly practitioner schedules + slot computation, recurrin
 | T6 | S13 | inline | done | RED→GREEN `test_health_center_must_be_the_practitioners_own` |
 | T7 | S14 | inline | done | RED→GREEN `AppointmentReceptionRoleTest` (2); role suites 75 passed |
 | T8 | S15 | inline | done | `defaultAgendaCenter.test.ts` (3); tsc/eslint clean; appointment vitest 21 passed |
+| T9 | S16 | inline | done | RED→GREEN backend `test_reception_reads_but_cannot_write_the_birth_record` (201→403), frontend `BirthRecordForm.test.tsx` (2) |
+| T10 | S17 | inline | done | RED→GREEN `test_reception_menu_hides_dashboard_and_clinic_configuration` |
 
 Route evidence: one coherent cross-stack feature; frontend depends on the backend contract, so no independent parallel units → inline (no Writer trigger).
 
@@ -52,3 +56,5 @@ Route evidence: one coherent cross-stack feature; frontend depends on the backen
 - **L10:** T6-T8 done. Another feature (`odd/tasks/edi-clinical-record.md`) had concurrently extended `AgendaPage.tsx` (month/list views, today summary) and `AppointmentDetailSheet.tsx`; S15 was integrated on top of that version, nothing reverted. Dev DB: inserted only the `assistant` role row (RolesTableSeeder truncates, so it was not run) + RolePermissionTableSeeder → assistant 22 permissions (the 2 central-catalog read permissions have no permission row; /selects does not need them). Birth record writes ride on child permissions, so Recepción can edit perinatal history — flag to the user. Modules/Appointment: 29 passed.
 - **L11 (2026-10-22, user, verbatim):** "dale" — items 1 (more than 100 appointments), 3 (browser QA of S14/S15), 4 (manual).
 - **L12:** Item 1 was already solved by the edi-clinical-record feature (`collectPages`, up to 10 pages × 100, covered by `useAgenda.test.ts`). Browser QA (isolated Playwright, new dev user `recepcion.qa@salud.mx` / `123abc`, role assistant, tenant "Jurisdicción Sanitaria QA"): Recepción lands on /agenda filtered to "Centro de Salud Urbano QA", no Tamizajes in menu, walk-in OK, no "Atender"/"Iniciar atención"; laura.qa opens on her center and sees "Atender"; no page errors, no 4xx. Recepción menu also shows Dashboard and read-only Centros/Profesionales (from read.dashboard / read.health_center / read.practitioner_profile).
+- **L13 (2026-10-22, user, verbatim):** "no no podria modificarlo recepcion, si ocultalo para recepcion" — Recepción must not edit perinatal history; hide Dashboard / Centros / Profesionales for Recepción.
+- **L14:** T9-T10 done. `BirthRecordController` now authorizes under `birth_record` (6 new rows in permissions.csv under module Niños, added to $commonPermissions; administrator gets them via seedEDIRolePermissions). Backend: Appointment + BirthRecordApiTest + ChildApiTest 48 passed. Frontend: child module 31 passed, tsc/eslint clean. Dev DB reseeded (PermissionsTableSeeder + RolePermissionTableSeeder): administrator 230 permissions incl. *.birth_record, assistant 20. Users must log in again to refresh token abilities. Manual sentence updated.

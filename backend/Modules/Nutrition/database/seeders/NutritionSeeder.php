@@ -4,11 +4,11 @@ namespace Modules\Nutrition\Database\Seeders;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
-use Modules\ChildRecord\Models\Sex;
 use Modules\Nutrition\Models\HeightForAgeReference;
 use Modules\Nutrition\Models\NutritionalStatus;
 use Modules\Nutrition\Models\WeightForAgeReference;
 use Modules\Nutrition\Models\WeightForHeightReference;
+use Modules\PatientRecord\Models\Sex;
 use RuntimeException;
 
 /**

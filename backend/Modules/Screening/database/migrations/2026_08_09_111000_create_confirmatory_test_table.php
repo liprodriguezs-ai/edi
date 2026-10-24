@@ -21,7 +21,7 @@ return new class extends Migration
             $table->comment('Confirmatory test (e.g. Battelle) after a red result');
             BaseModel::columns($table, true);
             $table->uuid('screening_id')->index()->comment('FK to the red, completed screening it follows up on');
-            $table->uuid('child_id')->index()->comment('FK to child (denormalized from screening)');
+            $table->uuid('patient_id')->index()->comment('FK to patient (denormalized from screening)');
             $table->string('test_name')->comment("Name of the applied test, e.g. 'Battelle'");
             $table->date('applied_at')->nullable()->comment('Date the test was applied (not in the future); NULL until known');
             $table->uuid('confirmatory_test_result_id')->nullable()->index()->comment('FK to central confirmatory_test_result; NULL until known');

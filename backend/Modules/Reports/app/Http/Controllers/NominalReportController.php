@@ -38,7 +38,7 @@ class NominalReportController extends Controller
     public function includes(): array
     {
         return [
-            'child', 'child.sex',
+            'patient', 'patient.sex',
             'visit', 'visit.health_center', 'visit.practitioner', 'visit.practitioner.user',
             'applied_age_group', 'result_color', 'situation',
             'area_results', 'area_results.development_area', 'area_results.result_color',
@@ -63,7 +63,7 @@ class NominalReportController extends Controller
 
     public function searchableBy(): array
     {
-        return ['child.first_name', 'child.last_name_paternal', 'child.last_name_maternal', 'child.curp'];
+        return ['patient.first_name', 'patient.last_name_paternal', 'patient.last_name_maternal', 'patient.curp'];
     }
 
     public function sortableBy(): array

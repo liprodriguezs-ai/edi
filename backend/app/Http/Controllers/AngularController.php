@@ -9,14 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Modules\Appointment\Models\AppointmentStatus;
 use Modules\Appointment\Models\AppointmentType;
-use Modules\ChildRecord\Models\CaregiverRelationship;
-use Modules\ChildRecord\Models\EducationLevel;
-use Modules\ChildRecord\Models\Occupation;
-use Modules\ChildRecord\Models\PopulationType;
-use Modules\ChildRecord\Models\Sex;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
-use Modules\Company\Models\Company;
 use Modules\Country\Models\Country;
 use Modules\FollowUp\Models\FollowUpStatus;
 use Modules\FollowUp\Models\FollowUpType;
@@ -24,6 +18,11 @@ use Modules\FollowUp\Models\ReferralSpecialty;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\ResultColor;
 use Modules\Municipality\Models\Municipality;
+use Modules\PatientRecord\Models\CaregiverRelationship;
+use Modules\PatientRecord\Models\EducationLevel;
+use Modules\PatientRecord\Models\Occupation;
+use Modules\PatientRecord\Models\PopulationType;
+use Modules\PatientRecord\Models\Sex;
 use Modules\Screening\Models\ConfirmatoryTestResult;
 use Modules\Screening\Models\ScreeningSituation;
 use Modules\Screening\Models\ScreeningStatus;
@@ -54,11 +53,10 @@ class AngularController extends Controller
         'UserRegisterStatus' => UserRegisterStatus::class,
         'UserPromoter' => User::class,
         'User' => User::class,
-        'Company' => Company::class,
         'Permission' => Permission::class,
         'TenantPaymentType' => TenantPaymentType::class,
-        // ChildRecord / Clinic (edi-clinic-and-child-registry). No 'Child' entry
-        // (D12): child search for visit creation goes through the child list
+        // PatientRecord / Clinic (edi-clinic-and-patient-registry). No 'Patient' entry
+        // (D12): patient search for visit creation goes through the patient list
         // endpoint, not /selects (PII/volume smell).
         'Sex' => Sex::class,
         'PopulationType' => PopulationType::class,
@@ -75,8 +73,8 @@ class AngularController extends Controller
         'ConfirmatoryTestResult' => ConfirmatoryTestResult::class,
         // Stimulation (edi-stimulation-sessions D12). Pairs 1:1 with CatalogType
         // in frontend/src/shared/hooks/useCatalogs.ts — never split across
-        // commits (Str::studly coupling). No 'Child' entry (D12): child search
-        // for session/enrollment pickers goes through the child list endpoint.
+        // commits (Str::studly coupling). No 'Patient' entry (D12): patient search
+        // for session/enrollment pickers goes through the patient list endpoint.
         'StimulationDynamic' => StimulationDynamic::class,
         'BodyZone' => BodyZone::class,
         'MassageMovement' => MassageMovement::class,
@@ -127,15 +125,6 @@ class AngularController extends Controller
         $organizationRoles = [
             Role::ADMINISTRATOR,
             Role::ASSISTANT,
-            Role::PRESIDENT,
-            Role::TREASURER,
-            Role::SECRETARY,
-            Role::VOCAL,
-            Role::OVERSIGHT_COMMITTEE,
-            Role::SECURITY,
-            Role::OPERATIONS_STAFF,
-            Role::RESIDENT,
-            Role::RENTER,
         ];
 
         $this->filterEspecial = [
@@ -151,8 +140,8 @@ class AngularController extends Controller
                     return $model->whereIn('uuid', $organizationRoles);
                 }
 
-                // El resto solo puede referenciar roles de residencia (p.ej. alta de unit_user).
-                return $model->whereIn('uuid', [Role::RESIDENT, Role::RENTER]);
+                // El resto no puede asignar roles (consistente con Role::assignableSlugsFor).
+                return $model->whereRaw('1 = 0');
             },
         ];
     }

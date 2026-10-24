@@ -14,7 +14,7 @@ use Modules\Appointment\Http\Requests\AppointmentWalkInRequest;
 use Modules\Appointment\Models\Appointment;
 use Modules\Appointment\Services\AppointmentLifecycleService;
 use Modules\Appointment\Services\AppointmentSuggestionService;
-use Modules\ChildRecord\Models\Child;
+use Modules\PatientRecord\Models\Patient;
 use Orion\Http\Requests\Request;
 use QCH\Core\Http\Controllers\Controller;
 
@@ -32,20 +32,20 @@ class AppointmentController extends Controller
     public function includes(): array
     {
         return [
-            'child', 'health_center', 'practitioner', 'practitioner.user',
+            'patient', 'health_center', 'practitioner', 'practitioner.user',
             'appointment_type', 'appointment_status', 'visit', 'follow_up',
         ];
     }
 
     public function alwaysIncludes(): array
     {
-        return ['child', 'practitioner', 'practitioner.user', 'appointment_type', 'appointment_status'];
+        return ['patient', 'practitioner', 'practitioner.user', 'appointment_type', 'appointment_status'];
     }
 
     public function filterableBy(): array
     {
         return [
-            'child_id', 'health_center_id', 'practitioner_id', 'appointment_type_id',
+            'patient_id', 'health_center_id', 'practitioner_id', 'appointment_type_id',
             'appointment_status_id', 'starts_at', 'visit_id', 'follow_up_id', 'is_walk_in',
         ];
     }
@@ -57,7 +57,7 @@ class AppointmentController extends Controller
 
     public function searchableBy(): array
     {
-        return ['child.first_name', 'child.last_name_paternal', 'child.last_name_maternal', 'child.curp'];
+        return ['patient.first_name', 'patient.last_name_paternal', 'patient.last_name_maternal', 'patient.curp'];
     }
 
     protected function performStore(Request $request, Model $entity, array $attributes): void
@@ -142,16 +142,16 @@ class AppointmentController extends Controller
     }
 
     /**
-     * GET /api/appointment/suggestion?child_id= — next appointment proposed from
-     * the child's latest server-derived conduct (S7). Never books anything.
+     * GET /api/appointment/suggestion?patient_id= — next appointment proposed from
+     * the patient's latest server-derived conduct (S7). Never books anything.
      */
     public function suggestion(HttpRequest $request, AppointmentSuggestionService $service): JsonResponse
     {
         $validated = $request->validate([
-            'child_id' => ['required', 'uuid', Rule::exists('child', 'id')->where('tenant_id', tenant('id'))],
+            'patient_id' => ['required', 'uuid', Rule::exists('patient', 'id')->where('tenant_id', tenant('id'))],
         ]);
 
-        return response()->json(['data' => $service->suggestFor(Child::findOrFail($validated['child_id']))]);
+        return response()->json(['data' => $service->suggestFor(Patient::findOrFail($validated['patient_id']))]);
     }
 
     private function respond(Appointment $appointment): JsonResponse

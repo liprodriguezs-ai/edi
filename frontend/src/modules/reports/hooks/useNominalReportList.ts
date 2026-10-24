@@ -12,10 +12,9 @@ export function useNominalReportList() {
     initialSearch: {
       sort: [{ field: 'visit.visit_date', direction: 'desc' }],
       includes: [
-        { relation: 'child' },
-        { relation: 'child.sex' },
+        { relation: 'patient' },
+        { relation: 'patient.sex' },
         { relation: 'visit' },
-        { relation: 'visit.health_center' },
         { relation: 'applied_age_group' },
         { relation: 'result_color' },
         { relation: 'situation' },

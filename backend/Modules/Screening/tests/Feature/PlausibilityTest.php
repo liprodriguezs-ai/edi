@@ -43,7 +43,7 @@ final class PlausibilityTest extends TestCase
         // 10 g is below the plausible floor (400-7000). gestational_age_weeks
         // is pinned >=37 so no corrected-age substitution moves the applied
         // group away from G10 (unrelated to this test's assertion).
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570, ['birth_weight_grams' => 10, 'gestational_age_weeks' => 40]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570, ['birth_weight_grams' => 10, 'gestational_age_weeks' => 40]));
 
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -78,7 +78,7 @@ final class PlausibilityTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id, 'weight_grams' => 100])

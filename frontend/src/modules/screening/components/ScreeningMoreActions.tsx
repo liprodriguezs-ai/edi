@@ -48,7 +48,7 @@ export function ScreeningMoreActions({ statusKey, onVerify, onAnnul }: Screening
           <DropdownMenuItem onSelect={onAnnul} className='flex-col items-start gap-0.5'>
             <span className='font-medium text-destructive'>Anular prueba</span>
             <span className='text-xs text-muted-foreground'>
-              Para una prueba capturada por error (por ejemplo, otro niño).
+              Para una prueba capturada por error (por ejemplo, otro paciente).
             </span>
           </DropdownMenuItem>
         )}

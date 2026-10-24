@@ -9,7 +9,7 @@ use InvalidArgumentException;
  * Chronological and corrected age in days (design D6 / REQ-SCO-003).
  * `calendar` = exact day difference; `thirty_day_month` = legacy arithmetic
  * (a month is 30 days, a year is 360). Corrected age applies to every
- * child under 2 years born before 37 weeks, with no minimum age (Manual EDI
+ * patient under 2 years born before 37 weeks, with no minimum age (Manual EDI
  * 2021 p.9 and p.12; DGIS instructivo p.3: "Prueba 1 (un mes de edad
  * -corregida-)"). The legacy system also required more than 59 chronological
  * days; no official source has that gate, so it was removed (2026-10-21).
@@ -59,7 +59,7 @@ final class AgeResolver
      * DateInterval::$days is ALWAYS non-negative -- the direction lives in
      * ->invert. Reading it raw turned a visit dated before birth into a large
      * POSITIVE age (a five-year-old backwards reads as 2065 days), which then
-     * selected the wrong age group and scored the child against the wrong item
+     * selected the wrong age group and scored the patient against the wrong item
      * bank while looking perfectly ordinary. Carry the sign so an impossible age
      * stays impossible and fails the range check downstream.
      */

@@ -14,8 +14,11 @@ export function useFollowUpDetail(followUpId: string | undefined) {
     enabled: Boolean(followUpId),
   })
 
+  // Also refreshes the follow-up lists ('follow-up', ...), e.g. the patient
+  // record's Seguimientos tab behind the panel.
   const invalidate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ['follow-up-detail', followUpId] })
+    void queryClient.invalidateQueries({ queryKey: ['follow-up'] })
   }, [queryClient, followUpId])
 
   return {

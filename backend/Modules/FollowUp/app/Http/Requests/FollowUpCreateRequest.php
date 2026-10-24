@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * REQ-FUP-006 -- manual create. child_id is NEVER accepted from the client:
+ * REQ-FUP-006 -- manual create. patient_id is NEVER accepted from the client:
  * the controller derives it from the screening (same pattern as
  * ConfirmatoryTestController::performStore). Eligibility (completed
  * screening) is enforced by the controller, not here.

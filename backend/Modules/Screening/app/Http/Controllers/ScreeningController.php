@@ -42,7 +42,7 @@ class ScreeningController extends Controller
     public function includes(): array
     {
         return [
-            'visit', 'visit.health_center', 'visit.practitioner', 'visit.practitioner.user', 'child',
+            'visit', 'visit.health_center', 'visit.practitioner', 'visit.practitioner.user', 'patient',
             'instrument_version', 'age_group', 'applied_age_group', 'age_derived_age_group',
             'screening_status', 'result_color', 'global_result_message', 'situation',
             // previous_result_color added by edi-screening-ui (REQ-SUI-008 previous-test
@@ -70,7 +70,7 @@ class ScreeningController extends Controller
      */
     public function filterableBy(): array
     {
-        return ['child_id', 'visit_id', 'screening_status_id', 'result_color_id', 'visit.health_center_id'];
+        return ['patient_id', 'visit_id', 'screening_status_id', 'result_color_id', 'visit.health_center_id'];
     }
 
     /**
@@ -291,7 +291,7 @@ class ScreeningController extends Controller
         }
 
         $screening->load([
-            'child.sex',
+            'patient.sex',
             'visit.health_center',
             'visit.practitioner.user',
             'instrument_version',

@@ -60,12 +60,6 @@ function allowedMethods(mode: TenantProvisionMode): BillingPaymentMethod[] {
 interface TenantProvisionFormProps {
   formId?: string
   onSuccess?: (_tenant: ITenant) => void
-  /**
-   * Reporta al wizard si la selección actual se puede enviar. Hoy sólo se bloquea
-   * la combinación "plan a medida + pago manual": ese plan no tiene precio de lista,
-   * así que el backend la rechaza con 422 y el botón no debe quedar habilitado.
-   */
-  onCanSubmitChange?: (_canSubmit: boolean) => void
 }
 
 /**
@@ -74,11 +68,7 @@ interface TenantProvisionFormProps {
  * método de pago y (para cortesía/pago manual) el armador de plan con cotización
  * en vivo. El monto SIEMPRE lo calcula el backend (POST /tenant/provision).
  */
-export const TenantProvisionForm = ({
-  formId,
-  onSuccess,
-  onCanSubmitChange,
-}: TenantProvisionFormProps) => {
+export const TenantProvisionForm = ({ formId, onSuccess }: TenantProvisionFormProps) => {
   const isSaving = useTenantStore((s) => s.isSaving)
   const putSaving = useTenantStore((s) => s.putSaving)
 
@@ -121,18 +111,6 @@ export const TenantProvisionForm = ({
 
   const methods = allowedMethods(provisionMode)
 
-  /**
-   * El plan a medida no tiene precio de lista: sólo se puede dar de alta como
-   * cortesía. Con pago manual el backend responde 422, así que se bloquea el envío
-   * en la UI en vez de dejar que el operador choque contra el error.
-   */
-  const isContactSalesOnPaidMode =
-    needsPlan && provisionMode === 'manual_paid' && planSelection?.isContactSales === true
-
-  useEffect(() => {
-    onCanSubmitChange?.(!isContactSalesOnPaidMode)
-  }, [isContactSalesOnPaidMode, onCanSubmitChange])
-
   const onSubmit = handleSubmit(async (values) => {
     const payload: IProvisionTenantRequest = {
       name: values.name.trim(),
@@ -150,14 +128,6 @@ export const TenantProvisionForm = ({
         )
         return
       }
-      // Un plan a medida no tiene precio de lista: sólo puede darse de alta como cortesía.
-      if (planSelection.isContactSales && values.provision_mode !== 'courtesy') {
-        toast.error(
-          'Plan sin precio de lista',
-          'El plan a medida se cotiza con el equipo comercial. Da de alta la organización como cortesía y registra el cobro después.'
-        )
-        return
-      }
       payload.plan_key = planSelection.planKey
     }
 
@@ -168,7 +138,7 @@ export const TenantProvisionForm = ({
     try {
       putSaving(true)
       const tenant = await TenantResource.provision(payload)
-      toast.success('Organización creado', 'La facturación quedó provisionada.')
+      toast.success('Organización creada', 'La facturación quedó provisionada.')
       onSuccess?.(tenant)
     } catch (error) {
       const message =
@@ -314,23 +284,13 @@ export const TenantProvisionForm = ({
             <FieldLegend>Plan de la organización</FieldLegend>
             <FieldDescription>
               {provisionMode === 'manual_paid'
-                ? 'Elige unidades y plan; el monto a registrar lo calcula el sistema.'
+                ? 'Elige el plan; el monto a registrar lo calcula el sistema.'
                 : 'Elige el plan que se otorga como cortesía.'}
             </FieldDescription>
             <WizardPlanSelector
               showPrice={provisionMode === 'manual_paid'}
               onChange={handlePlanChange}
             />
-            {isContactSalesOnPaidMode && (
-              <p
-                role='alert'
-                className='border border-border bg-secondary p-3 text-sm text-foreground'
-              >
-                El plan a medida no tiene precio de lista, así que no se puede registrar un pago. Da
-                de alta la organización como cortesía y registra el cobro cuando el equipo comercial
-                cierre el precio.
-              </p>
-            )}
           </FieldSet>
         )}
 

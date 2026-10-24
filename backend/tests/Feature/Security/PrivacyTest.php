@@ -20,7 +20,7 @@ use Tests\TestCase;
 /**
  * Intra-tenant privacy (§18.3 — findings global-03 / global-07 / sec-input-08).
  *
- * A resident must never read or edit a NEIGHBOUR's PII, mine RFC/CURP via
+ * A non-admin user (e.g. assistant) must never read or edit a COLLEAGUE's PII, mine RFC/CURP via
  * search, flip their own auth_active, or find sensitive payloads in audits.
  */
 final class PrivacyTest extends TestCase
@@ -95,27 +95,27 @@ final class PrivacyTest extends TestCase
         return $this->withToken($token)->withHeader('X-Tenant-Id', $tenant->id);
     }
 
-    private function residentToken(User $user): string
+    private function staffToken(User $user): string
     {
-        return $user->createToken('resident', [
+        return $user->createToken('assistant', [
             'read.user_profile', 'update.user_profile', 'read.user', 'update.user',
         ])->plainTextToken;
     }
 
     // =========================================================================
-    // global-03 — user_profile is self-service for residents
+    // global-03 — user_profile is self-service for non-admin roles
     // =========================================================================
 
-    public function test_resident_index_returns_only_their_own_profile(): void
+    public function test_assistant_index_returns_only_their_own_profile(): void
     {
         $tenant = $this->makeTenant();
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
-        $neighbour = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
+        $colleague = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
 
-        $own = $this->makeProfile($tenant, $resident, 'RERE800101AAA');
-        $this->makeProfile($tenant, $neighbour, 'NENE800101BBB');
+        $own = $this->makeProfile($tenant, $staff, 'RERE800101AAA');
+        $this->makeProfile($tenant, $colleague, 'NENE800101BBB');
 
-        $response = $this->request($this->residentToken($resident), $tenant)
+        $response = $this->request($this->staffToken($staff), $tenant)
             ->getJson('/api/user_profile')
             ->assertStatus(200);
 
@@ -124,16 +124,16 @@ final class PrivacyTest extends TestCase
         $this->assertSame($own->id, $ids->first());
     }
 
-    public function test_resident_cannot_show_or_update_a_neighbours_profile(): void
+    public function test_assistant_cannot_show_or_update_a_colleagues_profile(): void
     {
         $tenant = $this->makeTenant();
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
-        $neighbour = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
+        $colleague = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
 
-        $this->makeProfile($tenant, $resident, 'RERE800101AAA');
-        $foreign = $this->makeProfile($tenant, $neighbour, 'NENE800101BBB');
+        $this->makeProfile($tenant, $staff, 'RERE800101AAA');
+        $foreign = $this->makeProfile($tenant, $colleague, 'NENE800101BBB');
 
-        $token = $this->residentToken($resident);
+        $token = $this->staffToken($staff);
 
         $this->request($token, $tenant)
             ->getJson("/api/user_profile/{$foreign->id}")
@@ -148,10 +148,10 @@ final class PrivacyTest extends TestCase
     {
         $tenant = $this->makeTenant();
         $admin = $this->makeUser($tenant, 'administrator');
-        $neighbour = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $colleague = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
 
         $this->makeProfile($tenant, $admin, 'ADAD800101AAA');
-        $this->makeProfile($tenant, $neighbour, 'NENE800101BBB');
+        $this->makeProfile($tenant, $colleague, 'NENE800101BBB');
 
         $token = $admin->createToken('admin', ['read.user_profile', 'update.user_profile'])->plainTextToken;
 
@@ -162,18 +162,18 @@ final class PrivacyTest extends TestCase
         $this->assertCount(2, $response->json('data'));
     }
 
-    public function test_resident_cannot_search_profiles_by_rfc(): void
+    public function test_assistant_cannot_search_profiles_by_rfc(): void
     {
         $tenant = $this->makeTenant();
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
-        $neighbour = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
+        $colleague = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
 
-        $this->makeProfile($tenant, $resident, 'RERE800101AAA');
-        $this->makeProfile($tenant, $neighbour, 'NENE800101BBB');
+        $this->makeProfile($tenant, $staff, 'RERE800101AAA');
+        $this->makeProfile($tenant, $colleague, 'NENE800101BBB');
 
-        // Even probing the neighbour's exact RFC, the self-service scope caps
+        // Even probing the colleague's exact RFC, the self-service scope caps
         // results at the caller's own profile — zero PII mining.
-        $response = $this->request($this->residentToken($resident), $tenant)
+        $response = $this->request($this->staffToken($staff), $tenant)
             ->postJson('/api/user_profile/search', [
                 'search' => ['value' => 'NENE800101BBB'],
             ]);
@@ -194,8 +194,8 @@ final class PrivacyTest extends TestCase
     public function test_auth_active_cannot_be_mass_assigned_through_user_update(): void
     {
         $tenant = $this->makeTenant();
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
-        $target = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
+        $target = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
         $target->update(['auth_active' => false]);
 
         $admin = $this->makeUser($tenant, 'administrator');
@@ -222,8 +222,8 @@ final class PrivacyTest extends TestCase
     public function test_profile_audits_redact_pii_values(): void
     {
         $tenant = $this->makeTenant();
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
-        $profile = $this->makeProfile($tenant, $resident, 'RERE800101AAA');
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
+        $profile = $this->makeProfile($tenant, $staff, 'RERE800101AAA');
 
         // Contract: every sensitive column is excluded from auditing, so the
         // audited diff of a PII-only update is EMPTY (owen-it then skips the row).

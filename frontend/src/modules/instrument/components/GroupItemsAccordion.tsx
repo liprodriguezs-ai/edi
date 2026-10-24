@@ -8,24 +8,11 @@ import { InlineEmpty } from '@/shared/components/molecules/InlineEmpty'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
 import { ResultColorPill } from '@/shared/components/atoms/ResultColorPill'
 import { resultColorName } from '@/shared/utils/resultColor'
+import { QuestionText } from '@/shared/components/atoms/QuestionText'
+import { answerLabel } from '@/shared/utils/instrumentText'
 
 interface GroupItemsAccordionProps {
   group: IAgeGroup
-}
-
-/** Renders a `<br>`-marked question (verbatim source data, Q6) as line breaks. */
-function QuestionText({ question }: { question: string }) {
-  const lines = question.split(/<br\s*\/?>/i)
-  return (
-    <>
-      {lines.map((line, index) => (
-        <span key={index}>
-          {line.trim()}
-          {index < lines.length - 1 && <br />}
-        </span>
-      ))}
-    </>
-  )
 }
 
 function GroupPanel({ group }: GroupItemsAccordionProps) {
@@ -60,7 +47,7 @@ function GroupPanel({ group }: GroupItemsAccordionProps) {
                 <ResultColorPill
                   key={option.id}
                   colorKey={option.result_color?.key}
-                  label={`${option.label} → ${resultColorName(option.result_color?.key)}`}
+                  label={`${answerLabel(option.label)} → ${resultColorName(option.result_color?.key)}`}
                 />
               ))}
           </div>

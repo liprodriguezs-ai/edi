@@ -14,7 +14,7 @@ import {
  * Cliente de los endpoints de facturación por tenant (super-admin) — billing v2.
  *
  * Todas las mutaciones usan `skipPermissionsModal` porque sus 403/422 son REGLAS
- * DE NEGOCIO (contact_sales, not_account_owner, owner ambiguo, etc.) y se manejan
+ * DE NEGOCIO (not_account_owner, owner ambiguo, etc.) y se manejan
  * inline, no con el PermissionsModal global.
  *
  * Las respuestas se validan con Zod para fallar temprano si cambia el contrato.
@@ -35,17 +35,14 @@ export const TenantBillingResource = {
 
   changePaymentMethod: async (
     tenantId: string,
-    payload: IChangePaymentMethodRequest,
+    payload: IChangePaymentMethodRequest
   ): Promise<void> => {
     await apiClient.patch(`/tenant/${tenantId}/payment-method`, payload, {
       skipPermissionsModal: true,
     })
   },
 
-  registerPayment: async (
-    tenantId: string,
-    payload: IRegisterPaymentRequest,
-  ): Promise<void> => {
+  registerPayment: async (tenantId: string, payload: IRegisterPaymentRequest): Promise<void> => {
     await apiClient.post(`/tenant/${tenantId}/subscription-payment`, payload, {
       skipPermissionsModal: true,
     })
@@ -75,19 +72,19 @@ export const TenantBillingResource = {
    */
   previewPreferentialSwap: async (
     tenantId: string,
-    payload: { to_plan_key: string },
+    payload: { to_plan_key: string }
   ): Promise<IPreferentialSwapPreview> => {
     const { data } = await apiClient.post<unknown>(
       `/tenant/${tenantId}/preferential-swap/preview`,
       payload,
-      { skipPermissionsModal: true },
+      { skipPermissionsModal: true }
     )
     return preferentialSwapPreviewSchema.parse(unwrap(data))
   },
 
   applyPreferentialSwap: async (
     tenantId: string,
-    payload: IPreferentialSwapRequest,
+    payload: IPreferentialSwapRequest
   ): Promise<void> => {
     await apiClient.post(`/tenant/${tenantId}/preferential-swap`, payload, {
       skipPermissionsModal: true,

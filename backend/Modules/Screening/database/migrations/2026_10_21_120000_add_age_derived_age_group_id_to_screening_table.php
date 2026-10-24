@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * The group the child's age would have applied, corrected age included.
+     * The group the patient's age would have applied, corrected age included.
      * In "Prueba EDI a elección" the applied group is the chosen one and
      * age_group_id is the CHRONOLOGICAL group, so neither tells which group the
      * age rules (with the premature correction) would have used. Nullable:

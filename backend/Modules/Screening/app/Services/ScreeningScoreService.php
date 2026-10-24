@@ -261,11 +261,11 @@ final class ScreeningScoreService
         array $groupCodeById,
         InstrumentVersion $version,
     ): ScoringInput {
-        $child = $screening->child;
+        $patient = $screening->patient;
         $visit = $screening->visit;
-        $birthRecord = $child->birth_record;
+        $birthRecord = $patient->birth_record;
 
-        $birthDate = new DateTimeImmutable($child->birth_date->toDateString());
+        $birthDate = new DateTimeImmutable($patient->birth_date->toDateString());
         $testDate = new DateTimeImmutable($visit->visit_date->toDateString());
 
         $gestationalAgeWeeks = PerinatalPlausibilityFilter::gestationalAgeWeeks($birthRecord?->gestational_age_weeks);
@@ -280,7 +280,7 @@ final class ScreeningScoreService
             );
         }
 
-        $sexKey = $child->sex?->key;
+        $sexKey = $patient->sex?->key;
 
         return ScoringInput::forDates(
             birthDate: $birthDate,
@@ -316,7 +316,7 @@ final class ScreeningScoreService
         InstrumentVersion $version,
         ?string $frozenPreviousResultColorKey = null,
     ): ScoringInput {
-        $child = $screening->child;
+        $patient = $screening->patient;
         $previousResultColorKey = $frozenPreviousResultColorKey ?? ($screening->previous_result_color_id !== null
             ? ResultColor::find($screening->previous_result_color_id)?->key
             : null);
@@ -325,10 +325,10 @@ final class ScreeningScoreService
             ageGroupCode: $appliedGroupCode,
             answers: $this->itemAnswers($answers, $groupCodeById),
             riskFactorAnswers: $this->riskFactorAnswers($screening, $version),
-            sexKey: $child->sex?->key,
-            gestationalAgeWeeks: PerinatalPlausibilityFilter::gestationalAgeWeeks($child->birth_record?->gestational_age_weeks),
-            birthWeightGrams: PerinatalPlausibilityFilter::birthWeightGrams($child->birth_record?->birth_weight_grams),
-            motherAgeAtBirthYears: PerinatalPlausibilityFilter::motherAgeAtBirthYears($child->birth_record?->mother_age_at_birth_years),
+            sexKey: $patient->sex?->key,
+            gestationalAgeWeeks: PerinatalPlausibilityFilter::gestationalAgeWeeks($patient->birth_record?->gestational_age_weeks),
+            birthWeightGrams: PerinatalPlausibilityFilter::birthWeightGrams($patient->birth_record?->birth_weight_grams),
+            motherAgeAtBirthYears: PerinatalPlausibilityFilter::motherAgeAtBirthYears($patient->birth_record?->mother_age_at_birth_years),
             headCircumferenceMm: $screening->head_circumference_mm,
             previousResultColorKey: $previousResultColorKey,
         );
@@ -387,7 +387,7 @@ final class ScreeningScoreService
         $thisVisitDate = $screening->visit->visit_date;
 
         $previous = Screening::with('visit')
-            ->where('child_id', $screening->child_id)
+            ->where('patient_id', $screening->patient_id)
             ->where('id', '!=', $screening->id)
             ->where('screening_status_id', ScreeningStatus::COMPLETED)
             ->get()

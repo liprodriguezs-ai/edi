@@ -15,7 +15,7 @@ use Modules\Screening\Models\Screening;
 /**
  * design D1/D5 -- runs SYNCHRONOUSLY inside ScreeningLifecycleService::complete()'s
  * transaction (no ShouldQueue). Close-then-create ordering (REQ-FUP-004):
- * closes every open reassess_3_months follow-up of the child whose
+ * closes every open reassess_3_months follow-up of the patient whose
  * originating screening's visit predates (or ties) this one, THEN delegates
  * to FollowUpCreationService for the completing screening's own conducts. A
  * failure here rolls back the whole completion -- the product's core
@@ -48,7 +48,7 @@ final class CreateFollowUpsFromScreening
         $openStatuses = [FollowUpStatus::PENDING, FollowUpStatus::IN_PROGRESS, FollowUpStatus::OVERDUE];
 
         $candidates = FollowUp::query()
-            ->where('child_id', $screening->child_id)
+            ->where('patient_id', $screening->patient_id)
             ->where('follow_up_type_id', FollowUpType::REASSESS_3_MONTHS)
             ->whereIn('follow_up_status_id', $openStatuses)
             ->where('screening_id', '!=', $screening->id)

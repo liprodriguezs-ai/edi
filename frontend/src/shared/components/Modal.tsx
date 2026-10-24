@@ -10,6 +10,19 @@ import type { JSX, PropsWithChildren, ReactNode } from 'react'
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'fullscreen'
 
+/**
+ * Panel widths. The body is a CSS container, so forms inside must use container
+ * variants (`@md:`, `@xl:`) instead of viewport ones (`sm:`, `md:`): a 3-column
+ * grid keyed on the viewport turns on in a narrow panel and crushes the fields.
+ */
+const SIZE_CLASSES: Record<ModalSize, string> = {
+  sm: 'sm:max-w-md',
+  md: 'sm:max-w-xl',
+  lg: 'sm:max-w-2xl',
+  xl: 'sm:max-w-4xl',
+  fullscreen: 'sm:max-w-none',
+}
+
 interface ModalProps {
   isOpen: boolean
   title: ReactNode
@@ -32,37 +45,20 @@ export const Modal = ({
   size = 'md',
   children,
 }: PropsWithChildren<ModalProps>): JSX.Element => {
-  const getSizeClasses = () => {
-    switch (size) {
-      case 'sm':
-        return 'sm:max-w-sm'
-      case 'md':
-        return 'sm:max-w-md'
-      case 'lg':
-        return 'sm:max-w-lg'
-      case 'xl':
-        return 'sm:max-w-2xl'
-      case 'fullscreen':
-        return 'sm:max-w-none w-full'
-      default:
-        return 'sm:max-w-md'
-    }
-  }
-
   return (
     <Sheet open={isOpen} onOpenChange={(open: boolean) => !open && onClose()}>
       <SheetContent
         side='right'
-        className={`flex flex-col gap-0 p-0 w-full max-w-[100vw] pb-[env(safe-area-inset-bottom)] ${getSizeClasses()}`}
+        className={`flex w-full max-w-[100vw] flex-col gap-0 p-0 pb-[env(safe-area-inset-bottom)] ${SIZE_CLASSES[size]}`}
         {...(!description ? { 'aria-describedby': undefined } : {})}
       >
-        <SheetHeader className='shrink-0 px-6 pt-6 pb-2'>
-          <SheetTitle>{title}</SheetTitle>
+        <SheetHeader className='shrink-0 gap-1 border-b border-border px-6 py-5 pr-12'>
+          <SheetTitle className='text-lg'>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
-        <div className='flex-1 min-h-0 overflow-y-auto px-6 py-2'>{children}</div>
+        <div className='@container min-h-0 flex-1 overflow-y-auto px-6 py-6'>{children}</div>
         {footer && (
-          <SheetFooter className='shrink-0 px-6 pb-6 pt-4 border-t border-border'>
+          <SheetFooter className='shrink-0 flex-col-reverse gap-2 border-t border-border px-6 py-4 sm:flex-row sm:justify-end'>
             {footer}
           </SheetFooter>
         )}

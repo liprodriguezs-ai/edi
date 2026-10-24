@@ -3,9 +3,9 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { childFullName } from '@/modules/child/schema'
-import type { IChild } from '@/modules/child/schema'
-import { ChildResource } from '@/modules/child/services/ChildResource'
+import { patientFullName } from '@/modules/patient/schema'
+import type { IPatient } from '@/modules/patient/schema'
+import { PatientResource } from '@/modules/patient/services/PatientResource'
 import { followUpFormSchema, type FollowUpFormValues } from '@/modules/followUp/schema'
 import { FollowUpResource } from '@/modules/followUp/services/FollowUpResource'
 import { followUpErrorCode, followUpErrorMessage } from '@/modules/followUp/utils/followUpErrors'
@@ -35,12 +35,12 @@ const CATALOG_REQUEST = {
 }
 
 /**
- * REQ-FUP-009/006 — manual create: child → completed screening → type →
+ * REQ-FUP-009/006 — manual create: patient → completed screening → type →
  * due date. Catalogs load on open (not eagerly on the list page).
  */
 export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps) {
   const [isSaving, setIsSaving] = useState(false)
-  const [selectedChild, setSelectedChild] = useState<IChild | null>(null)
+  const [selectedPatient, setSelectedPatient] = useState<IPatient | null>(null)
   const [screeningOptions, setScreeningOptions] = useState<CompletedScreeningOption[]>([])
   const [isLoadingScreenings, setIsLoadingScreenings] = useState(false)
 
@@ -67,27 +67,27 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
   const selectedType = followUpTypes.find((t) => t.id === followUpTypeId)
   const isReferral = selectedType?.key === 'specialist_referral'
 
-  const loadChildOptions = async (term: string) => ChildResource.searchByTerm(term)
+  const loadPatientOptions = async (term: string) => PatientResource.searchByTerm(term)
 
-  const handleChildChange = async (value: string | string[] | null) => {
+  const handlePatientChange = async (value: string | string[] | null) => {
     const id = Array.isArray(value) ? value[0] : value
     setValue('screening_id', '')
 
     if (!id) {
-      setSelectedChild(null)
+      setSelectedPatient(null)
       setScreeningOptions([])
       return
     }
 
     setIsLoadingScreenings(true)
     try {
-      const child = await ChildResource.show(id)
-      setSelectedChild(child)
+      const patient = await PatientResource.show(id)
+      setSelectedPatient(patient)
 
       const { data } = await apiClient.post<{
         data: Array<{ id: string; visit?: { visit_date?: string }; screening_status?: { key?: string } }>
       }>('/screening/search?limit=25', {
-        filters: [{ field: 'child_id', operator: '=', value: id }],
+        filters: [{ field: 'patient_id', operator: '=', value: id }],
         includes: [{ relation: 'screening_status' }, { relation: 'visit' }],
       })
 
@@ -97,7 +97,7 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
 
       setScreeningOptions(completed)
     } catch {
-      toast.error('No se pudieron cargar las Pruebas EDI del niño')
+      toast.error('No se pudieron cargar las Pruebas EDI del paciente')
     } finally {
       setIsLoadingScreenings(false)
     }
@@ -112,7 +112,7 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
     } catch (err) {
       const code = followUpErrorCode(err)
       if (code === 'SCREENING_NOT_ELIGIBLE') {
-        toast.error('El niño no tiene una Prueba EDI completada elegible.')
+        toast.error('El paciente no tiene una Prueba EDI completada elegible.')
       } else if (code === 'FOLLOW_UP_DUPLICATE') {
         toast.error('Ya existe un seguimiento de este tipo para esa Prueba EDI.')
       } else {
@@ -148,14 +148,14 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
         <RequiredFieldsLegend />
         <FieldGroup>
           <Field>
-            <FieldLabel required>Niño</FieldLabel>
-            <SearchSelect<IChild>
-              value={selectedChild?.id ?? null}
-              onChange={handleChildChange}
-              loadOptions={loadChildOptions}
-              selectedOptions={selectedChild ? [selectedChild] : []}
-              getOptionLabel={(child) => childFullName(child)}
-              placeholder="Buscar niño…"
+            <FieldLabel required>Paciente</FieldLabel>
+            <SearchSelect<IPatient>
+              value={selectedPatient?.id ?? null}
+              onChange={handlePatientChange}
+              loadOptions={loadPatientOptions}
+              selectedOptions={selectedPatient ? [selectedPatient] : []}
+              getOptionLabel={(patient) => patientFullName(patient)}
+              placeholder="Buscar paciente…"
             />
           </Field>
 
@@ -166,7 +166,7 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
             <Select
               value={watch('screening_id')}
               onValueChange={(value) => setValue('screening_id', value, { shouldValidate: true })}
-              disabled={!selectedChild || isLoadingScreenings}
+              disabled={!selectedPatient || isLoadingScreenings}
             >
               <SelectTrigger id="follow-up-screening">
                 <SelectValue placeholder={isLoadingScreenings ? 'Cargando…' : 'Selecciona una Prueba EDI'} />

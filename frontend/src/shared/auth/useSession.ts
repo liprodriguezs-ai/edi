@@ -12,6 +12,7 @@ import {
   registerRequest,
 } from '@/shared/auth/authService'
 import { sessionStore } from '@/shared/auth/sessionStore'
+import { stopImpersonation } from '@/shared/auth/useImpersonation'
 import { useCallback } from 'react'
 import { useStore } from 'zustand'
 
@@ -57,6 +58,12 @@ export const useSession = () => {
   }, [])
 
   const logout = useCallback(() => {
+    // Cerrar sesión durante una impersonación termina la impersonación: la
+    // sesión del super admin sigue viva y es a la que se regresa.
+    if (sessionStore.getState().profile?.impersonator) {
+      void stopImpersonation()
+      return
+    }
     queryClient.clear()
     sessionStore.getState().logout()
   }, [])
@@ -113,7 +120,6 @@ export const useSession = () => {
     user: profile?.user ?? null,
     abilities: profile?.abilities ?? [],
     roles: profile?.roles ?? [],
-    company: profile?.company,
     isAuthenticated,
     isRestoring,
     login,

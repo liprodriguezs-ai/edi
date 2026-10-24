@@ -10,7 +10,7 @@ function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
     <fieldset
       data-slot="field-set"
       className={cn(
-        'flex flex-col gap-6',
+        'flex flex-col gap-4',
         'has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
         className
       )}
@@ -29,8 +29,8 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        'mb-2 font-medium',
-        'data-[variant=legend]:text-base',
+        'mb-4 font-semibold text-foreground',
+        'data-[variant=legend]:text-[15px] data-[variant=legend]:tracking-tight',
         'data-[variant=label]:text-sm',
         className
       )}
@@ -44,7 +44,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="field-group"
       className={cn(
-        'group/field-group @container/field-group flex w-full flex-col gap-7 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4',
+        'group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4',
         className
       )}
       {...props}
@@ -52,8 +52,35 @@ function FieldGroup({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
+const fieldGridColumns = {
+  /** 12-column grid; children pick their width with `col-span-*`. */
+  12: 'grid-cols-12',
+  /** One column, two from the `@md` container width up. */
+  2: 'grid-cols-1 @md:grid-cols-2',
+  /** One column, two from `@md`, three from `@xl`. */
+  3: 'grid-cols-1 @md:grid-cols-2 @xl:grid-cols-3',
+} as const
+
+/**
+ * The one grid for laying fields side by side. Owns the spacing between
+ * fields so every form in the app keeps the same rhythm.
+ */
+function FieldGrid({
+  className,
+  columns = 12,
+  ...props
+}: React.ComponentProps<'div'> & { columns?: keyof typeof fieldGridColumns }) {
+  return (
+    <div
+      data-slot="field-grid"
+      className={cn('grid gap-x-4 gap-y-5', fieldGridColumns[columns], className)}
+      {...props}
+    />
+  )
+}
+
 const fieldVariants = cva(
-  'group/field flex w-full gap-1 data-[invalid=true]:text-destructive',
+  'group/field flex w-full gap-1.5 data-[invalid=true]:text-destructive',
   {
     variants: {
       orientation: {
@@ -119,7 +146,8 @@ function FieldLabel({
         'group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50',
         'has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4',
         'has-data-[state=checked]:bg-primary/5 has-data-[state=checked]:border-primary dark:has-data-[state=checked]:bg-primary/10',
-        'data-[required=true]:after:text-destructive data-[required=true]:after:content-["_*"]',
+        // The asterisk sits right after the text: cancel most of the flex gap.
+        "data-[required=true]:after:-ml-1.5 data-[required=true]:after:text-destructive data-[required=true]:after:content-['*']",
         className
       )}
       {...props}
@@ -239,6 +267,7 @@ function FieldError({
 export {
   Field, FieldContent, FieldDescription,
   FieldError,
+  FieldGrid,
   FieldGroup, FieldLabel, FieldLegend,
   FieldSeparator,
   FieldSet, FieldTitle

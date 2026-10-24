@@ -2,7 +2,6 @@
 
 namespace Modules\Instrument\Services;
 
-use Modules\ChildRecord\Models\Sex;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\AreaScoringRule;
 use Modules\Instrument\Models\GlobalResultMessage;
@@ -12,6 +11,7 @@ use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\RiskFactor;
 use Modules\Instrument\Models\ScreeningItem;
 use Modules\Instrument\Models\ScreeningItemOption;
+use Modules\PatientRecord\Models\Sex;
 
 /**
  * Canonical serialization + SHA-256 of a version's content (design §7 /

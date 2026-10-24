@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Instrument\Models\DevelopmentArea;
 use Modules\Nutrition\Database\Seeders\NutritionSeeder;
 use Modules\Reports\Models\ScreeningIndicatorSnapshot;
-use Modules\Reports\Services\ChildReportSheet;
+use Modules\Reports\Services\PatientReportSheet;
 use Modules\Reports\Tests\Support\WithReportsFixtures;
 use Tests\TestCase;
 
@@ -65,7 +65,7 @@ final class ImpactAxesFromCatalogTest extends TestCase
         $this->seedPlatformRegistry();
         $this->addCatalogArea();
 
-        $headings = app(ChildReportSheet::class)->concentrateHeadings();
+        $headings = app(PatientReportSheet::class)->concentrateHeadings();
 
         $this->assertContains('Última prueba: XX', $headings);
         $this->assertContains('Prueba anterior: FRB', $headings);

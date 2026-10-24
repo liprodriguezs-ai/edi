@@ -26,8 +26,8 @@ final class AppointmentArrivalNotificationTest extends TestCase
     public function test_arrival_notifies_the_practitioner(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(0, 23, 30)));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(0, 23, 30)));
 
         $this->tenantRequest($token, $tenant)->postJson("/api/appointment/{$appointment->id}/arrive")->assertOk();
 

@@ -19,7 +19,7 @@ final class IndicatorPayloadHasNoPiiTest extends TestCase
 
     private const FORBIDDEN_KEYS = [
         'first_name', 'last_name_paternal', 'last_name_maternal', 'curp',
-        'birth_date', 'child_id', 'notes', 'child', 'name',
+        'birth_date', 'patient_id', 'notes', 'patient', 'name',
     ];
 
     protected function tearDown(): void
@@ -38,7 +38,7 @@ final class IndicatorPayloadHasNoPiiTest extends TestCase
         $version = $this->defaultInstrumentVersion();
         $token = $this->tokenWithOnly($tenant, ['read.screening_indicator']);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $adminToken = $this->administratorToken($tenant);
         $this->applyAndComplete($adminToken, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 

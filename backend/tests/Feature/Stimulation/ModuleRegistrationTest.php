@@ -79,13 +79,13 @@ final class ModuleRegistrationTest extends TestCase
 
         foreach ([
             'Sesiones de Estimulación', 'Grupos de Estimulación',
-            'Dinámicas de Estimulación', 'Zonas Corporales', 'Movimientos de Masaje',
+            'Dinámicas de Estimulación', 'Movimientos de Masaje',
             'Materiales Didácticos', 'Canciones', 'Tipos de Grupo',
         ] as $visible) {
             $this->assertContains($visible, $names, "{$visible} must appear in the menu.");
         }
 
-        foreach (['Secciones de Sesión', 'Áreas de Estimulación', 'Estatus de Pago de Asistencia'] as $hidden) {
+        foreach (['Secciones de Sesión', 'Áreas de Estimulación', 'Estatus de Pago de Asistencia', 'Zonas Corporales'] as $hidden) {
             $this->assertNotContains($hidden, $names, "{$hidden} must be hidden from the menu.");
         }
     }

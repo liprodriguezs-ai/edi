@@ -4,7 +4,7 @@ import type { IEntity } from '@/shared/interfaces/Entity'
 
 export interface IStimulationAttendance extends IEntity {
   stimulation_group_id: string
-  child_id: string
+  patient_id: string
   session_date: string
   attended: boolean
   homework_done: boolean
@@ -12,7 +12,7 @@ export interface IStimulationAttendance extends IEntity {
 }
 
 export interface AttendanceEntry {
-  child_id: string
+  patient_id: string
   attended: boolean
   homework_done: boolean
   attendance_payment_status_id?: string

@@ -5,7 +5,6 @@ export const stimulationGroupFormSchema = z
   .object({
     name: z.string().min(1, 'El nombre es requerido'),
     stimulation_group_type_id: z.string().min(1, 'El tipo de grupo es requerido'),
-    health_center_id: z.string().min(1, 'El centro de salud es requerido'),
     promoter_user_id: z.string().min(1, 'La persona promotora es requerida'),
     start_date: z.string().min(1, 'La fecha de inicio es requerida'),
     end_date: z.string().optional(),
@@ -33,7 +32,7 @@ export interface IStimulationGroup extends IEntity {
 
 export const memberFormSchema = z.object({
   stimulation_group_id: z.string().min(1),
-  child_id: z.string().min(1, 'El niño es requerido'),
+  patient_id: z.string().min(1, 'El paciente es requerido'),
   default_attendance_payment_status_id: z.string().min(1, 'El estatus de pago es requerido'),
   enrolled_at: z.string().optional(),
 })
@@ -42,10 +41,10 @@ export type MemberFormValues = z.infer<typeof memberFormSchema>
 
 export interface IStimulationGroupMember extends IEntity {
   stimulation_group_id: string
-  child_id: string
+  patient_id: string
   enrolled_at: string
   default_attendance_payment_status_id: string
-  child?: {
+  patient?: {
     id: string
     first_name: string
     last_name_paternal: string

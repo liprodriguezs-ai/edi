@@ -10,7 +10,7 @@ interface PreviousComparisonProps {
 /** REQ-SUI-008 — previous color → current color + situation label; `sis_code` as secondary text. */
 export function PreviousComparison({ screening }: PreviousComparisonProps) {
   if (!screening.previous_screening_id) {
-    return <InlineEmpty>Primera Prueba EDI de este niño — sin comparación previa.</InlineEmpty>
+    return <InlineEmpty>Primera Prueba EDI de este paciente — sin comparación previa.</InlineEmpty>
   }
 
   return (

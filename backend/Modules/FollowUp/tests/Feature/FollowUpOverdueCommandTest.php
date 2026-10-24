@@ -8,12 +8,12 @@ use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Modules\ChildRecord\Models\Child;
 use Modules\FollowUp\Models\FollowUp;
 use Modules\FollowUp\Models\FollowUpStatus;
 use Modules\FollowUp\Models\FollowUpType;
 use Modules\FollowUp\Services\FollowUpCreationService;
 use Modules\FollowUp\Tests\Support\WithFollowUpFixtures;
+use Modules\PatientRecord\Models\Patient;
 use QCH\Core\Support\TenantTime;
 use Tests\TestCase;
 
@@ -40,11 +40,11 @@ final class FollowUpOverdueCommandTest extends TestCase
         return Carbon::parse(TenantTime::today())->addDays($offset)->toDateString();
     }
 
-    private function makeFollowUp(Child $child, string $dueDate, string $statusId, ?string $screeningId = null, ?string $typeId = null): FollowUp
+    private function makeFollowUp(Patient $patient, string $dueDate, string $statusId, ?string $screeningId = null, ?string $typeId = null): FollowUp
     {
         $followUp = new FollowUp;
         $followUp->forceFill([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'screening_id' => $screeningId ?? (string) Str::uuid7(),
             'follow_up_type_id' => $typeId ?? FollowUpType::REASSESS_3_MONTHS,
             'follow_up_status_id' => $statusId,
@@ -62,10 +62,10 @@ final class FollowUpOverdueCommandTest extends TestCase
         $this->seedTenant($tenant);
 
         [$pastPendingId, $futureOverdueId] = $this->inTenant($tenant, function () {
-            $child = Child::factory()->create();
+            $patient = Patient::factory()->create();
 
-            $past = $this->makeFollowUp($child, $this->tenantDay(-1), FollowUpStatus::PENDING);
-            $future = $this->makeFollowUp($child, now()->addWeek()->toDateString(), FollowUpStatus::OVERDUE, null, FollowUpType::SPECIALIST_REFERRAL);
+            $past = $this->makeFollowUp($patient, $this->tenantDay(-1), FollowUpStatus::PENDING);
+            $future = $this->makeFollowUp($patient, now()->addWeek()->toDateString(), FollowUpStatus::OVERDUE, null, FollowUpType::SPECIALIST_REFERRAL);
 
             return [$past->id, $future->id];
         });
@@ -93,11 +93,11 @@ final class FollowUpOverdueCommandTest extends TestCase
         $this->seedTenant($tenant);
 
         [$inProgressId, $cancelledId, $completedId] = $this->inTenant($tenant, function () {
-            $child = Child::factory()->create();
+            $patient = Patient::factory()->create();
 
-            $inProgress = $this->makeFollowUp($child, $this->tenantDay(-1), FollowUpStatus::IN_PROGRESS, null, FollowUpType::SPECIALIST_REFERRAL);
-            $cancelled = $this->makeFollowUp($child, $this->tenantDay(-1), FollowUpStatus::CANCELLED, null, FollowUpType::CONFIRMATORY_TEST);
-            $completed = $this->makeFollowUp($child, $this->tenantDay(-1), FollowUpStatus::COMPLETED);
+            $inProgress = $this->makeFollowUp($patient, $this->tenantDay(-1), FollowUpStatus::IN_PROGRESS, null, FollowUpType::SPECIALIST_REFERRAL);
+            $cancelled = $this->makeFollowUp($patient, $this->tenantDay(-1), FollowUpStatus::CANCELLED, null, FollowUpType::CONFIRMATORY_TEST);
+            $completed = $this->makeFollowUp($patient, $this->tenantDay(-1), FollowUpStatus::COMPLETED);
 
             return [$inProgress->id, $cancelled->id, $completed->id];
         });
@@ -116,9 +116,9 @@ final class FollowUpOverdueCommandTest extends TestCase
         [$tenantA, , $tenantB] = $this->twoTenants();
 
         $followUpBId = $this->inTenant($tenantB, function () {
-            $child = Child::factory()->create();
+            $patient = Patient::factory()->create();
 
-            return $this->makeFollowUp($child, $this->tenantDay(-1), FollowUpStatus::PENDING)->id;
+            return $this->makeFollowUp($patient, $this->tenantDay(-1), FollowUpStatus::PENDING)->id;
         });
 
         $this->artisan('follow-up:refresh-overdue')->assertSuccessful();
@@ -141,8 +141,8 @@ final class FollowUpOverdueCommandTest extends TestCase
         $mexico->update(['timezone' => 'America/Mexico_City']);
         $tokyo->update(['timezone' => 'Asia/Tokyo']);
 
-        $mexicoId = $this->inTenant($mexico, fn () => $this->makeFollowUp(Child::factory()->create(), '2026-10-20', FollowUpStatus::PENDING)->id);
-        $tokyoId = $this->inTenant($tokyo, fn () => $this->makeFollowUp(Child::factory()->create(), '2026-10-20', FollowUpStatus::PENDING)->id);
+        $mexicoId = $this->inTenant($mexico, fn () => $this->makeFollowUp(Patient::factory()->create(), '2026-10-20', FollowUpStatus::PENDING)->id);
+        $tokyoId = $this->inTenant($tokyo, fn () => $this->makeFollowUp(Patient::factory()->create(), '2026-10-20', FollowUpStatus::PENDING)->id);
 
         // 2026-10-21T03:00Z = Oct 20 21:00 in Mexico City, Oct 21 12:00 in Tokyo.
         $this->travelTo(Carbon::parse('2026-10-21T03:00:00Z'));

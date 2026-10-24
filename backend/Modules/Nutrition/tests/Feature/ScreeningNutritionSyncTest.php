@@ -6,17 +6,17 @@ namespace Modules\Nutrition\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Nutrition\Models\NutritionalAssessment;
 use Modules\Nutrition\Models\NutritionalStatus;
 use Modules\Nutrition\Tests\Support\WithNutritionFixtures;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Screening\Models\Screening;
 use Modules\Screening\Models\ScreeningStatus;
 use Modules\Tenant\Models\Tenant;
 use Tests\TestCase;
 
 /**
- * S5 -- the Prueba EDI somatometry feeds the child's nutritional history:
+ * S5 -- the Prueba EDI somatometry feeds the patient's nutritional history:
  * the screening observer (registered by the Nutrition module) upserts the
  * linked assessment.
  */
@@ -38,7 +38,7 @@ final class ScreeningNutritionSyncTest extends TestCase
     {
         return $this->inTenant($tenant, fn () => Screening::forceCreate([
             'visit_id' => $visit->id,
-            'child_id' => $visit->child_id,
+            'patient_id' => $visit->patient_id,
             'instrument_version_id' => (string) Str::uuid(),
             'age_group_id' => (string) Str::uuid(),
             'applied_age_group_id' => (string) Str::uuid(),
@@ -59,14 +59,14 @@ final class ScreeningNutritionSyncTest extends TestCase
         $this->seedNutritionPlatform();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
         $screening = $this->makeScreening($tenant, $fx['visit'], 12000, 850);
 
         $assessment = $this->linkedAssessment($tenant, $screening);
         $this->assertNotNull($assessment);
         $this->assertSame($tenant->id, $assessment->tenant_id);
-        $this->assertSame($fx['child']->id, $assessment->child_id);
+        $this->assertSame($fx['patient']->id, $assessment->patient_id);
         $this->assertSame('2025-01-10', $assessment->measured_on->toDateString());
         $this->assertSame(24, $assessment->age_months);
         $this->assertSame(12000, $assessment->weight_grams);
@@ -81,7 +81,7 @@ final class ScreeningNutritionSyncTest extends TestCase
         $this->seedNutritionPlatform();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
         $screening = $this->makeScreening($tenant, $fx['visit'], 12000, 850);
 
         $this->inTenant($tenant, fn () => $screening->fill(['weight_grams' => 8000])->save());
@@ -98,7 +98,7 @@ final class ScreeningNutritionSyncTest extends TestCase
         $this->seedNutritionPlatform();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
         $screening = $this->makeScreening($tenant, $fx['visit'], 12000, 850);
 
         $this->inTenant($tenant, fn () => $screening->fill(['weight_grams' => null, 'height_mm' => null])->save());
@@ -111,7 +111,7 @@ final class ScreeningNutritionSyncTest extends TestCase
         $this->seedNutritionPlatform();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
         $screening = $this->makeScreening($tenant, $fx['visit'], null, null);
         $this->inTenant($tenant, fn () => $screening->fill(['notes' => 'sin medidas'])->save());
@@ -125,7 +125,7 @@ final class ScreeningNutritionSyncTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
         $screening = $this->makeScreening($tenant, $fx['visit'], 12000, 850);
         $assessment = $this->linkedAssessment($tenant, $screening);
 
@@ -146,7 +146,7 @@ final class ScreeningNutritionSyncTest extends TestCase
         $this->seedNutritionPlatform();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
         $screening = $this->makeScreening($tenant, $fx['visit'], 12000, 850);
 
         $html = $this->inTenant($tenant, fn () => view('screening::document', ['screening' => $screening->fresh()])->render());
@@ -162,7 +162,7 @@ final class ScreeningNutritionSyncTest extends TestCase
         $this->seedNutritionPlatform();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
         // Rows written before the observer existed (e.g. the legacy migration).
         $withMeasures = $this->makeScreening($tenant, $fx['visit'], 12000, 850);

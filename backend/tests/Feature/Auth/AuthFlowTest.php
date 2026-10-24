@@ -81,7 +81,7 @@ final class AuthFlowTest extends TestCase
 
         $response = $this->postJson('/api/auth/register', [
             'name' => 'Juan',
-            'organization_name' => 'Residencial Las Palmas',
+            'organization_name' => 'Centro de Salud Las Palmas',
             'email' => 'juan@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
@@ -101,7 +101,7 @@ final class AuthFlowTest extends TestCase
      * The organization name typed at signup must land verbatim in tenant.name — that
      * column is the label the whole UI shows as the organization. It used to be an
      * auto-generated slug built from the PERSON's name (e.g. "juan-x7Kq"), which
-     * surfaced as the condominium's name everywhere.
+     * surfaced as the organization's name everywhere.
      */
     public function test_register_stores_the_submitted_organization_name_as_the_tenant_name(): void
     {
@@ -109,7 +109,7 @@ final class AuthFlowTest extends TestCase
 
         $response = $this->postJson('/api/auth/register', [
             'name' => 'Juan Pérez',
-            'organization_name' => '  Residencial Las Palmas  ',
+            'organization_name' => '  Centro de Salud Las Palmas  ',
             'email' => 'organization.name@example.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
@@ -119,8 +119,8 @@ final class AuthFlowTest extends TestCase
 
         // Surrounding whitespace is trimmed; the name is otherwise verbatim and
         // carries no slug/suffix derived from the user's name.
-        $this->assertSame('Residencial Las Palmas', $response->json('data.tenant.name'));
-        $this->assertDatabaseHas('tenant', ['name' => 'Residencial Las Palmas']);
+        $this->assertSame('Centro de Salud Las Palmas', $response->json('data.tenant.name'));
+        $this->assertDatabaseHas('tenant', ['name' => 'Centro de Salud Las Palmas']);
     }
 
     public function test_register_requires_a_organization_name(): void
@@ -277,7 +277,7 @@ final class AuthFlowTest extends TestCase
     public function test_user_with_null_email_and_null_password_can_be_created(): void
     {
         $user = User::create([
-            'name' => 'Resident Sin Email',
+            'name' => 'Usuario Sin Email',
             'email' => null,
             'password' => null,
             'auth_active' => false,
@@ -294,8 +294,8 @@ final class AuthFlowTest extends TestCase
         // Count null-email users BEFORE creating ours (there may be seed users with null emails).
         $before = User::withoutTenancy()->whereNull('email')->count();
 
-        User::create(['name' => 'Resident A', 'email' => null, 'password' => null, 'auth_active' => false]);
-        User::create(['name' => 'Resident B', 'email' => null, 'password' => null, 'auth_active' => false]);
+        User::create(['name' => 'Usuario A', 'email' => null, 'password' => null, 'auth_active' => false]);
+        User::create(['name' => 'Usuario B', 'email' => null, 'password' => null, 'auth_active' => false]);
 
         $this->assertSame($before + 2, User::withoutTenancy()->whereNull('email')->count());
     }

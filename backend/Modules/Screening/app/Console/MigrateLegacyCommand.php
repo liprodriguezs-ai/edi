@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace Modules\Screening\Console;
 
+use App\Models\Scopes\UserTenantScope;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Modules\ChildRecord\Models\BirthRecord;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Sex;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
 use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\RiskFactor;
 use Modules\Instrument\Models\ScreeningItem;
+use Modules\PatientRecord\Models\BirthRecord;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Sex;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Screening\Models\Screening;
 use Modules\Screening\Services\Legacy\LegacySomatometry;
 use Modules\Screening\Services\ScreeningAnswerService;
@@ -29,7 +30,7 @@ use Throwable;
 /**
  * Physically migrates the legacy EDI production dump into the new multi-tenant
  * app: one TENANT per medical unit (cat_centros_salud), then health centers,
- * users/practitioners, children (+ birth record), visits and screenings created
+ * users/practitioners, patients (+ birth record), visits and screenings created
  * through the real app services and scored under `edi-legacy-2013` (the
  * instrument they were applied with) so results reproduce the legacy 99.89%.
  * The result is always recomputed server-side; nothing is injected. Idempotent
@@ -53,7 +54,7 @@ class MigrateLegacyCommand extends Command
     private string $municipalityId;
 
     /** @var array<string,int> */
-    private array $stats = ['tenants' => 0, 'children' => 0, 'screenings' => 0, 'skipped' => 0, 'errors' => 0];
+    private array $stats = ['tenants' => 0, 'patients' => 0, 'screenings' => 0, 'skipped' => 0, 'institutional_codes' => 0, 'errors' => 0];
 
     public function handle(
         ScreeningApplicationService $drafts,
@@ -104,6 +105,8 @@ class MigrateLegacyCommand extends Command
                         'is_active' => ($center->estatus ?? 1) == 1,
                     ]);
 
+                $this->syncInstitutionalCodes($conn);
+
                 $q = $conn->table('tran_edi_beneficiario')->where('centro_salud', $centerId)->orderBy('id_edi_beneficiario');
                 if ($limit > 0) {
                     $q->limit($limit);
@@ -136,11 +139,11 @@ class MigrateLegacyCommand extends Command
             return;
         }
 
-        $child = $this->resolveChild($conn, (int) $s->beneficiario, $hc, $somato, $s);
+        $patient = $this->resolvePatient($conn, (int) $s->beneficiario, $hc, $somato, $s);
         $practitioner = $this->resolvePractitioner($conn, (int) $s->usuario_creo, $hc);
 
         $visit = Visit::create([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'health_center_id' => $hc->id,
             'practitioner_id' => $practitioner->id,
             'receipt_number' => 'V-MIGR-'.$legacyId,
@@ -180,37 +183,69 @@ class MigrateLegacyCommand extends Command
         $this->stats['screenings']++;
     }
 
-    private function resolveChild($conn, int $beneficiarioId, HealthCenter $hc, LegacySomatometry $somato, object $s): Child
+    /**
+     * Patients migrated before `institutional_code` existed are skipped by the
+     * screening idempotency check, so their code is filled here. Only empty
+     * codes are filled: a value edited in the app is never overwritten.
+     */
+    private function syncInstitutionalCodes($conn): void
+    {
+        $pending = Patient::query()
+            ->where('external_id', 'like', 'legacy:%')
+            ->whereNull('institutional_code')
+            ->pluck('id', 'external_id');
+
+        foreach ($pending->chunk(500, true) as $chunk) {
+            $legacyIds = $chunk->keys()->map(fn (string $external): int => (int) substr($external, 7))->all();
+            $codes = $conn->table('tran_beneficiarios')->whereIn('id_beneficiario', $legacyIds)->pluck('codigo_institucional', 'id_beneficiario');
+
+            foreach ($codes as $legacyId => $code) {
+                $code = mb_substr(trim((string) $code), 0, 200);
+                $patientId = $chunk->get('legacy:'.$legacyId);
+                if ($code !== '' && $patientId !== null) {
+                    Patient::whereKey($patientId)->update(['institutional_code' => $code]);
+                    $this->stats['institutional_codes']++;
+                }
+            }
+        }
+    }
+
+    private function resolvePatient($conn, int $beneficiarioId, HealthCenter $hc, LegacySomatometry $somato, object $s): Patient
     {
         $external = 'legacy:'.$beneficiarioId;
-        $child = Child::where('external_id', $external)->first();
-        if ($child !== null) {
-            return $child;
+        $patient = Patient::where('external_id', $external)->first();
+        if ($patient !== null) {
+            return $patient;
         }
 
         $b = $conn->table('tran_beneficiarios')->where('id_beneficiario', $beneficiarioId)->first();
 
-        $child = Child::create([
+        // record_number (No. Expediente) keeps the legacy beneficiary id; it is not
+        // fillable, so it is set explicitly and reserved by the Patient creating hook.
+        $patient = (new Patient)->forceFill([
+            'record_number' => $beneficiarioId,
             'first_name' => trim((string) ($b->nombre ?? '')) ?: '—',
             'last_name_paternal' => trim((string) ($b->paterno ?? '')) ?: '—',
             'last_name_maternal' => trim((string) ($b->materno ?? '')) ?: null,
             'birth_date' => $b?->fecha_nacimiento ? substr((string) $b->fecha_nacimiento, 0, 10) : null,
             'sex_id' => ($b?->genero === 'H') ? Sex::MALE : Sex::FEMALE,
             'curp' => trim((string) ($b->curp ?? '')) ?: null,
+            'institutional_code' => mb_substr(trim((string) ($b->codigo_institucional ?? '')), 0, 200) ?: null,
             'external_id' => $external,
             'health_center_id' => $hc->id,
             'is_schooled' => (bool) ($b->estudia ?? false),
         ]);
-        $this->stats['children']++;
+        $patient->save();
+        $this->stats['patients']++;
 
         BirthRecord::create([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'gestational_age_weeks' => is_numeric($s->semanas_gestacion ?? null) ? (int) $s->semanas_gestacion : null,
             'birth_weight_grams' => $somato->birthWeightGrams($s->peso_nacer ?? null),
             'mother_age_at_birth_years' => is_numeric($s->edad_madre ?? null) ? (int) $s->edad_madre : null,
         ]);
 
-        return $child;
+        return $patient;
     }
 
     private function resolvePractitioner($conn, int $legacyUserId, HealthCenter $hc): PractitionerProfile
@@ -218,7 +253,20 @@ class MigrateLegacyCommand extends Command
         $u = $conn->table('tran_usuarios')->where('id_usuario', $legacyUserId)->first();
         $name = trim(($u->nombre ?? '').' '.($u->paterno ?? '').' '.($u->materno ?? '')) ?: ('Profesional '.$legacyUserId);
 
-        $user = User::firstOrCreate(['name' => $name], ['auth_active' => false]);
+        // The legacy login (`matricula`) is the user's email: unique and never
+        // empty in the dump. Normalized so login is case-insensitive. No password
+        // is migrated; credentials are assigned after the import.
+        $email = mb_strtolower(trim((string) ($u->matricula ?? ''))) ?: null;
+
+        // Users are central: UserTenantScope would hide a user created under
+        // another tenant (or not yet attached), so the lookup runs unscoped.
+        $users = User::withoutGlobalScope(UserTenantScope::class);
+        $user = $email !== null
+            ? $users->firstOrCreate(['email' => $email], ['name' => $name, 'auth_active' => false])
+            : $users->firstOrCreate(['name' => $name], ['auth_active' => false]);
+
+        // Membership in the medical unit's tenant, so the user can sign in there.
+        $user->tenants()->syncWithoutDetaching([tenant()->getTenantKey()]);
 
         return PractitionerProfile::where('user_id', $user->id)->where('health_center_id', $hc->id)->first()
             ?? PractitionerProfile::create([

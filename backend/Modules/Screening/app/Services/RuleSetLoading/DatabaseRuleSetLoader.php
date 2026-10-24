@@ -2,7 +2,6 @@
 
 namespace Modules\Screening\Services\RuleSetLoading;
 
-use Modules\ChildRecord\Models\Sex;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\AreaScoringRule;
 use Modules\Instrument\Models\GlobalScoringRule;
@@ -11,6 +10,7 @@ use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\ResultColor;
 use Modules\Instrument\Models\RiskFactor;
 use Modules\Instrument\Models\ScreeningItem;
+use Modules\PatientRecord\Models\Sex;
 use Modules\Screening\Services\Scoring\Values\AgeGroupDefinition;
 use Modules\Screening\Services\Scoring\Values\AreaScoringRuleDefinition;
 use Modules\Screening\Services\Scoring\Values\GlobalScoringRuleDefinition;

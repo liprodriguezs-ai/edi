@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FollowUpFormModal } from '@/modules/followUp/FollowUpFormModal'
-import { followUpChildName, type IFollowUp } from '@/modules/followUp/schema'
+import { followUpPatientName, type IFollowUp } from '@/modules/followUp/schema'
 import { followUpStatusTone, followUpTypeLabel } from '@/modules/followUp/utils/statusCopy'
 import { useFollowUpList } from '@/modules/followUp/hooks/useFollowUpList'
 import { useFollowUpStore } from '@/modules/followUp/store/followUpStore'
@@ -148,7 +148,7 @@ export function FollowUpList() {
               header={
                 <TableHeader>
                   <TableRow>
-                    <TableHead scope='col'>Niño</TableHead>
+                    <TableHead scope='col'>Paciente</TableHead>
                     <TableHead scope='col'>Tipo</TableHead>
                     <TableHead scope='col'>Fecha límite</TableHead>
                     <TableHead scope='col'>Estado</TableHead>
@@ -158,7 +158,7 @@ export function FollowUpList() {
               }
               renderRow={(entity) => (
                 <TableRow key={entity.id}>
-                  <TableCell className='font-medium'>{followUpChildName(entity.child)}</TableCell>
+                  <TableCell className='font-medium'>{followUpPatientName(entity.patient)}</TableCell>
                   <TableCell>{followUpTypeLabel(entity.follow_up_type?.key)}</TableCell>
                   <TableCell>{displayFormatDate(entity.due_date, 'mediumDate')}</TableCell>
                   <TableCell>
@@ -173,7 +173,7 @@ export function FollowUpList() {
                   </TableCell>
                 </TableRow>
               )}
-              renderCardTitle={(entity) => followUpChildName(entity.child)}
+              renderCardTitle={(entity) => followUpPatientName(entity.patient)}
               renderCardFields={(entity) => [
                 { label: 'Tipo', value: followUpTypeLabel(entity.follow_up_type?.key) },
                 { label: 'Fecha límite', value: displayFormatDate(entity.due_date, 'mediumDate') },

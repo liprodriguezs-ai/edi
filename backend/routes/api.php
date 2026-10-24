@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AngularController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\NotificationPreferenceController;
 use App\Http\Controllers\OnboardingController;
@@ -71,8 +72,8 @@ RateLimiter::for('auth-login', function ($request) {
     ];
 });
 
-// Resident invitation creation: throttled per inviter AND per destination email,
-// so a resident cannot email-bomb a single address or spray many invitations.
+// User invitation creation: throttled per inviter AND per destination email,
+// so an inviter cannot email-bomb a single address or spray many invitations.
 RateLimiter::for('invite-create', function ($request) {
     $inviterId = optional($request->user())->id ?: $request->ip();
     $email = mb_strtolower(trim((string) $request->input('email')));
@@ -161,6 +162,11 @@ Route::middleware('throttle:api')->group(function () {
 
         // Admin remote session revocation (§5.4 r4): kills every token of the user.
         Route::post('user/{id}/revoke-sessions', [UserSessionController::class, 'revokeSessions']);
+
+        // Super-admin impersonation: short-lived access token of the chosen user.
+        Route::post('user/{id}/impersonate', [ImpersonationController::class, 'start'])
+            ->middleware('throttle:10,1');
+        Route::post('auth/impersonation/stop', [ImpersonationController::class, 'stop']);
 
         // Notification preferences (self). Central per-user; no tenant required.
         Route::get('user/notification-preferences', [NotificationPreferenceController::class, 'show']);

@@ -17,9 +17,9 @@ use Tests\TestCase;
 
 /**
  * odd/tasks/edi-clinical-record.md S5 — the menu of a clinical-record system:
- * the agenda and the children first, then follow-ups, stimulation, reports and
+ * the agenda and the patients first, then follow-ups, stimulation, reports and
  * configuration. The global "Prueba EDI" list is a report; "Visitas" leaves the
- * menu (visits are worked from the child record).
+ * menu (visits are worked from the patient record).
  */
 final class ClinicalMenuTest extends TestCase
 {
@@ -57,14 +57,14 @@ final class ClinicalMenuTest extends TestCase
         return $clinical['items'];
     }
 
-    public function test_the_agenda_and_the_children_come_first_then_the_groups(): void
+    public function test_the_agenda_and_the_patients_come_first_then_the_groups(): void
     {
         $items = $this->clinicalMenuItems();
 
         $topLevel = collect($items)->where('type', 'module')->pluck('name')->values()->all();
         $groups = collect($items)->where('type', 'group')->pluck('label')->values()->all();
 
-        $this->assertSame(['Agenda', 'Niños', 'Edad corregida', 'Seguimientos'], $topLevel);
+        $this->assertSame(['Agenda', 'Pacientes', 'Edad corregida', 'Seguimientos'], $topLevel);
         $this->assertSame(['Estimulación', 'Reportes', 'Configuración'], $groups);
     }
 
@@ -75,7 +75,7 @@ final class ClinicalMenuTest extends TestCase
 
         $this->assertContains('Prueba EDI', $group('Reportes'));
         $this->assertContains('Dashboard', $group('Reportes'));
-        $this->assertContains('Centros de Salud', $group('Configuración'));
+        $this->assertNotContains('Centros de Salud', $group('Configuración'));
         $this->assertContains('Profesionales de Salud', $group('Configuración'));
 
         $allNames = $items->flatMap(fn (array $item) => $item['type'] === 'group'

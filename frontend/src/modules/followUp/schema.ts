@@ -35,7 +35,7 @@ export interface IReferral extends IEntity {
 }
 
 export interface IFollowUp extends IEntity {
-  child_id: string
+  patient_id: string
   screening_id: string
   follow_up_type_id: string
   follow_up_status_id: string
@@ -46,7 +46,7 @@ export interface IFollowUp extends IEntity {
   cancellation_reason?: string | null
   notes?: string | null
 
-  child?: {
+  patient?: {
     id: string
     first_name: string
     last_name_paternal: string
@@ -105,9 +105,9 @@ export const referralFormSchema = z.object({
 
 export type ReferralFormValues = z.infer<typeof referralFormSchema>
 
-/** Construye el nombre completo del niño, mostrando solo lo que existe. */
-export function followUpChildName(child?: IFollowUp['child']): string {
-  if (!child) return '—'
+/** Construye el nombre completo del paciente, mostrando solo lo que existe. */
+export function followUpPatientName(patient?: IFollowUp['patient']): string {
+  if (!patient) return '—'
 
-  return [child.first_name, child.last_name_paternal, child.last_name_maternal].filter(Boolean).join(' ')
+  return [patient.first_name, patient.last_name_paternal, patient.last_name_maternal].filter(Boolean).join(' ')
 }

@@ -16,10 +16,8 @@ use Modules\Notification\Models\NotificationSetting;
  * For each notification_event it creates one notification_setting row using the
  * event's default_channels.
  *
- * NOTE: recipient targeting by role is not modelled yet. The template shipped a
- * board-role picker (notification_setting_board_role) tied to the condominium's
- * mesa directiva, which does not exist in this domain. When EDI defines who
- * should receive each event, add the targeting back here.
+ * NOTE: recipient targeting by role is not modelled yet. When EDI defines who
+ * should receive each event, add the targeting here.
  */
 class TenantNotificationSettingSeeder extends Seeder
 {

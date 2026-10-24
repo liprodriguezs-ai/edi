@@ -2,10 +2,8 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { ApplyModeFields, type ApplyMode } from '@/modules/screening/components/ApplyModeFields'
 import type { IScreening } from '@/modules/screening/schema'
-import { ScreeningResource } from '@/modules/screening/services/ScreeningResource'
 import { CHOSEN_GROUP_PARAM } from '@/modules/screening/utils/ageGroupCopy'
-import { canContinueApplication } from '@/modules/screening/utils/statusCopy'
-import type { IVisit } from '@/modules/visit/schema'
+import { findToday, type TodayState } from '@/modules/screening/utils/screeningStart'
 import { VisitResource } from '@/modules/visit/services/VisitResource'
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
 import { sessionStore } from '@/shared/auth/sessionStore'
@@ -23,76 +21,51 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from 'zustand'
 
-interface NewScreeningChild {
+interface NewScreeningPatient {
   id: string
-  health_center_id?: string | null
 }
 
 interface NewScreeningDialogProps {
   isOpen: boolean
-  child: NewScreeningChild
-  /** An unfinished test of the child (any day): offered first, never forced. */
+  patient: NewScreeningPatient
+  /** An unfinished test of the patient (any day): offered first, never forced. */
   openScreening?: IScreening | null
+  /** `chosen` opens it as "Prueba EDI a elección" (the record menu shortcut). */
+  initialMode?: ApplyMode
   onClose: () => void
 }
 
 type PractitionerItem = ICatalogItem & { user_id?: string | null; user?: { id?: string; name?: string } | null }
 
-/** What today already holds for this child. */
-type TodayState =
-  | { kind: 'loading' }
-  | { kind: 'none' }
-  | { kind: 'free-visit'; visit: IVisit }
-  | { kind: 'in-progress'; screening: IScreening }
+type DialogTodayState = { kind: 'loading' } | TodayState
 
 /**
- * "Nueva Prueba EDI" from the child record. A test always hangs from a visit,
+ * "Nueva Prueba EDI" from the patient record. A test always hangs from a visit,
  * so the dialog reuses today's visit when it has no test yet, continues the
- * test already started today, or creates today's visit (child's center and the
- * user's own practitioner profile as defaults) before opening the capture.
+ * test already started today, or creates today's visit (the user's own
+ * practitioner profile as default; the server assigns the organization's single
+ * health center) before opening the capture.
  */
 export function NewScreeningDialog(props: NewScreeningDialogProps) {
   if (!props.isOpen) return null
   return <NewScreeningDialogBody {...props} />
 }
 
-async function findToday(childId: string, today: string): Promise<TodayState> {
-  // `visit_date` is not filterable on the API; the child's latest visits are
-  // enough to find today's (a child rarely has more than one visit a day).
-  const response = await VisitResource.search({
-    filters: [{ field: 'child_id', operator: '=', value: childId }],
-    sort: [{ field: 'visit_date', direction: 'desc' }],
-    limit: 5,
-  })
-  let freeVisit: IVisit | null = null
-  for (const visit of response.data.filter((item) => item.visit_date === today)) {
-    const screening = await ScreeningResource.findByVisitId(visit.id)
-    if (!screening) {
-      freeVisit ??= visit
-      continue
-    }
-    if (canContinueApplication(screening.screening_status?.key)) return { kind: 'in-progress', screening }
-  }
-  return freeVisit ? { kind: 'free-visit', visit: freeVisit } : { kind: 'none' }
-}
-
-function NewScreeningDialogBody({ child, openScreening, onClose }: NewScreeningDialogProps) {
+function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }: NewScreeningDialogProps) {
   const navigate = useNavigate()
   const timeZone = useTenantTimeZone()
   const today = tenantToday(timeZone)
   const userId = useStore(sessionStore, (state) => state.profile?.user?.id)
 
-  const [todayState, setTodayState] = useState<TodayState>({ kind: 'loading' })
-  const [mode, setMode] = useState<ApplyMode>('age')
+  const [todayState, setTodayState] = useState<DialogTodayState>({ kind: 'loading' })
+  const [mode, setMode] = useState<ApplyMode>(initialMode ?? 'age')
   const [ageGroupId, setAgeGroupId] = useState<string | null>(null)
-  const [healthCenterId, setHealthCenterId] = useState<string | null>(child.health_center_id ?? null)
   const [chosenPractitionerId, setChosenPractitionerId] = useState<string | null>(null)
   const [isStarting, setIsStarting] = useState(false)
 
   const { catalogs, isLoading: isLoadingCatalogs } = useCatalogs(
     useMemo(
       () => ({
-        [CatalogType.HEALTH_CENTER]: { _sort: 'name' },
         [CatalogType.PRACTITIONER_PROFILE]: { _with: 'user' },
       }),
       []
@@ -105,7 +78,7 @@ function NewScreeningDialogBody({ child, openScreening, onClose }: NewScreeningD
 
   useEffect(() => {
     let cancelled = false
-    findToday(child.id, today)
+    findToday(patient.id, today)
       .then((state) => {
         if (!cancelled) setTodayState(state)
       })
@@ -115,12 +88,12 @@ function NewScreeningDialogBody({ child, openScreening, onClose }: NewScreeningD
     return () => {
       cancelled = true
     }
-  }, [child.id, today])
+  }, [patient.id, today])
 
   const needsVisit = todayState.kind === 'none'
   const canStart =
     !isStarting &&
-    (todayState.kind === 'free-visit' || (needsVisit && healthCenterId !== null && practitionerId !== null)) &&
+    (todayState.kind === 'free-visit' || (needsVisit && practitionerId !== null)) &&
     (mode === 'age' || ageGroupId !== null)
 
   const start = async () => {
@@ -130,8 +103,7 @@ function NewScreeningDialogBody({ child, openScreening, onClose }: NewScreeningD
         todayState.kind === 'free-visit'
           ? todayState.visit
           : await VisitResource.create({
-              child_id: child.id,
-              health_center_id: healthCenterId ?? '',
+              patient_id: patient.id,
               practitioner_id: practitionerId ?? '',
               physical_receipt_number: '',
               visit_date: today,
@@ -189,7 +161,7 @@ function NewScreeningDialogBody({ child, openScreening, onClose }: NewScreeningD
         <InlineLoading name='new-screening-today' className='py-3' />
       ) : inProgress ? (
         <p className='text-sm text-muted-foreground'>
-          Este niño ya tiene una Prueba EDI empezada hoy. Continúa esa captura en lugar de abrir otra.
+          Este paciente ya tiene una Prueba EDI empezada hoy. Continúa esa captura en lugar de abrir otra.
         </p>
       ) : (
         <FieldGroup>
@@ -197,7 +169,7 @@ function NewScreeningDialogBody({ child, openScreening, onClose }: NewScreeningD
             <Callout icon={TriangleAlert} tone='warning'>
               <div className='flex flex-wrap items-center justify-between gap-3'>
                 <p className='text-sm'>
-                  Este niño tiene una Prueba EDI sin terminar del{' '}
+                  Este paciente tiene una Prueba EDI sin terminar del{' '}
                   {displayFormatDate(olderOpen.visit?.visit_date, 'mediumDate')}. Puedes continuarla o empezar una nueva.
                 </p>
                 <Button type='button' size='sm' variant='outline' onClick={() => continueTest(olderOpen.id)}>
@@ -212,21 +184,7 @@ function NewScreeningDialogBody({ child, openScreening, onClose }: NewScreeningD
             </p>
           ) : (
             <>
-              <p className='text-sm text-muted-foreground'>Se registrará la visita de hoy para este niño.</p>
-              <Field>
-                <FieldLabel htmlFor='new-screening-center' required>
-                  Centro de salud
-                </FieldLabel>
-                <SearchSelect<ICatalogItem>
-                  id='new-screening-center'
-                  value={healthCenterId}
-                  onChange={(value) => setHealthCenterId((value as string | null) ?? null)}
-                  options={catalogs[CatalogType.HEALTH_CENTER] ?? []}
-                  isLoading={isLoadingCatalogs}
-                  isDisabled={isStarting}
-                  placeholder='Seleccionar…'
-                />
-              </Field>
+              <p className='text-sm text-muted-foreground'>Se registrará la visita de hoy para este paciente.</p>
               <Field>
                 <FieldLabel htmlFor='new-screening-practitioner' required>
                   Profesional que aplica

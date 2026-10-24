@@ -5,8 +5,8 @@ namespace Modules\Reports\Services;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
-use Modules\ChildRecord\Models\Child;
 use Modules\Notification\Services\NotificationService;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Reports\Exports\ScheduledReportExport;
 use Modules\Reports\Models\ScheduledReport;
 use Modules\Reports\Models\ScreeningIndicatorSnapshot;
@@ -33,13 +33,13 @@ class ScheduledReportRunner
         'Screening' => [
             'class' => Screening::class,
             'with' => [
-                'child.sex', 'visit.health_center', 'visit.practitioner',
+                'patient.sex', 'visit.health_center', 'visit.practitioner',
                 'age_group', 'applied_age_group', 'result_color', 'situation', 'screening_status',
                 'area_results.development_area', 'area_results.result_color',
             ],
         ],
-        'Child' => [
-            'class' => Child::class,
+        'Patient' => [
+            'class' => Patient::class,
             'with' => ['sex', 'health_center'],
         ],
         'ScreeningIndicator' => [

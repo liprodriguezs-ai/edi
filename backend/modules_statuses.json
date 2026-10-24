@@ -16,7 +16,7 @@
     "UserProfile": true,
     "Tracking": true,
     "Clinic": true,
-    "ChildRecord": true,
+    "PatientRecord": true,
     "Instrument": true,
     "Screening": true,
     "Stimulation": true,

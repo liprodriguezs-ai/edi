@@ -51,7 +51,7 @@ $statuses = Feature::toBase()
 
 ## Use `setRelation()` to Prevent Circular N+1
 
-When a parent model is eager-loaded with its children, and the view also needs `$child->parent`, use `setRelation()` to inject the already-loaded parent rather than letting Eloquent fire N additional queries.
+When a parent model is eager-loaded with its patients, and the view also needs `$patient->parent`, use `setRelation()` to inject the already-loaded parent rather than letting Eloquent fire N additional queries.
 
 ```php
 $feature->load('comments.user');

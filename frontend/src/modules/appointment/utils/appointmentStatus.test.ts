@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 function appointmentWith(key: AppointmentStatusKey): IAppointment {
   return {
     id: 'a-1',
-    child_id: 'c-1',
+    patient_id: 'c-1',
     health_center_id: 'h-1',
     practitioner_id: 'p-1',
     appointment_type_id: 't-1',

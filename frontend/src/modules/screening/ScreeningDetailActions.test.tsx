@@ -23,12 +23,12 @@ function screeningWithStatus(key: string) {
   return {
     id: 's-1',
     visit_id: 'v-1',
-    child_id: 'c-1',
+    patient_id: 'c-1',
     chronological_age_days: 570,
     screening_status: { id: `st-${key}`, key, name: key },
     result_color: key === 'draft' ? null : { id: 'rc-1', key: 'green', name: 'Verde' },
     visit: { id: 'v-1', receipt_number: 'V-2026-000001' },
-    child: { id: 'c-1', first_name: 'Ana', last_name_paternal: 'López', last_name_maternal: null },
+    patient: { id: 'c-1', first_name: 'Ana', last_name_paternal: 'López', last_name_maternal: null },
     area_results: [],
     findings: [],
     score_runs: [],
@@ -104,12 +104,12 @@ describe('ScreeningDetail — actions by state', () => {
     expect(screen.queryByRole('button', { name: 'Continuar captura' })).not.toBeInTheDocument()
   })
 
-  it('goes back to the tests of the child record', async () => {
+  it('goes back to the tests of the patient record', async () => {
     renderDetail('completed')
 
     expect(await screen.findByRole('link', { name: /Volver al expediente/ })).toHaveAttribute(
       'href',
-      '/child/c-1?tab=pruebas'
+      '/patient/c-1?tab=pruebas'
     )
   })
 })

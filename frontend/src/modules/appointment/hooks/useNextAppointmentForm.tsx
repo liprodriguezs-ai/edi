@@ -4,7 +4,7 @@ import { AppointmentResource } from '@/modules/appointment/services/AppointmentR
 import { toast } from '@/shared/hooks/useToast'
 import { useState, type ReactNode } from 'react'
 
-export type AppointmentChild = NonNullable<AppointmentFormPrefill['child']>
+export type AppointmentPatient = NonNullable<AppointmentFormPrefill['patient']>
 
 interface NextAppointmentForm {
   /** Asks the server for the suggested date and opens the prefilled form. */
@@ -20,21 +20,21 @@ interface NextAppointmentForm {
  * own; the staff confirms. `onClosed` runs when the form closes, saved or not.
  */
 export function useNextAppointmentForm(
-  child: AppointmentChild | null,
+  patient: AppointmentPatient | null,
   onClosed?: () => void
 ): NextAppointmentForm {
   const [prefill, setPrefill] = useState<AppointmentFormPrefill | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   const open = async () => {
-    if (!child) return
+    if (!patient) return
     setIsLoading(true)
     try {
-      const suggestion = await AppointmentResource.suggestion(child.id)
-      setPrefill(suggestionToPrefill(suggestion, child))
+      const suggestion = await AppointmentResource.suggestion(patient.id)
+      setPrefill(suggestionToPrefill(suggestion, patient))
     } catch {
       toast.error('No se pudo obtener la fecha sugerida', 'Puedes elegir la fecha manualmente.')
-      setPrefill({ child })
+      setPrefill({ patient })
     } finally {
       setIsLoading(false)
     }

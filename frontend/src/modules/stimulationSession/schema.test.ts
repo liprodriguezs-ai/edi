@@ -9,8 +9,8 @@ const base = {
 }
 
 describe('stimulationSessionFormSchema — subject XOR (REQ-SS-002)', () => {
-  it('accepts an individual session with child_id', () => {
-    const result = stimulationSessionFormSchema.safeParse({ ...base, subject_type: 'child', child_id: 'child-1' })
+  it('accepts an individual session with patient_id', () => {
+    const result = stimulationSessionFormSchema.safeParse({ ...base, subject_type: 'patient', patient_id: 'patient-1' })
     expect(result.success).toBe(true)
   })
 
@@ -23,8 +23,8 @@ describe('stimulationSessionFormSchema — subject XOR (REQ-SS-002)', () => {
     expect(result.success).toBe(true)
   })
 
-  it('rejects a child subject_type with no child_id selected', () => {
-    const result = stimulationSessionFormSchema.safeParse({ ...base, subject_type: 'child' })
+  it('rejects a patient subject_type with no patient_id selected', () => {
+    const result = stimulationSessionFormSchema.safeParse({ ...base, subject_type: 'patient' })
     expect(result.success).toBe(false)
   })
 
@@ -35,11 +35,11 @@ describe('stimulationSessionFormSchema — subject XOR (REQ-SS-002)', () => {
 })
 
 describe('stimulationSessionFormSchema — movements/relaxation_zones arrays (REQ-SS-003)', () => {
-  const withChild = { ...base, subject_type: 'child' as const, child_id: 'child-1' }
+  const withPatient = { ...base, subject_type: 'patient' as const, patient_id: 'patient-1' }
 
   it('accepts distinct movement pairs', () => {
     const result = stimulationSessionFormSchema.safeParse({
-      ...withChild,
+      ...withPatient,
       movements: [
         { body_zone_id: 'zone-a', massage_movement_id: 'move-a' },
         { body_zone_id: 'zone-a', massage_movement_id: 'move-b' },
@@ -50,7 +50,7 @@ describe('stimulationSessionFormSchema — movements/relaxation_zones arrays (RE
 
   it('rejects a duplicate movement pair', () => {
     const result = stimulationSessionFormSchema.safeParse({
-      ...withChild,
+      ...withPatient,
       movements: [
         { body_zone_id: 'zone-a', massage_movement_id: 'move-a' },
         { body_zone_id: 'zone-a', massage_movement_id: 'move-a' },
@@ -61,7 +61,7 @@ describe('stimulationSessionFormSchema — movements/relaxation_zones arrays (RE
 
   it('rejects a duplicate relaxation zone', () => {
     const result = stimulationSessionFormSchema.safeParse({
-      ...withChild,
+      ...withPatient,
       relaxation_zones: [{ body_zone_id: 'zone-a' }, { body_zone_id: 'zone-a' }],
     })
     expect(result.success).toBe(false)
@@ -69,15 +69,15 @@ describe('stimulationSessionFormSchema — movements/relaxation_zones arrays (RE
 })
 
 describe('buildSessionPayload', () => {
-  it('sends only child_id for an individual session and omits blank optionals', () => {
+  it('sends only patient_id for an individual session and omits blank optionals', () => {
     const payload = buildSessionPayload({
       ...base,
-      subject_type: 'child',
-      child_id: 'child-1',
+      subject_type: 'patient',
+      patient_id: 'patient-1',
       stimulation_group_id: '',
       integration_material: '',
     })
-    expect(payload.child_id).toBe('child-1')
+    expect(payload.patient_id).toBe('patient-1')
     expect(payload).not.toHaveProperty('stimulation_group_id')
     expect(payload).not.toHaveProperty('integration_material')
   })
@@ -87,9 +87,9 @@ describe('buildSessionPayload', () => {
       ...base,
       subject_type: 'group',
       stimulation_group_id: 'group-1',
-      child_id: '',
+      patient_id: '',
     })
     expect(payload.stimulation_group_id).toBe('group-1')
-    expect(payload).not.toHaveProperty('child_id')
+    expect(payload).not.toHaveProperty('patient_id')
   })
 })

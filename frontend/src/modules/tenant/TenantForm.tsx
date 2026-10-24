@@ -6,8 +6,7 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSet,
-} from '@/components/ui/field'
+  FieldSet, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -113,8 +112,8 @@ export const TenantForm = ({ mode, entity, onSuccess, onCancel, formId }: IFormP
               <FieldError>{errors.name?.message}</FieldError>
             </Field>
 
-            <div className='grid grid-cols-12 gap-4'>
-              <Field className='col-span-12 md:col-span-6'>
+            <FieldGrid>
+              <Field className='col-span-12 @md:col-span-6'>
                 <FieldLabel required htmlFor='tenant-status'>
                   Estado
                 </FieldLabel>
@@ -148,7 +147,7 @@ export const TenantForm = ({ mode, entity, onSuccess, onCancel, formId }: IFormP
                 <FieldError>{errors.status?.message}</FieldError>
               </Field>
 
-              <Field className='col-span-12 md:col-span-6'>
+              <Field className='col-span-12 @md:col-span-6'>
                 <FieldLabel required htmlFor='tenant-timezone'>
                   Zona horaria
                 </FieldLabel>
@@ -169,7 +168,7 @@ export const TenantForm = ({ mode, entity, onSuccess, onCancel, formId }: IFormP
                 </FieldDescription>
                 <FieldError>{errors.timezone?.message}</FieldError>
               </Field>
-            </div>
+            </FieldGrid>
           </FieldGroup>
         </FieldSet>
 

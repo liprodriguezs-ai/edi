@@ -1,5 +1,6 @@
 import { apiClient } from '@/shared/api/apiClient'
 import type {
+  SessionImpersonator,
   SessionProfile,
   SessionTenant,
   SessionUser,
@@ -88,10 +89,10 @@ const toSessionProfile = (data: LoginRawResponse): SessionProfile => {
     user,
     abilities: Array.isArray(data.abilities) ? (data.abilities as string[]) : [],
     roles: Array.isArray(data.roles) ? (data.roles as ERoleUserSlug[]) : [],
-    company: (raw.company as Record<string, unknown> | null) ?? null,
     country: (raw.country as Record<string, unknown> | null) ?? null,
     tenant: tenant ?? null,
     subscription,
+    impersonator: (raw.impersonator as SessionImpersonator | null | undefined) ?? null,
   }
 }
 
@@ -142,6 +143,26 @@ export const refreshTokenRequest = async (): Promise<RefreshResponse> => {
     throw new Error('Invalid refresh response')
   }
   return { access_token: data.access_token }
+}
+
+/**
+ * Super admin: obtiene un token de acceso temporal del usuario elegido. No hay
+ * refresh ni cookie: la cookie de refresh sigue siendo la del super admin.
+ */
+export const impersonateRequest = async (userId: string): Promise<RefreshResponse> => {
+  const response = await apiClient.post<{ data: { access_token: string } }>(
+    `/user/${userId}/impersonate`
+  )
+  const data = response.data?.data
+  if (!data || typeof data.access_token !== 'string') {
+    throw new Error('Invalid impersonation response')
+  }
+  return { access_token: data.access_token }
+}
+
+/** Revoca el token de impersonación en uso. */
+export const stopImpersonationRequest = async (): Promise<void> => {
+  await apiClient.post('/auth/impersonation/stop')
 }
 
 export const fetchSessionProfile = async (): Promise<SessionProfile> => {
@@ -200,10 +221,8 @@ export interface VerifyInvitationTokenResponse {
   message?: string
   /** True when the email already has a usable account: the person logs in to join. */
   account_exists?: boolean
-  /** Resident-invitation context, present only for unit invitations. */
+  /** Organization the person is invited to. */
   organization_name?: string
-  unit_label?: string
-  relationship_name?: string
   inviter_name?: string
   expires_at?: string
 }
@@ -228,8 +247,8 @@ export const acceptInvitationRequest = async (params: {
 }
 
 /**
- * Accept a resident invitation with an EXISTING account: the user is already
- * authenticated as the invited email; this links them to the unit (no new password).
+ * Accept an invitation with an EXISTING account: the user is already
+ * authenticated as the invited email; this links them to the organization (no new password).
  */
 export const acceptInvitationConfirmRequest = async (params: {
   token: string

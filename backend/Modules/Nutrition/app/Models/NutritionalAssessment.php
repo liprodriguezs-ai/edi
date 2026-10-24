@@ -3,15 +3,17 @@
 namespace Modules\Nutrition\Models;
 
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\ChildRecord\Models\Child;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Support\AgeLabel;
 use Modules\Screening\Models\Screening;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 /**
- * One somatometry measurement of a child with its WHO nutritional status
+ * One somatometry measurement of a patient with its WHO nutritional status
  * (S5). The statuses and age_months are NEVER client-writable: $fillable is
  * only `notes`; everything else is written via forceFill by
  * NutritionalAssessmentService.
@@ -27,6 +29,9 @@ class NutritionalAssessment extends BaseModel
         'notes',
     ];
 
+    /** @var list<string> */
+    protected $appends = ['age_label'];
+
     protected function casts(): array
     {
         return [
@@ -37,9 +42,24 @@ class NutritionalAssessment extends BaseModel
         ];
     }
 
-    public function child(): BelongsTo
+    /**
+     * Age at the measurement in years, months and days, ready to render. The
+     * controller always eager-loads `patient`, so lists stay N+1 free.
+     */
+    protected function ageLabel(): Attribute
     {
-        return $this->belongsTo(Child::class, 'child_id');
+        return Attribute::get(function (): ?string {
+            $birthDate = $this->patient?->birth_date;
+
+            return $birthDate === null || $this->measured_on === null
+                ? null
+                : AgeLabel::between($birthDate->toDateString(), $this->measured_on->toDateString());
+        });
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Patient::class, 'patient_id');
     }
 
     public function screening(): BelongsTo

@@ -32,7 +32,7 @@ function draftScreening(overrides: Partial<IScreening> = {}): IScreening {
   return {
     id: 's-1',
     visit_id: 'v-1',
-    child_id: 'c-1',
+    patient_id: 'c-1',
     instrument_version_id: 'iv-1',
     age_group_id: 'g-1',
     applied_age_group_id: 'g-1',
@@ -55,7 +55,7 @@ function draftScreening(overrides: Partial<IScreening> = {}): IScreening {
     previous_result_color_id: null,
     notes: null,
     screening_status: { id: 'st-draft', key: 'draft', name: 'Borrador' },
-    child: { id: 'c-1', first_name: 'Ana', last_name_paternal: 'Pérez' },
+    patient: { id: 'c-1', first_name: 'Ana', last_name_paternal: 'Pérez' },
     ...overrides,
   }
 }
@@ -213,14 +213,47 @@ describe('ScreeningApplyPage — grupo, a elección y láminas', () => {
     expect(screen.queryByText('A elección')).not.toBeInTheDocument()
   })
 
-  it('links the four láminas and the manual in a new tab', async () => {
+  it('shows only the manual when no item of the group cites a lámina', async () => {
     vi.mocked(ScreeningResource.show).mockResolvedValue(draftScreening({ applied_age_group: G10 }))
     vi.mocked(ScreeningResource.items).mockResolvedValue({ item_bank: BANK })
 
     renderResume()
 
+    expect(await screen.findByRole('link', { name: 'Manual' })).toHaveAttribute(
+      'href',
+      '/edi/manual-edi-2a-edicion.pdf',
+    )
+    expect(screen.queryByRole('link', { name: /Lámina/ })).not.toBeInTheDocument()
+  })
+
+  it('links the láminas the group items cite and the manual in a new tab', async () => {
+    const bankWithPlates: IScreeningItemBank = {
+      ...BANK,
+      areas: [
+        {
+          development_area_id: 'area-le',
+          code: 'LE',
+          name: 'Lenguaje',
+          items: [
+            {
+              screening_item_id: 'le-1',
+              code: 'LE1',
+              question: 'Usa correctamente los plurales (Láminas B. C y D)',
+              is_alternate: false,
+              locked: false,
+              locked_reason: null,
+              options: [],
+            },
+          ],
+        },
+      ],
+    }
+    vi.mocked(ScreeningResource.show).mockResolvedValue(draftScreening({ applied_age_group: G10 }))
+    vi.mocked(ScreeningResource.items).mockResolvedValue({ item_bank: bankWithPlates })
+
+    renderResume()
+
     const expected: Array<[string, string]> = [
-      ['Lámina A', '/edi/lamina-a.jpeg'],
       ['Lámina B', '/edi/lamina-b.jpeg'],
       ['Lámina C', '/edi/lamina-c.jpeg'],
       ['Lámina D', '/edi/lamina-d.jpeg'],

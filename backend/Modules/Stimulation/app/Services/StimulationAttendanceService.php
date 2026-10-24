@@ -14,7 +14,7 @@ use Modules\Stimulation\Models\StimulationGroupMember;
 
 /**
  * REQ-SA-001/002, design §5 — bulk idempotent attendance upsert keyed by
- * (stimulation_group_id, child_id, session_date).
+ * (stimulation_group_id, patient_id, session_date).
  */
 class StimulationAttendanceService
 {
@@ -59,26 +59,26 @@ class StimulationAttendanceService
     }
 
     /**
-     * REQ-SA-002 — every entry's child MUST be an active member of the
+     * REQ-SA-002 — every entry's patient MUST be an active member of the
      * group; otherwise the whole batch fails with 422 naming the offending
-     * child, and NOTHING is persisted (checked before the transaction opens).
+     * patient, and NOTHING is persisted (checked before the transaction opens).
      *
      * @param  array<int, array<string, mixed>>  $entries
-     * @return Collection<string, StimulationGroupMember> indexed by child_id
+     * @return Collection<string, StimulationGroupMember> indexed by patient_id
      */
     private function guardActiveMembership(StimulationGroup $group, array $entries): Collection
     {
-        $childIds = collect($entries)->pluck('child_id')->all();
+        $patientIds = collect($entries)->pluck('patient_id')->all();
 
         $members = StimulationGroupMember::where('stimulation_group_id', $group->id)
-            ->whereIn('child_id', $childIds)
+            ->whereIn('patient_id', $patientIds)
             ->get()
-            ->keyBy('child_id');
+            ->keyBy('patient_id');
 
-        foreach ($childIds as $childId) {
-            if (! $members->has($childId)) {
+        foreach ($patientIds as $patientId) {
+            if (! $members->has($patientId)) {
                 throw ValidationException::withMessages([
-                    'entries' => ["El niño {$childId} no es un miembro activo del grupo."],
+                    'entries' => ["El paciente {$patientId} no es un miembro activo del grupo."],
                 ]);
             }
         }
@@ -92,7 +92,7 @@ class StimulationAttendanceService
      */
     private function upsertEntry(StimulationGroup $group, string $sessionDate, array $entry, Collection $members): StimulationAttendance
     {
-        $member = $members->get($entry['child_id']);
+        $member = $members->get($entry['patient_id']);
 
         $attributes = [
             'attended' => (bool) ($entry['attended'] ?? false),
@@ -101,7 +101,7 @@ class StimulationAttendanceService
                 ?? $member->default_attendance_payment_status_id,
         ];
 
-        $existing = $this->findExisting($group->id, $entry['child_id'], $sessionDate);
+        $existing = $this->findExisting($group->id, $entry['patient_id'], $sessionDate);
 
         if ($existing) {
             return $this->applyUpdate($existing, $attributes);
@@ -113,24 +113,24 @@ class StimulationAttendanceService
             // violation here rolls back only THIS entry, not the whole batch.
             return DB::transaction(fn (): StimulationAttendance => StimulationAttendance::create([
                 'stimulation_group_id' => $group->id,
-                'child_id' => $entry['child_id'],
+                'patient_id' => $entry['patient_id'],
                 'session_date' => $sessionDate,
                 ...$attributes,
             ]));
         } catch (UniqueConstraintViolationException) {
             // D9 — a concurrent request won the race; re-read under the SAME
             // outer transaction and convert this attempt into an update.
-            $winner = $this->findExisting($group->id, $entry['child_id'], $sessionDate);
+            $winner = $this->findExisting($group->id, $entry['patient_id'], $sessionDate);
 
             return $this->applyUpdate($winner, $attributes);
         }
     }
 
-    private function findExisting(string $groupId, string $childId, string $sessionDate): ?StimulationAttendance
+    private function findExisting(string $groupId, string $patientId, string $sessionDate): ?StimulationAttendance
     {
         return StimulationAttendance::withTrashed()
             ->where('stimulation_group_id', $groupId)
-            ->where('child_id', $childId)
+            ->where('patient_id', $patientId)
             ->where('session_date', $sessionDate)
             ->first();
     }

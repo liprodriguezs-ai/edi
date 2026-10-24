@@ -11,7 +11,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * health_center is tenant-scoped structure (no DB FK per Clinic/ChildRecord
+     * health_center is tenant-scoped structure (no DB FK per Clinic/PatientRecord
      * design D2 — cross-module references stay as indexed UUID columns validated
      * at the application level).
      */

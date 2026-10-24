@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 const AUDIT = {
   id: 'a-1',
   event: 'updated',
-  auditable_type: 'Modules\\ChildRecord\\Models\\Child',
+  auditable_type: 'Modules\\PatientRecord\\Models\\Patient',
   auditable_id: 'c-1',
   created_at: '2026-10-21T03:00:00.000000Z',
   old_values: { birth_date: '2026-10-20' },

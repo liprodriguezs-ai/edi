@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Screening\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\ChildRecord\Models\Sex;
 use Modules\Instrument\Models\ResultColor;
+use Modules\PatientRecord\Models\Sex;
 use Modules\Screening\Models\ScreeningAnswer;
 use Modules\Screening\Models\ScreeningFinding;
 use Modules\Screening\Models\ScreeningRiskFactorAnswer;
@@ -42,7 +42,7 @@ final class AutoDerivedAnswerTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570, null, ['sex_id' => Sex::MALE]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570, null, ['sex_id' => Sex::MALE]));
 
         $create = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id, 'head_circumference_mm' => 470])
@@ -85,7 +85,7 @@ final class AutoDerivedAnswerTest extends TestCase
         $version = $this->defaultVersion();
 
         // No birth_record at all -> every perinatal field NULL.
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $create = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

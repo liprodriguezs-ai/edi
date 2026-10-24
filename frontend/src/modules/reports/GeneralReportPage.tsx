@@ -7,17 +7,17 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { ChildReportFilters } from '@/modules/reports/components/ChildReportFilters'
+import { PatientReportFilters } from '@/modules/reports/components/PatientReportFilters'
 import { ExportExcelButton } from '@/modules/reports/components/ExportExcelButton'
 import {
   NutritionCells,
   ScreeningCells,
   STICKY_CELL,
 } from '@/modules/reports/components/ReportCells'
-import { useChildReportExport } from '@/modules/reports/hooks/useChildReportExport'
-import { useGeneralReportList } from '@/modules/reports/hooks/useChildReportLists'
-import { GeneralReportResource } from '@/modules/reports/services/ChildReportResource'
-import { useGeneralReportStore } from '@/modules/reports/store/childReportStores'
+import { usePatientReportExport } from '@/modules/reports/hooks/usePatientReportExport'
+import { useGeneralReportList } from '@/modules/reports/hooks/usePatientReportLists'
+import { GeneralReportResource } from '@/modules/reports/services/PatientReportResource'
+import { useGeneralReportStore } from '@/modules/reports/store/patientReportStores'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { TableEmptyState } from '@/shared/components/molecules/TableEmptyState'
 import { TableLoadingState } from '@/shared/components/molecules/TableLoadingState'
@@ -30,14 +30,14 @@ const GROUP_HEAD = 'text-center border-x'
 /**
  * S4(b) — "Reporte general" (legacy /censos/ninosano, censo de menores de
  * 5 años): latest measurement with P/T, P/E, T/E, caregiver and the
- * previous and last Prueba EDI of every child.
+ * previous and last Prueba EDI of every patient.
  */
 export function GeneralReportPage() {
   const { onPageChanged, onSearch, onReset, paramsSearch } = useGeneralReportList()
   const entities = useGeneralReportStore((s) => s.entities)
   const pagination = useGeneralReportStore((s) => s.pagination)
   const isLoading = useGeneralReportStore((s) => s.isLoading)
-  const { onExport, isExporting } = useChildReportExport(
+  const { onExport, isExporting } = usePatientReportExport(
     GeneralReportResource,
     paramsSearch,
     'Reporte general'
@@ -48,7 +48,7 @@ export function GeneralReportPage() {
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <PageHeader
           title='Reporte general'
-          description='Censo de niños menores de 5 años: medición, estado nutricional y Prueba EDI'
+          description='Censo de pacientes menores de 5 años: medición, estado nutricional y Prueba EDI'
         />
         <ExportExcelButton
           permission='report.general_report'
@@ -58,15 +58,15 @@ export function GeneralReportPage() {
       </div>
 
       <section className='space-y-6'>
-        <ChildReportFilters paramsSearch={paramsSearch} onSearch={onSearch} onReset={onReset} />
+        <PatientReportFilters paramsSearch={paramsSearch} onSearch={onSearch} onReset={onReset} />
 
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
           <TableEmptyState
             icon='search'
-            title='Sin niños para mostrar'
-            description='No hay niños menores de 5 años que coincidan con los filtros.'
+            title='Sin pacientes para mostrar'
+            description='No hay pacientes menores de 5 años que coincidan con los filtros.'
           />
         ) : (
           <>
@@ -75,10 +75,7 @@ export function GeneralReportPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead rowSpan={2} scope='col' className={cn(STICKY_CELL, 'min-w-56')}>
-                      Niño
-                    </TableHead>
-                    <TableHead rowSpan={2} scope='col'>
-                      Centro de salud
+                      Paciente
                     </TableHead>
                     <TableHead rowSpan={2} scope='col'>
                       Fecha de nacimiento
@@ -116,12 +113,11 @@ export function GeneralReportPage() {
                   {entities.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className={cn(STICKY_CELL, 'font-medium')}>
-                        <div>{row.child_name}</div>
+                        <div>{row.patient_name}</div>
                         <div className='font-mono text-xs text-muted-foreground'>
-                          {row.curp ?? row.external_id ?? ''}
+                          No. Exp. {row.record_number}{row.curp ? ` · ${row.curp}` : null}
                         </div>
                       </TableCell>
-                      <TableCell>{row.health_center_name ?? '—'}</TableCell>
                       <TableCell className='font-mono tabular-nums whitespace-nowrap'>
                         {displayFormatDate(row.birth_date, 'mediumDate')}
                       </TableCell>

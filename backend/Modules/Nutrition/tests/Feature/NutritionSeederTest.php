@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Modules\Nutrition\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\ChildRecord\Models\Sex;
 use Modules\Nutrition\Database\Seeders\NutritionSeeder;
 use Modules\Nutrition\Models\HeightForAgeReference;
 use Modules\Nutrition\Models\NutritionalStatus;
 use Modules\Nutrition\Models\WeightForAgeReference;
 use Modules\Nutrition\Models\WeightForHeightReference;
+use Modules\PatientRecord\Models\Sex;
 use Tests\TestCase;
 
 final class NutritionSeederTest extends TestCase

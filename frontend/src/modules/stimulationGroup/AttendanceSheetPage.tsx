@@ -2,7 +2,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
-import { childFullName } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
 import { type IStimulationGroup } from '@/modules/stimulationGroup/schema'
 import { StimulationGroupResource } from '@/modules/stimulationGroup/services/StimulationGroupResource'
 import { StimulationGroupMemberResource } from '@/modules/stimulationGroup/services/StimulationGroupMemberResource'
@@ -25,7 +25,7 @@ interface AttendanceRowState {
 }
 
 interface MemberRow {
-  child_id: string
+  patient_id: string
   name: string
   defaultStatusId: string
 }
@@ -42,7 +42,7 @@ export function AttendanceSheetPage() {
   const [group, setGroup] = useState<IStimulationGroup | null>(null)
   const [members, setMembers] = useState<MemberRow[]>([])
   const [rows, setRows] = useState<Record<string, AttendanceRowState>>({})
-  const [savingChildIds, setSavingChildIds] = useState<Record<string, boolean>>({})
+  const [savingPatientIds, setSavingPatientIds] = useState<Record<string, boolean>>({})
   const [sessionDate, setSessionDate] = useState<string>(todayLocalDateString())
   const [isLoading, setIsLoading] = useState(true)
 
@@ -53,11 +53,11 @@ export function AttendanceSheetPage() {
 
   const buildDefaultRows = useCallback(
     (memberRows: MemberRow[], attendance: IStimulationAttendance[]): Record<string, AttendanceRowState> => {
-      const byChild = new Map(attendance.map((a) => [a.child_id, a]))
+      const byPatient = new Map(attendance.map((a) => [a.patient_id, a]))
       const next: Record<string, AttendanceRowState> = {}
       for (const member of memberRows) {
-        const existing = byChild.get(member.child_id)
-        next[member.child_id] = existing
+        const existing = byPatient.get(member.patient_id)
+        next[member.patient_id] = existing
           ? {
               attended: existing.attended,
               homework_done: existing.homework_done,
@@ -80,14 +80,14 @@ export function AttendanceSheetPage() {
           StimulationGroupResource.show(id),
           StimulationGroupMemberResource.search({
             filters: [{ field: 'stimulation_group_id', operator: '=', value: id }],
-            includes: [{ relation: 'child' }, { relation: 'default_attendance_payment_status' }],
+            includes: [{ relation: 'patient' }, { relation: 'default_attendance_payment_status' }],
           }),
         ])
         setGroup(groupData)
 
         const memberRows: MemberRow[] = memberResponse.data.map((m) => ({
-          child_id: m.child_id,
-          name: m.child ? childFullName(m.child) : '—',
+          patient_id: m.patient_id,
+          name: m.patient ? patientFullName(m.patient) : '—',
           defaultStatusId: m.default_attendance_payment_status_id,
         }))
         setMembers(memberRows)
@@ -114,13 +114,13 @@ export function AttendanceSheetPage() {
   }, [id, sessionDate])
 
   const persistEntry = useCallback(
-    async (childId: string, previous: AttendanceRowState, next: AttendanceRowState) => {
+    async (patientId: string, previous: AttendanceRowState, next: AttendanceRowState) => {
       if (!id) return
-      setSavingChildIds((prev) => ({ ...prev, [childId]: true }))
+      setSavingPatientIds((prev) => ({ ...prev, [patientId]: true }))
       try {
         await StimulationAttendanceResource.upsert(id, sessionDate, [
           {
-            child_id: childId,
+            patient_id: patientId,
             attended: next.attended,
             homework_done: next.homework_done,
             attendance_payment_status_id: next.attendance_payment_status_id,
@@ -128,22 +128,22 @@ export function AttendanceSheetPage() {
         ])
       } catch {
         // Revert on failure — optimistic update is undone.
-        setRows((prev) => ({ ...prev, [childId]: previous }))
+        setRows((prev) => ({ ...prev, [patientId]: previous }))
         toast.error('No se pudo guardar la asistencia. Se revirtió el cambio.')
       } finally {
-        setSavingChildIds((prev) => ({ ...prev, [childId]: false }))
+        setSavingPatientIds((prev) => ({ ...prev, [patientId]: false }))
       }
     },
     [id, sessionDate]
   )
 
   const updateRow = useCallback(
-    (childId: string, patch: Partial<AttendanceRowState>) => {
-      const previous = rows[childId]
+    (patientId: string, patch: Partial<AttendanceRowState>) => {
+      const previous = rows[patientId]
       if (!previous) return
       const next = { ...previous, ...patch }
-      setRows((prev) => ({ ...prev, [childId]: next }))
-      void persistEntry(childId, previous, next)
+      setRows((prev) => ({ ...prev, [patientId]: next }))
+      void persistEntry(patientId, previous, next)
     },
     [rows, persistEntry]
   )
@@ -178,7 +178,7 @@ export function AttendanceSheetPage() {
             <Table className="border border-border [&_td]:border-r [&_td]:border-border [&_td:last-child]:border-r-0 [&_th]:border-r [&_th]:border-border [&_th:last-child]:border-r-0">
               <TableHeader>
                 <TableRow>
-                  <TableHead scope="col">Niño</TableHead>
+                  <TableHead scope="col">Paciente</TableHead>
                   <TableHead scope="col" className="text-center">
                     Asistió
                   </TableHead>
@@ -190,16 +190,16 @@ export function AttendanceSheetPage() {
               </TableHeader>
               <TableBody>
                 {members.map((member) => {
-                  const row = rows[member.child_id]
+                  const row = rows[member.patient_id]
                   if (!row) return null
-                  const isSaving = Boolean(savingChildIds[member.child_id])
+                  const isSaving = Boolean(savingPatientIds[member.patient_id])
                   return (
-                    <TableRow key={member.child_id}>
+                    <TableRow key={member.patient_id}>
                       <TableCell className="font-medium">{member.name}</TableCell>
                       <TableCell className="text-center">
                         <Checkbox
                           checked={row.attended}
-                          onCheckedChange={(checked) => updateRow(member.child_id, { attended: Boolean(checked) })}
+                          onCheckedChange={(checked) => updateRow(member.patient_id, { attended: Boolean(checked) })}
                           disabled={isSaving}
                           aria-label={`Asistió — ${member.name}`}
                         />
@@ -208,7 +208,7 @@ export function AttendanceSheetPage() {
                         <Checkbox
                           checked={row.homework_done}
                           onCheckedChange={(checked) =>
-                            updateRow(member.child_id, { homework_done: Boolean(checked) })
+                            updateRow(member.patient_id, { homework_done: Boolean(checked) })
                           }
                           disabled={isSaving}
                           aria-label={`Tarea — ${member.name}`}
@@ -219,7 +219,7 @@ export function AttendanceSheetPage() {
                           className="h-8 w-full rounded-none border border-input bg-transparent px-2 text-[13px] text-[var(--ink-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                           value={row.attendance_payment_status_id}
                           onChange={(e) =>
-                            updateRow(member.child_id, { attendance_payment_status_id: e.target.value })
+                            updateRow(member.patient_id, { attendance_payment_status_id: e.target.value })
                           }
                           disabled={isSaving || isLoadingStatuses}
                           aria-label={`Estatus de pago — ${member.name}`}

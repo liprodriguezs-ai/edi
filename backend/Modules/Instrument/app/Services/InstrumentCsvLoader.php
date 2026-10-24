@@ -2,7 +2,6 @@
 
 namespace Modules\Instrument\Services;
 
-use Modules\ChildRecord\Models\Sex;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\ApplicationPosition;
 use Modules\Instrument\Models\AreaScoringRule;
@@ -16,6 +15,7 @@ use Modules\Instrument\Models\RiskFactor;
 use Modules\Instrument\Models\ScreeningItem;
 use Modules\Instrument\Models\ScreeningItemOption;
 use Modules\Instrument\Support\InstrumentContentUuid;
+use Modules\PatientRecord\Models\Sex;
 use RuntimeException;
 
 /**

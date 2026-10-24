@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils'
 
 const COLUMNS = {
   1: 'grid-cols-1',
-  2: 'grid-cols-1 sm:grid-cols-2',
-  3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-  4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+  2: 'grid-cols-1 @lg:grid-cols-2',
+  3: 'grid-cols-1 @lg:grid-cols-2 @3xl:grid-cols-3',
+  4: 'grid-cols-1 @lg:grid-cols-2 @4xl:grid-cols-4',
 } as const
 
 interface DescriptionListProps {
@@ -17,20 +17,30 @@ interface DescriptionListProps {
   className?: string
 }
 
-/** Read-only "label: value" grid for detail screens. */
-export function DescriptionList({ children, columns = 3, variant = 'bordered', className }: DescriptionListProps) {
+/**
+ * Read-only "label: value" grid for detail screens. Columns follow the list's
+ * own width (container query), so it fits both full pages and narrow sheets.
+ */
+export function DescriptionList({
+  children,
+  columns = 3,
+  variant = 'bordered',
+  className,
+}: DescriptionListProps) {
   return (
-    <dl
-      data-variant={variant}
-      className={cn(
-        'group/dl grid',
-        COLUMNS[columns],
-        variant === 'bordered' ? 'border-t border-l border-border bg-card' : 'gap-x-6 gap-y-3',
-        className
-      )}
-    >
-      {children}
-    </dl>
+    <div className='@container'>
+      <dl
+        data-variant={variant}
+        className={cn(
+          'group/dl grid',
+          COLUMNS[columns],
+          variant === 'bordered' ? 'border-t border-l border-border bg-card' : 'gap-x-6 gap-y-3',
+          className
+        )}
+      >
+        {children}
+      </dl>
+    </div>
   )
 }
 
@@ -44,7 +54,13 @@ interface DescriptionItemProps {
   className?: string
 }
 
-export function DescriptionItem({ label, value, mono = false, hint, className }: DescriptionItemProps) {
+export function DescriptionItem({
+  label,
+  value,
+  mono = false,
+  hint,
+  className,
+}: DescriptionItemProps) {
   return (
     <div
       className={cn(

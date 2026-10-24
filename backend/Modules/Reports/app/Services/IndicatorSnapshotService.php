@@ -74,7 +74,7 @@ class IndicatorSnapshotService
         $zero = [
             'screenings_applied' => 0,
             'screenings_completed' => 0,
-            'children_screened' => 0,
+            'patients_screened' => 0,
             'result_green_count' => 0,
             'result_yellow_count' => 0,
             'result_red_count' => 0,

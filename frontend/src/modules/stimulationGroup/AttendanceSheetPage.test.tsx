@@ -53,10 +53,10 @@ const GROUP_ID = 'group-1'
 const MEMBER = {
   id: 'member-1',
   stimulation_group_id: GROUP_ID,
-  child_id: 'child-1',
+  patient_id: 'patient-1',
   enrolled_at: '2026-01-01',
   default_attendance_payment_status_id: 'status-scholarship',
-  child: { id: 'child-1', first_name: 'Sofía', last_name_paternal: 'García' },
+  patient: { id: 'patient-1', first_name: 'Sofía', last_name_paternal: 'García' },
 }
 
 function renderPage() {
@@ -110,7 +110,7 @@ describe('AttendanceSheetPage', () => {
     expect(mockUpsert).toHaveBeenCalledWith(
       GROUP_ID,
       expect.any(String),
-      expect.arrayContaining([expect.objectContaining({ child_id: 'child-1', attended: true })])
+      expect.arrayContaining([expect.objectContaining({ patient_id: 'patient-1', attended: true })])
     )
   })
 })

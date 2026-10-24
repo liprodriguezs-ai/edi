@@ -23,11 +23,6 @@ class PractitionerProfileCreateRequest extends FormRequest
             ],
             'license_number' => ['required', 'string', 'max:20'],
             'specialty' => ['required', 'string', 'max:255'],
-            'health_center_id' => [
-                'required',
-                'uuid',
-                Rule::exists('health_center', 'id')->where('tenant_id', tenant('id')),
-            ],
         ];
     }
 

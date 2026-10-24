@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 const DEBOUNCE_MS = 400
 
 interface PreviewInput {
-  childId: string
+  patientId: string
   measuredOn: string
   weightGrams: number | null
   heightMm: number | null
@@ -18,13 +18,13 @@ interface PreviewInput {
  * tecla. No consulta sin fecha ni sin al menos una medida.
  */
 export function useNutritionalClassifyPreview(input: PreviewInput) {
-  const { childId, measuredOn, weightGrams, heightMm } = input
+  const { patientId, measuredOn, weightGrams, heightMm } = input
   const [debounced, setDebounced] = useState<PreviewInput>(input)
 
   useEffect(() => {
-    const handle = setTimeout(() => setDebounced({ childId, measuredOn, weightGrams, heightMm }), DEBOUNCE_MS)
+    const handle = setTimeout(() => setDebounced({ patientId, measuredOn, weightGrams, heightMm }), DEBOUNCE_MS)
     return () => clearTimeout(handle)
-  }, [childId, measuredOn, weightGrams, heightMm])
+  }, [patientId, measuredOn, weightGrams, heightMm])
 
   const enabled =
     debounced.measuredOn !== '' && (debounced.weightGrams !== null || debounced.heightMm !== null)
@@ -33,7 +33,7 @@ export function useNutritionalClassifyPreview(input: PreviewInput) {
     queryKey: ['nutritional_assessment', 'classify', debounced],
     queryFn: (): Promise<INutritionalClassification> =>
       NutritionalAssessmentResource.classify({
-        child_id: debounced.childId,
+        patient_id: debounced.patientId,
         measured_on: debounced.measuredOn,
         weight_grams: debounced.weightGrams,
         height_mm: debounced.heightMm,

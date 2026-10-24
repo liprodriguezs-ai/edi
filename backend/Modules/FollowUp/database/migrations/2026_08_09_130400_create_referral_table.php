@@ -21,7 +21,7 @@ return new class extends Migration
             BaseModel::columns($table, true);
             $table->uuid('follow_up_id')->index()->comment('FK to follow_up (type specialist_referral only)');
             $table->uuid('referral_specialty_id')->index()->comment('FK to tenant referral_specialty');
-            $table->date('referred_at')->comment('Date the child was referred');
+            $table->date('referred_at')->comment('Date the patient was referred');
             $table->string('institution')->nullable()->comment('Receiving institution/unit');
             $table->text('outcome_notes')->nullable()->comment('Outcome/feedback from the specialist');
         });

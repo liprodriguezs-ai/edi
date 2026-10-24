@@ -1,5 +1,5 @@
 /**
- * Smoke test — the detail view renders the child name and status once the
+ * Smoke test — the detail view renders the patient name and status once the
  * mocked GET /follow_up/:id resolves.
  */
 import { FollowUpDetail } from '@/modules/followUp/FollowUpDetail'
@@ -21,12 +21,12 @@ vi.mock('@/shared/auth/sessionStore', () => ({
 
 const FOLLOW_UP: IFollowUp = {
   id: 'fu-1',
-  child_id: 'child-1',
+  patient_id: 'patient-1',
   screening_id: 'screening-1',
   follow_up_type_id: 'type-1',
   follow_up_status_id: 'status-1',
   due_date: '2026-09-01',
-  child: { id: 'child-1', first_name: 'Ana', last_name_paternal: 'Pérez' },
+  patient: { id: 'patient-1', first_name: 'Ana', last_name_paternal: 'Pérez' },
   follow_up_type: { id: 'type-1', key: 'reassess_3_months', name: 'Reaplicación a 3 meses' },
   follow_up_status: { id: 'status-1', key: 'pending', name: 'Pendiente' },
 }
@@ -40,7 +40,7 @@ describe('FollowUpDetail — smoke', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders the child name and the follow-up status once loaded', async () => {
+  it('renders the patient name and the follow-up status once loaded', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
     render(

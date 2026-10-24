@@ -27,8 +27,8 @@ describe('ItemRow', () => {
   it('renders two neutral options with no color hints (REQ-SUI-006)', () => {
     render(<ItemRow item={OPEN_ITEM} value={undefined} onChange={vi.fn()} />)
 
-    expect(screen.getByText('SI')).toBeInTheDocument()
-    expect(screen.getByText('NO')).toBeInTheDocument()
+    expect(screen.getByText('Sí')).toBeInTheDocument()
+    expect(screen.getByText('No')).toBeInTheDocument()
     // No color-bearing class name should appear on either radio option — a
     // regression here would mean an option→color mapping crept in.
     expect(screen.queryByText(/verde|amarillo|rojo/i)).not.toBeInTheDocument()
@@ -54,5 +54,13 @@ describe('ItemRow', () => {
 
     expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('value'))).toEqual(['opt-a', 'opt-b'])
   })
-})
 
+  it('renders <br> markers in the question as line breaks, never as literal text', () => {
+    const multiline: IBankItem = { ...OPEN_ITEM, question: 'Reflejos: <br> • Moro ausente <br> • Prensión ausente' }
+    const { container } = render(<ItemRow item={multiline} value={undefined} onChange={vi.fn()} />)
+
+    expect(container.textContent).not.toContain('<br>')
+    expect(screen.getByText('• Moro ausente')).toBeInTheDocument()
+    expect(screen.getByRole('radiogroup')).toHaveAccessibleName('Reflejos: • Moro ausente • Prensión ausente')
+  })
+})

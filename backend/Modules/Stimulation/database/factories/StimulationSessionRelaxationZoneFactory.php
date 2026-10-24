@@ -18,7 +18,7 @@ class StimulationSessionRelaxationZoneFactory extends Factory
     {
         return [
             'session_id' => StimulationSession::factory(),
-            'body_zone_id' => BodyZone::factory(),
+            'body_zone_id' => BodyZone::NECK,
         ];
     }
 }

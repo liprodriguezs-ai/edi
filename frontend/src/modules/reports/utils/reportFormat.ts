@@ -1,4 +1,4 @@
-/** Display helpers for the per-child reports (S4/S5). */
+/** Display helpers for the per-patient reports (S4/S5). */
 
 export function formatKilograms(grams: number | null | undefined): string {
   return grams == null ? '—' : `${(grams / 1000).toFixed(1)} kg`

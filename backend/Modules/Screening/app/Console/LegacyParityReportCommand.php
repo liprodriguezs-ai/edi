@@ -22,7 +22,7 @@ use Throwable;
  * ALE and FRB counters). This is the migration parity document: it proves the
  * new functionality reproduces the old results, straight from the live backup.
  *
- * It does NOT persist anything into the app (no tenants/children): the result is
+ * It does NOT persist anything into the app (no tenants/patients): the result is
  * always recomputed server-side (invariant #1) and only compared, never injected.
  */
 class LegacyParityReportCommand extends Command

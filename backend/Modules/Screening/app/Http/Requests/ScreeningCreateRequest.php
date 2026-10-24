@@ -8,7 +8,7 @@ use Modules\Instrument\Models\InstrumentVersion;
 
 /**
  * REQ-SCR-002/003/008 — whitelists ONLY visit_id + somatometry + notes. The
- * server resolves everything else (child, version, ages, groups, status).
+ * server resolves everything else (patient, version, ages, groups, status).
  * Somatometry ranges mirror design D12.
  *
  * `age_group_id` is the one exception ("Prueba EDI a elección", S2): the

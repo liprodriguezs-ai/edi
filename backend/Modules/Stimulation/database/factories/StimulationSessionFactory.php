@@ -3,8 +3,8 @@
 namespace Modules\Stimulation\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\ChildRecord\Models\Child;
 use Modules\Clinic\Models\PractitionerProfile;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Stimulation\Models\StimulationSession;
 
 /**
@@ -17,7 +17,7 @@ class StimulationSessionFactory extends Factory
     public function definition(): array
     {
         return [
-            'child_id' => fn () => Child::factory()->create()->id,
+            'patient_id' => fn () => Patient::factory()->create()->id,
             'stimulation_group_id' => null,
             'visit_id' => null,
             'session_date' => $this->faker->dateTimeBetween('-1 month', 'now')->format('Y-m-d'),
@@ -26,13 +26,13 @@ class StimulationSessionFactory extends Factory
     }
 
     /**
-     * Builds a child with a default health center matching the project
+     * Builds a patient with a default health center matching the project
      * fixture convention (see HealthCenterFactory::defaultMunicipality).
      */
-    public function withDefaultChild(): static
+    public function withDefaultPatient(): static
     {
         return $this->state(fn (): array => [
-            'child_id' => fn () => Child::factory()->create()->id,
+            'patient_id' => fn () => Patient::factory()->create()->id,
         ]);
     }
 }

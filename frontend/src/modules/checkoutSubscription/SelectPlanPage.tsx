@@ -78,24 +78,22 @@ function MemberBlockedView() {
             <Lock className='h-8 w-8 text-muted-foreground' />
           </div>
 
-          <h1 className='text-2xl font-bold tracking-tight md:text-3xl'>
-            El acceso está en pausa
-          </h1>
+          <h1 className='text-2xl font-bold tracking-tight md:text-3xl'>El acceso está en pausa</h1>
 
           <p className='mt-4 text-muted-foreground leading-relaxed'>
-            El propietario de la cuenta necesita actualizar la suscripción de la organización. En cuanto
-            lo haga, vuelves a entrar con normalidad. Tu información está completa y no se perdió
-            nada.
+            El propietario de la cuenta necesita actualizar la suscripción de la organización. En
+            cuanto lo haga, vuelves a entrar con normalidad. Tu información está completa y no se
+            perdió nada.
           </p>
 
           {/* Antes esta pantalla sólo ofrecía "Cerrar sesión": quien más presiona
-              para que se resuelva —los residentes— se quedaba sin nada que hacer y
+              para que se resuelva —el equipo de la organización— se quedaba sin nada que hacer y
               sin saber a quién acudir. Ahora tiene un aviso listo para enviar. */}
           <div className='mt-8 flex flex-col items-center gap-3'>
             <Button asChild>
               <a
                 href={`mailto:?subject=${encodeURIComponent(
-                  'El acceso a nuestro organización está en pausa'
+                  'El acceso a nuestra organización está en pausa'
                 )}&body=${encodeURIComponent(
                   'Hola:\n\nEl acceso a la plataforma de la organización está en pausa porque la suscripción necesita actualizarse. Solo el propietario de la cuenta puede hacerlo, desde Mi suscripción.\n\nGracias.'
                 )}`}
@@ -246,7 +244,9 @@ function SuccessView() {
             <CheckCircle2 className='h-10 w-10 text-muted-foreground' />
           </div>
 
-          <h1 className='text-2xl font-bold tracking-tight md:text-3xl'>Tu prueba está en camino</h1>
+          <h1 className='text-2xl font-bold tracking-tight md:text-3xl'>
+            Tu prueba está en camino
+          </h1>
 
           <p className='mt-3 text-muted-foreground leading-relaxed'>
             Completaste el checkout y tu prueba de 30 días está por activarse, pero la confirmación
@@ -562,14 +562,11 @@ function OwnerPlanView({
           <div className='mb-8 text-center'>
             {/* Sentido de progreso: ahora que dar tarjeta es obligatorio, no saber
                 cuánto falta es de las principales causas de abandono en el alta. */}
-            {blockedReason === 'none' && (
-              <SectionLabel className='mb-3'>Paso 2 de 2</SectionLabel>
-            )}
+            {blockedReason === 'none' && <SectionLabel className='mb-3'>Paso 2 de 2</SectionLabel>}
             <h1 className='text-3xl font-semibold tracking-[-0.02em]'>
               {isChangingPlan ? (
                 <>
-                  Cambia el plan de tu{' '}
-                  <b className='font-semibold text-primary'>organización</b>
+                  Cambia el plan de tu <b className='font-semibold text-primary'>organización</b>
                 </>
               ) : headline ? (
                 headline.title
@@ -579,8 +576,7 @@ function OwnerPlanView({
                 </>
               ) : (
                 <>
-                  Elige el plan de tu{' '}
-                  <b className='font-semibold text-primary'>organización</b>
+                  Elige el plan de tu <b className='font-semibold text-primary'>organización</b>
                 </>
               )}
             </h1>

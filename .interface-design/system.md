@@ -1,12 +1,12 @@
 # Interface Design System — EDI (Collections / SaaS admin)
 
-> Herramienta de administración de organizaciónes residenciales. Esto NO es marketing — es software de trabajo.
+> Herramienta clínica para centros de salud (Evaluación del Desarrollo Infantil). Esto NO es marketing — es software de trabajo.
 
 ## Direction & Feel
-**Cockpit de control.** Denso pero ordenado, financiero-confiable. El admin configura reglas de cobro y ve los resultados en una sola superficie ("mejor control", no por partes).
+**Cockpit de control.** Denso pero ordenado, clínico-confiable. El personal configura y ve los resultados en una sola superficie ("mejor control", no por partes).
 
 ## Depth Strategy
-Borders + sutiles cambios de superficie. NADA de sombras dramáticas. Cards `rounded-[14px] border bg-card`. Un panel de drill (ej. cargos por unidad) se eleva UN nivel sobre el card del periodo (`bg-[var(--surface-2)]`). Bordes de baja opacidad — se sienten, no gritan (squint test).
+Borders + sutiles cambios de superficie. NADA de sombras dramáticas. Cards `rounded-[14px] border bg-card`. Un panel de drill (ej. reactivos por área) se eleva UN nivel sobre el card del periodo (`bg-[var(--surface-2)]`). Bordes de baja opacidad — se sienten, no gritan (squint test).
 
 ## Tokens (definidos en `frontend/src/index.css`)
 - **Texto/jerarquía:** `--ink` … `--ink-3` (#888d83 = metadata/secundario; color del back-link).

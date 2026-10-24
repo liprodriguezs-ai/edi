@@ -25,28 +25,19 @@ export const PractitionerListPage = () => (
       user_id: entity?.user_id ?? '',
       license_number: entity?.license_number ?? '',
       specialty: entity?.specialty ?? '',
-      health_center_id: entity?.health_center_id ?? '',
     })}
     fields={[
       { name: 'user_id', label: 'Usuario', type: 'catalog', catalog: CatalogType.USER, required: true },
       { name: 'license_number', label: 'Cédula profesional', required: true, colSpan: 6 },
       { name: 'specialty', label: 'Especialidad', required: true, colSpan: 6 },
-      {
-        name: 'health_center_id',
-        label: 'Centro de salud',
-        type: 'catalog',
-        catalog: CatalogType.HEALTH_CENTER,
-        required: true,
-      },
     ]}
     columns={[
       { key: 'license_number', label: 'Cédula', className: 'font-mono' },
       { key: 'specialty', label: 'Especialidad' },
-      { key: 'health_center', label: 'Centro de salud', render: (p) => p.health_center?.name ?? '—' },
     ]}
     initialSearch={{
       sort: [{ field: 'created_at', direction: 'desc' }],
-      includes: [{ relation: 'user' }, { relation: 'health_center' }],
+      includes: [{ relation: 'user' }],
     }}
   />
 )

@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use QCH\Core\Support\TenantTime;
 
 /**
- * S5 -- the child of a measurement never changes; status ids and age are
+ * S5 -- the patient of a measurement never changes; status ids and age are
  * never accepted (service-derived on every save).
  */
 class NutritionalAssessmentUpdateRequest extends FormRequest

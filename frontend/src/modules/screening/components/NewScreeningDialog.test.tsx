@@ -21,7 +21,6 @@ vi.mock('@/shared/hooks/useCatalogs', async (importOriginal) => {
     ...original,
     useCatalogs: () => ({
       catalogs: {
-        [original.CatalogType.HEALTH_CENTER]: [{ id: 'hc-1', name: 'CS Tlalpan' }],
         [original.CatalogType.PRACTITIONER_PROFILE]: [
           { id: 'pp-2', name: 'Otro', user_id: 'u-2', user: { id: 'u-2', name: 'Dr. Ruiz' } },
           { id: 'pp-1', name: 'Yo', user_id: 'u-1', user: { id: 'u-1', name: 'Dra. López' } },
@@ -37,7 +36,7 @@ vi.mock('@/modules/visit/services/VisitResource', () => ({
 }))
 
 vi.mock('@/modules/screening/services/ScreeningResource', () => ({
-  ScreeningResource: { findByVisitId: vi.fn() },
+  ScreeningResource: { findByVisitId: vi.fn(), ageGroups: vi.fn().mockResolvedValue([]) },
 }))
 
 import { ScreeningResource } from '@/modules/screening/services/ScreeningResource'
@@ -46,7 +45,7 @@ import { tenantToday } from '@/shared/utils/tenantTime'
 
 const TODAY = tenantToday('UTC')
 
-const CHILD = { id: 'c-1', health_center_id: 'hc-1' }
+const PATIENT = { id: 'c-1' }
 
 function LocationProbe() {
   const location = useLocation()
@@ -55,11 +54,11 @@ function LocationProbe() {
 
 function renderDialog(openScreening: IScreening | null = null) {
   render(
-    <MemoryRouter initialEntries={['/child/c-1']}>
+    <MemoryRouter initialEntries={['/patient/c-1']}>
       <Routes>
         <Route
-          path='/child/:id'
-          element={<NewScreeningDialog isOpen child={CHILD} openScreening={openScreening} onClose={vi.fn()} />}
+          path='/patient/:id'
+          element={<NewScreeningDialog isOpen patient={PATIENT} openScreening={openScreening} onClose={vi.fn()} />}
         />
         <Route path='*' element={<LocationProbe />} />
       </Routes>
@@ -86,7 +85,7 @@ describe('NewScreeningDialog', () => {
     expect(VisitResource.create).not.toHaveBeenCalled()
   })
 
-  it("creates today's visit with the child's center and the user's own practitioner profile", async () => {
+  it("creates today's visit with the user's own practitioner profile and no health center", async () => {
     vi.mocked(VisitResource.search).mockResolvedValue({ data: [{ id: 'v-old', visit_date: '2026-04-14' }] } as never)
     vi.mocked(ScreeningResource.findByVisitId).mockResolvedValue(null)
     vi.mocked(VisitResource.create).mockResolvedValue({ id: 'v-new' } as never)
@@ -95,14 +94,24 @@ describe('NewScreeningDialog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Empezar Prueba EDI' }))
 
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/screening/apply/v-new'))
+    expect(screen.queryByText('Centro de salud')).not.toBeInTheDocument()
     expect(VisitResource.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        child_id: 'c-1',
-        health_center_id: 'hc-1',
+        patient_id: 'c-1',
         practitioner_id: 'pp-1',
         visit_date: TODAY,
       })
     )
+    expect(vi.mocked(VisitResource.create).mock.calls[0][0]).not.toHaveProperty('health_center_id')
+  })
+
+  it('does not ask for a health center when registering today\'s visit', async () => {
+    vi.mocked(VisitResource.search).mockResolvedValue({ data: [] } as never)
+    renderDialog()
+
+    expect(await screen.findByText('Se registrará la visita de hoy para este paciente.')).toBeInTheDocument()
+    expect(screen.queryByText('Centro de salud')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Empezar Prueba EDI' })).toBeEnabled()
   })
 
   it('continues the test already started today instead of opening a second one', async () => {
@@ -132,5 +141,17 @@ describe('NewScreeningDialog', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Continuar esa prueba' }))
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/screening/s-old/apply'))
+  })
+
+  it('opens already as "Prueba EDI a elección" when the record menu asks for it', async () => {
+    vi.mocked(VisitResource.search).mockResolvedValue({ data: [] } as never)
+    render(
+      <MemoryRouter>
+        <NewScreeningDialog isOpen patient={PATIENT} initialMode='chosen' onClose={vi.fn()} />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByRole('radio', { name: /^Prueba EDI a elección/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /^Prueba EDI(?! a elección)/ })).not.toBeChecked()
   })
 })

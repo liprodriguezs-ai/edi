@@ -11,10 +11,10 @@ use Database\Seeders\RolePermissionTableSeeder;
 use Database\Seeders\RolesTableSeeder;
 use Database\Seeders\SystemTableSeeder;
 use Illuminate\Support\Facades\Artisan;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Sex;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Nutrition\Database\Seeders\NutritionSeeder;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Sex;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Screening\Tests\Support\WithScreeningFixtures;
 use Tests\Support\WithTenantSetup;
 
@@ -40,16 +40,16 @@ trait WithNutritionFixtures
     }
 
     /**
-     * A male child born 2023-01-10 with a visit on 2025-01-10 (exactly 24
+     * A male patient born 2023-01-10 with a visit on 2025-01-10 (exactly 24
      * completed months). Must run inside the tenant.
      *
-     * @return array{child: Child, visit: Visit}
+     * @return array{patient: Patient, visit: Visit}
      */
-    protected function makeMaleChildAt24Months(): array
+    protected function makeMalePatientAt24Months(): array
     {
-        $fx = $this->makeChildVisit(730, null, ['sex_id' => Sex::MALE, 'birth_date' => '2023-01-10']);
+        $fx = $this->makePatientVisit(730, null, ['sex_id' => Sex::MALE, 'birth_date' => '2023-01-10']);
         $fx['visit']->forceFill(['visit_date' => '2025-01-10'])->save();
 
-        return ['child' => $fx['child'], 'visit' => $fx['visit']];
+        return ['patient' => $fx['patient'], 'visit' => $fx['visit']];
     }
 }

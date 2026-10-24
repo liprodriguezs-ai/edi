@@ -8,17 +8,17 @@ use Illuminate\Support\Carbon;
 use Modules\Appointment\Models\Appointment;
 use Modules\Appointment\Models\AppointmentStatus;
 use Modules\Appointment\Models\AppointmentType;
-use Modules\ChildRecord\Models\Child;
 use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
 use Modules\FollowUp\Tests\Support\WithFollowUpFixtures;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Tenant\Models\Tenant;
 
 /**
  * Appointment test fixtures: reuses the FollowUp/Screening fixtures for
  * platform seeding, tenant setup and the real screening flow, and adds a
- * child + practitioner pair plus clinic-local time helpers.
+ * patient + practitioner pair plus clinic-local time helpers.
  */
 trait WithAppointmentFixtures
 {
@@ -56,22 +56,22 @@ trait WithAppointmentFixtures
     }
 
     /**
-     * @return array{child: Child, practitioner: PractitionerProfile, healthCenter: HealthCenter}
+     * @return array{patient: Patient, practitioner: PractitionerProfile, healthCenter: HealthCenter}
      */
-    protected function makeChildAndPractitioner(int $ageDays = 600): array
+    protected function makePatientAndPractitioner(int $ageDays = 600): array
     {
         $healthCenter = HealthCenter::factory()->create([
             'municipality_id' => HealthCenterFactory::defaultMunicipality()->id,
         ]);
 
-        $child = Child::factory()->create([
+        $patient = Patient::factory()->create([
             'health_center_id' => $healthCenter->id,
             'birth_date' => now()->subDays($ageDays)->format('Y-m-d'),
         ]);
 
         $practitioner = PractitionerProfile::factory()->create(['health_center_id' => $healthCenter->id]);
 
-        return compact('child', 'practitioner', 'healthCenter');
+        return compact('patient', 'practitioner', 'healthCenter');
     }
 
     /**
@@ -97,12 +97,12 @@ trait WithAppointmentFixtures
      *
      * @param  array<string, mixed>  $attributes
      */
-    protected function makeAppointment(Child $child, PractitionerProfile $practitioner, string $startsAt, array $attributes = []): Appointment
+    protected function makeAppointment(Patient $patient, PractitionerProfile $practitioner, string $startsAt, array $attributes = []): Appointment
     {
         $start = Carbon::parse($startsAt);
 
         return Appointment::factory()->create([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'health_center_id' => $practitioner->health_center_id,
             'practitioner_id' => $practitioner->id,
             'appointment_type_id' => AppointmentType::SCREENING,

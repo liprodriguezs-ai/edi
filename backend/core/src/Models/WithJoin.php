@@ -174,8 +174,8 @@ trait WithJoin
             $tableAliases[] = $relatedTableAlias;
             /**
              * Nelle BelongsTo definiamo :
-             * - CHILD TABLE(SX)    : quella dal lato con cardinalita N
-             * - FOREIGN KEY        : la colonna chiave esterna sulla tabella CHILD ovvero il lato con cardinalita (N)
+             * - PATIENT TABLE(SX)    : quella dal lato con cardinalita N
+             * - FOREIGN KEY        : la colonna chiave esterna sulla tabella PATIENT ovvero il lato con cardinalita (N)
              * - PARENT TABLE(DX)   : quella dal lato con cardinalita 1
              * - OWNER KEY          : la colonna chiave sulla tabella PARENT ovvero il lato con cardinalita (1)
              */
@@ -219,7 +219,7 @@ trait WithJoin
             /**
              * Nelle HasOneOrMany definiamo :
              * - PARENT TABLE(SX)   : quella dal lato con cardinalita 1
-             * - CHILD TABLE(DX)    : quella dal lato con cardinalita N
+             * - PATIENT TABLE(DX)    : quella dal lato con cardinalita N
              */
             elseif ($relation instanceof HasOneOrMany) {
                 if ($sub) {

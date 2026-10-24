@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Stimulation\Http\Controllers\AttendancePaymentStatusController;
-use Modules\Stimulation\Http\Controllers\BodyZoneController;
 use Modules\Stimulation\Http\Controllers\DidacticMaterialController;
 use Modules\Stimulation\Http\Controllers\MassageMovementController;
 use Modules\Stimulation\Http\Controllers\SessionSectionController;
@@ -18,13 +17,13 @@ use Orion\Facades\Orion;
 
 /**
  * NOTE: every URL segment is snake_case, matching every other Orion resource
- * route in this codebase (health_center, child_caregiver, screening_item...)
+ * route in this codebase (health_center, patient_caregiver, screening_item...)
  * even though design.md §4/§6 spelled some of them with a hyphen — same
  * deliberate deviation already made in Modules/Screening/routes/api.php for
  * path-naming consistency.
  */
 Route::middleware('throttle:api')->group(function () {
-    // Catalogs (Phase 1) — 3 central + 6 tenant-scoped.
+    // Catalogs (Phase 1) — 3 central + 5 tenant-scoped (+ body_zone, central, /selects only).
     Orion::resource('session_section', SessionSectionController::class)
         ->withSoftDeletes()
         ->middleware(['auth:sanctum', 'rejectRefreshToken', 'authActive', 'initializeTenancy']);
@@ -41,9 +40,8 @@ Route::middleware('throttle:api')->group(function () {
         ->withSoftDeletes()
         ->middleware(['auth:sanctum', 'rejectRefreshToken', 'authActive', 'initializeTenancy']);
 
-    Orion::resource('body_zone', BodyZoneController::class)
-        ->withSoftDeletes()
-        ->middleware(['auth:sanctum', 'rejectRefreshToken', 'authActive', 'initializeTenancy']);
+    // body_zone is a central read-only catalog with no CRUD endpoint: the
+    // session form reads it through POST /selects.
 
     Orion::resource('massage_movement', MassageMovementController::class)
         ->withSoftDeletes()

@@ -37,7 +37,7 @@ final class FollowUpIdempotencyTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $before = $this->inTenant($tenant, fn () => FollowUp::where('screening_id', $screeningId)->orderBy('follow_up_type_id')->get()->toArray());
@@ -61,7 +61,7 @@ final class FollowUpIdempotencyTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $this->tenantRequest($token, $tenant)

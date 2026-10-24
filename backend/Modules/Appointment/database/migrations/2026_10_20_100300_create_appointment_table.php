@@ -27,9 +27,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('appointment', function (Blueprint $table) {
-            $table->comment('Agenda booking for a child; gives birth to the immutable visit when care starts');
+            $table->comment('Agenda booking for a patient; gives birth to the immutable visit when care starts');
             BaseModel::columns($table, true);
-            $table->uuid('child_id')->index()->comment('FK to child being seen');
+            $table->uuid('patient_id')->index()->comment('FK to patient being seen');
             $table->uuid('health_center_id')->index()->comment('FK to health_center where the appointment takes place');
             $table->uuid('practitioner_id')->index()->comment('FK to practitioner_profile who attends; required at booking');
             $table->uuid('appointment_type_id')->comment('FK to central appointment_type');
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->timestampTz('ends_at')->comment('Booked end instant (UTC), exclusive');
             $table->boolean('is_walk_in')->default(false)->comment('True when registered on arrival without a prior booking; walk-ins never block the agenda');
             $table->timestampTz('confirmed_at')->nullable()->comment('Moment the caregiver confirmed attendance');
-            $table->timestampTz('arrived_at')->nullable()->comment('Moment front desk marked the child as arrived (waiting-list order)');
+            $table->timestampTz('arrived_at')->nullable()->comment('Moment front desk marked the patient as arrived (waiting-list order)');
             $table->timestampTz('started_at')->nullable()->comment('Moment care started and the visit was created');
             $table->timestampTz('cancelled_at')->nullable()->comment('Moment the appointment was cancelled');
             $table->text('cancellation_reason')->nullable()->comment('Mandatory reason captured on cancel');

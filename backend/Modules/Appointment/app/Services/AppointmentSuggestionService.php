@@ -7,12 +7,12 @@ namespace Modules\Appointment\Services;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Modules\Appointment\Models\AppointmentType;
-use Modules\Appointment\Models\WellChildInterval;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
+use Modules\Appointment\Models\WellPatientInterval;
 use Modules\FollowUp\Models\FollowUp;
 use Modules\FollowUp\Models\FollowUpStatus;
 use Modules\FollowUp\Models\FollowUpType;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use QCH\Core\Support\TenantTime;
 
 /**
@@ -21,7 +21,7 @@ use QCH\Core\Support\TenantTime;
  * suggestion can never disagree with the clinical conduct:
  *   amarillo -> open reassessment: its due date, as a screening appointment;
  *   rojo     -> open referral: no routine re-screen, point to the referral;
- *   verde / no screening -> well-child interval by age (data table).
+ *   verde / no screening -> well-patient interval by age (data table).
  * It only proposes; staff confirms with one click.
  */
 final class AppointmentSuggestionService
@@ -31,10 +31,10 @@ final class AppointmentSuggestionService
     /**
      * @return array{suggested_date: ?string, appointment_type_id: string, reason_key: string, reason: string, follow_up_id: ?string}
      */
-    public function suggestFor(Child $child): array
+    public function suggestFor(Patient $patient): array
     {
         $openFollowUps = FollowUp::query()
-            ->where('child_id', $child->id)
+            ->where('patient_id', $patient->id)
             ->whereIn('follow_up_status_id', self::OPEN_STATUSES)
             ->orderBy('due_date')
             ->get();
@@ -56,27 +56,27 @@ final class AppointmentSuggestionService
                 null,
                 AppointmentType::CHECK_UP,
                 'referral',
-                'Resultado rojo: el niño tiene una referencia a especialista pendiente; no se agenda una revaloración de rutina.',
+                'Resultado rojo: el paciente tiene una referencia a especialista pendiente; no se agenda una revaloración de rutina.',
                 $referral->id,
             );
         }
 
-        return $this->wellChildSuggestion($child);
+        return $this->wellPatientSuggestion($patient);
     }
 
     /**
      * @return array{suggested_date: ?string, appointment_type_id: string, reason_key: string, reason: string, follow_up_id: ?string}
      */
-    private function wellChildSuggestion(Child $child): array
+    private function wellPatientSuggestion(Patient $patient): array
     {
         $today = $this->civil(TenantTime::today());
-        $lastVisitDate = Visit::query()->where('child_id', $child->id)->max('visit_date');
+        $lastVisitDate = Visit::query()->where('patient_id', $patient->id)->max('visit_date');
         $base = $lastVisitDate !== null ? $this->civil($lastVisitDate) : $today;
 
-        $birthDate = $this->civil($child->birth_date);
+        $birthDate = $this->civil($patient->birth_date);
         $ageDays = (int) $birthDate->diffInDays($base);
 
-        $interval = WellChildInterval::query()
+        $interval = WellPatientInterval::query()
             ->where('min_age_days', '<=', $ageDays)
             ->where(fn ($query) => $query->whereNull('max_age_days')->orWhere('max_age_days', '>=', $ageDays))
             ->orderBy('min_age_days')
@@ -87,8 +87,8 @@ final class AppointmentSuggestionService
         return $this->suggestion(
             $this->notBeforeTomorrow($base->addDays($intervalDays)),
             AppointmentType::SCREENING,
-            'well_child',
-            'Control del niño sano: '.($interval?->source ?? 'cada 6 meses').'.',
+            'well_patient',
+            'Control de salud: '.($interval?->source ?? 'cada 6 meses').'.',
             null,
         );
     }

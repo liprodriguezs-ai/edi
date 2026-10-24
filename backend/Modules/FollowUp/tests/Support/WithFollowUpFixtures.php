@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Modules\FollowUp\Tests\Support;
 
 use Illuminate\Support\Carbon;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Models\PractitionerProfile;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\ResultColor;
 use Modules\Instrument\Models\ScreeningItem;
 use Modules\Instrument\Models\ScreeningItemOption;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Screening\Tests\Support\WithScreeningFixtures;
 use Modules\Tenant\Models\Tenant;
 use Tests\Support\WithTenantSetup;
@@ -21,7 +21,7 @@ use Tests\Support\WithTenantSetup;
  * FollowUp test fixtures (edi-followup-and-referral): reuses the Screening
  * module's fixtures for platform seeding + tenant setup, and adds
  * color-controlled answer sets that stay within the G10 group boundaries
- * (570-749 days) so a child can accumulate several dated visits/screenings
+ * (570-749 days) so a patient can accumulate several dated visits/screenings
  * without leaving the group used by g10RedAnswers/g10GreenAnswers.
  */
 trait WithFollowUpFixtures
@@ -30,18 +30,18 @@ trait WithFollowUpFixtures
     use WithTenantSetup;
 
     /**
-     * Creates a Visit for an EXISTING child at a given visit_date (unlike
-     * WithScreeningFixtures::makeChildVisit, which always dates today).
+     * Creates a Visit for an EXISTING patient at a given visit_date (unlike
+     * WithScreeningFixtures::makePatientVisit, which always dates today).
      */
-    protected function makeVisitFor(Child $child, string $visitDate): Visit
+    protected function makeVisitFor(Patient $patient, string $visitDate): Visit
     {
-        $healthCenter = $child->health_center;
+        $healthCenter = $patient->health_center;
         $practitioner = PractitionerProfile::factory()->create([
             'health_center_id' => $healthCenter->id,
         ]);
 
         return Visit::factory()->create([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'health_center_id' => $healthCenter->id,
             'practitioner_id' => $practitioner->id,
             'visit_date' => $visitDate,

@@ -28,7 +28,7 @@ export interface IIndicatorSummary {
   health_center_id: string | null
   screenings_applied: number
   screenings_completed: number
-  children_screened: number
+  patients_screened: number
   result_green_count: number
   result_yellow_count: number
   result_red_count: number
@@ -64,7 +64,7 @@ export interface IIndicatorConcentrateRow {
   health_center_id: string | null
   screenings_applied: number
   screenings_completed: number
-  children_screened: number
+  patients_screened: number
   result_green_count: number
   result_yellow_count: number
   result_red_count: number
@@ -118,7 +118,7 @@ export interface IReportStatusRef {
 }
 
 /** One counted Prueba EDI (latest or previous) of a report row. */
-export interface IChildReportScreening {
+export interface IPatientReportScreening {
   id: string
   /** Visit date, civil `YYYY-MM-DD`. */
   date: string
@@ -129,7 +129,7 @@ export interface IChildReportScreening {
 }
 
 /** Latest nutritional assessment ("última medición"). */
-export interface IChildReportNutrition {
+export interface IPatientReportNutrition {
   measured_on: string
   weight_grams: number | null
   height_mm: number | null
@@ -138,26 +138,26 @@ export interface IChildReportNutrition {
   height_for_age_status: IReportStatusRef | null
 }
 
-/** One row of GET /api/reports/general (id = child id). */
+/** One row of GET /api/reports/general (id = patient id). */
 export interface IGeneralReportRow extends IEntity {
   first_name: string
   last_name_paternal: string
   last_name_maternal: string | null
-  child_name: string
+  patient_name: string
   curp: string | null
-  external_id: string | null
+  record_number: number
   birth_date: string
   age_label: string
   age_months: number
   health_center_name: string | null
   caregiver_name: string | null
   caregiver_phone: string | null
-  nutrition: IChildReportNutrition | null
-  last_screening: IChildReportScreening | null
-  previous_screening: IChildReportScreening | null
+  nutrition: IPatientReportNutrition | null
+  last_screening: IPatientReportScreening | null
+  previous_screening: IPatientReportScreening | null
 }
 
-/** One row of GET /api/reports/edi-concentrate (id = child id). */
+/** One row of GET /api/reports/edi-concentrate (id = patient id). */
 export interface IEdiConcentrateRow extends IGeneralReportRow {
   gestational_age_weeks: number | null
   evaluator_name: string | null
@@ -166,8 +166,8 @@ export interface IEdiConcentrateRow extends IGeneralReportRow {
   next_evaluation: string | null
 }
 
-/** Query string accepted by both per-child report endpoints and their exports. */
-export interface IChildReportQuery {
+/** Query string accepted by both per-patient report endpoints and their exports. */
+export interface IPatientReportQuery {
   page?: number
   limit?: number
   search?: string

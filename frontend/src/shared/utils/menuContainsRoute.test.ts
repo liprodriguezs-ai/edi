@@ -1,7 +1,7 @@
 /**
  * Tests del helper PURO que detecta si una ruta de módulo está presente en el
  * menú dinámico del tenant (señal para gatear fetches de módulos add-on, ej.
- * el widget de Paquetería en el dashboard).
+ * un widget del dashboard).
  */
 import { describe, expect, it } from 'vitest'
 import type { IMenuSystem } from '@/shared/interfaces/MenuSystem'
@@ -38,8 +38,22 @@ describe('menuContainsRoute', () => {
           label: 'Catálogos',
           icon: null,
           modules: [
-            { id: 'm1', name: 'Transportistas', icon: null, route: '/carrier', permission_entity: null, group: null },
-            { id: 'm2', name: 'Paquetes', icon: null, route: '/package', permission_entity: null, group: null },
+            {
+              id: 'm1',
+              name: 'Transportistas',
+              icon: null,
+              route: '/carrier',
+              permission_entity: null,
+              group: null,
+            },
+            {
+              id: 'm2',
+              name: 'Paquetes',
+              icon: null,
+              route: '/package',
+              permission_entity: null,
+              group: null,
+            },
           ],
         },
       ]),

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Clinic\Http\Requests\PractitionerProfileCreateRequest;
 use Modules\Clinic\Http\Requests\PractitionerProfileUpdateRequest;
 use Modules\Clinic\Models\PractitionerProfile;
+use Modules\Clinic\Services\CurrentHealthCenter;
 use Orion\Http\Requests\Request;
 use QCH\Core\Http\Controllers\Controller;
 
@@ -38,6 +39,7 @@ class PractitionerProfileController extends Controller
     protected function performStore(Request $request, Model $entity, array $attributes): void
     {
         $validated = app(PractitionerProfileCreateRequest::class)->validated();
+        $validated['health_center_id'] = app(CurrentHealthCenter::class)->id();
         $entity->fill($validated);
         $entity->save();
     }

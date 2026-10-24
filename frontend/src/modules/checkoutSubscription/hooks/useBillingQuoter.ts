@@ -1,9 +1,4 @@
-import {
-  contactMailtoHref,
-  contactWhatsappHref,
-  isContactSalesPlan,
-  isPurchasablePlan,
-} from '@/modules/checkoutSubscription/planSelection'
+import { isPurchasablePlan } from '@/modules/checkoutSubscription/planSelection'
 import {
   type BillingInterval,
   type IBillingPlan,
@@ -36,15 +31,6 @@ export interface UseBillingQuoterResult {
   selectedPlan: IBillingPlan | null
   selectPlan: (_key: string) => void
 
-  /**
-   * true cuando el plan elegido es de venta consultiva ("a medida"): no se cotiza,
-   * no se muestra precio y no se puede contratar en línea.
-   */
-  isContactSales: boolean
-  /** `mailto:` de venta consultiva (null si el catálogo no trae email). */
-  contactMailto: string | null
-  /** Enlace de WhatsApp (null si el catálogo no trae número). */
-  contactWhatsapp: string | null
   /**
    * false cuando el plan elegido tiene precio de lista pero ninguna fila está
    * sincronizada con Stripe (falla operativa, D6). El botón "Contratar" debe
@@ -90,12 +76,6 @@ export function useBillingQuoter(): UseBillingQuoterResult {
 
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
-  /**
-   * El backend respondió `contact_sales` para el plan elegido aunque el catálogo no
-   * lo marcaba así (catálogo cacheado). El backend manda: mostramos igual la card de
-   * contacto. Se resetea al cambiar de plan.
-   */
-  const [contactSalesFromApi, setContactSalesFromApi] = useState(false)
 
   const [quoteRetryToken, setQuoteRetryToken] = useState(0)
   const quoteTokenRef = useRef(0)
@@ -105,11 +85,7 @@ export function useBillingQuoter(): UseBillingQuoterResult {
     () => plans.find((plan) => plan.key === selectedPlanKey) ?? null,
     [plans, selectedPlanKey]
   )
-  const isContactSales = isContactSalesPlan(selectedPlan)
   const isPurchasable = isPurchasablePlan(selectedPlan)
-
-  const contactMailto = useMemo(() => contactMailtoHref(catalog), [catalog])
-  const contactWhatsapp = useMemo(() => contactWhatsappHref(catalog), [catalog])
 
   // Carga del catálogo (una sola vez). Preselecciona el plan indicado por ?plan=<key>
   // si existe en el catálogo; si no, usa el primer plan como fallback.
@@ -138,15 +114,9 @@ export function useBillingQuoter(): UseBillingQuoterResult {
     }
   }, [])
 
-  // Cotización en vivo (debounced) ante cambios de plan/intervalo. Un plan de venta
-  // consultiva no se cotiza: el backend responde 422 `contact_sales`, así que ni se pide.
+  // Cotización en vivo (debounced) ante cambios de plan/intervalo.
   useEffect(() => {
     if (!catalog || !selectedPlanKey) return
-    if (isContactSales) {
-      setQuote(null)
-      setQuoteError(false)
-      return
-    }
     let active = true
     const token = (quoteTokenRef.current += 1)
 
@@ -174,12 +144,11 @@ export function useBillingQuoter(): UseBillingQuoterResult {
       active = false
       clearTimeout(handle)
     }
-  }, [catalog, selectedPlanKey, billingInterval, isContactSales, quoteRetryToken])
+  }, [catalog, selectedPlanKey, billingInterval, quoteRetryToken])
 
   const selectPlan = useCallback((key: string) => {
     setSelectedPlanKey(key)
     setCheckoutError(null)
-    setContactSalesFromApi(false)
   }, [])
 
   const setBillingInterval = useCallback((next: BillingInterval) => {
@@ -209,12 +178,6 @@ export function useBillingQuoter(): UseBillingQuoterResult {
         setCheckoutError('Ya tienes una suscripción activa.')
         return
       }
-      if (code === 'contact_sales') {
-        // El backend confirma que este plan no se vende en línea: en vez de un toast
-        // genérico, la UI cambia a la card "Contáctanos".
-        setContactSalesFromApi(true)
-        return
-      }
       if (code === 'no_billable_price') {
         // D6 — falla operativa (plan con precio pero sin sincronizar a Stripe), no
         // una decisión del usuario: mensaje accionable en vez del toast genérico.
@@ -231,7 +194,7 @@ export function useBillingQuoter(): UseBillingQuoterResult {
   }, [])
 
   const checkout = useCallback(async () => {
-    if (!selectedPlanKey || isContactSales) return
+    if (!selectedPlanKey) return
     setIsCheckingOut(true)
     setCheckoutError(null)
     try {
@@ -260,7 +223,7 @@ export function useBillingQuoter(): UseBillingQuoterResult {
     } finally {
       setIsCheckingOut(false)
     }
-  }, [selectedPlanKey, isContactSales, billingInterval, quote, catalog, handleCheckoutError])
+  }, [selectedPlanKey, billingInterval, quote, catalog, handleCheckoutError])
 
   return {
     catalog,
@@ -272,9 +235,6 @@ export function useBillingQuoter(): UseBillingQuoterResult {
     selectedPlanKey,
     selectedPlan,
     selectPlan,
-    isContactSales: isContactSales || contactSalesFromApi,
-    contactMailto,
-    contactWhatsapp,
     isPurchasable,
     quote,
     isQuoting,

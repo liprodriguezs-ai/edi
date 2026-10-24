@@ -2,6 +2,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import type { IBankItem } from '@/modules/screening/schema'
 import { lockedReasonCopy } from '@/modules/screening/utils/lockedReasonCopy'
 import { Lock } from 'lucide-react'
+import { QuestionText } from '@/shared/components/atoms/QuestionText'
+import { answerLabel, questionPlainText } from '@/shared/utils/instrumentText'
 
 interface ItemRowProps {
   item: IBankItem
@@ -28,7 +30,9 @@ export function ItemRow({ item, value, onChange, isIncomplete = false }: ItemRow
     >
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-medium leading-snug text-foreground">{item.question}</p>
+          <p className="text-[14px] font-medium leading-snug text-foreground">
+            <QuestionText question={item.question} />
+          </p>
           {item.locked && <p className="mt-1 text-xs text-muted-foreground">{lockedReasonCopy(item.locked_reason)}</p>}
           {isIncomplete && (
             <p className="mt-1 text-xs font-medium text-destructive">Falta contestar este reactivo.</p>
@@ -42,7 +46,7 @@ export function ItemRow({ item, value, onChange, isIncomplete = false }: ItemRow
             value={value ?? ''}
             onValueChange={onChange}
             className="flex shrink-0 border border-border"
-            aria-label={item.question}
+            aria-label={questionPlainText(item.question)}
           >
             {inFixedOrder(item.options).map((option, idx) => {
               const id = `item-${item.screening_item_id}-${option.screening_item_option_id}`
@@ -58,7 +62,7 @@ export function ItemRow({ item, value, onChange, isIncomplete = false }: ItemRow
                         : 'bg-card font-medium text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
                   >
-                    {option.label}
+                    {answerLabel(option.label)}
                   </label>
                 </div>
               )

@@ -4,25 +4,24 @@ import { BILLING_INTERVAL_OPTIONS } from '@/modules/checkoutSubscription/compone
 import { formatPrice } from '@/modules/checkoutSubscription/components/formatPrice'
 import { IncludedFeatures } from '@/modules/checkoutSubscription/components/IncludedFeatures'
 import { useBillingQuoter } from '@/modules/checkoutSubscription/hooks/useBillingQuoter'
-import {
-  planBandLabel,
-  planFeatures,
-  planForUnitCount,
-  planPriceFor,
-} from '@/modules/checkoutSubscription/planSelection'
-import type { BillingInterval, IBillingPlan, IPlanQuote } from '@/modules/checkoutSubscription/schema'
+import { planFeatures, planPriceFor } from '@/modules/checkoutSubscription/planSelection'
+import type {
+  BillingInterval,
+  IBillingPlan,
+  IPlanQuote,
+} from '@/modules/checkoutSubscription/schema'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { Panel } from '@/shared/components/molecules/Panel'
 import { SegmentedControl } from '@/shared/components/molecules/SegmentedControl'
 import type { SegmentedOption } from '@/shared/components/molecules/SegmentedControl'
 import { SelectableCard } from '@/shared/components/molecules/SelectableCard'
 import { Skeleton } from 'boneyard-js/react'
-import { AlertCircle, Check, Mail, MessageCircle, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { AlertCircle, Check, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 
 /** Monthly / yearly, with the yearly discount announced on the option itself. */
-const INTERVAL_OPTIONS: ReadonlyArray<SegmentedOption<BillingInterval>> = BILLING_INTERVAL_OPTIONS.map(
-  (option) =>
+const INTERVAL_OPTIONS: ReadonlyArray<SegmentedOption<BillingInterval>> =
+  BILLING_INTERVAL_OPTIONS.map((option) =>
     option.value === 'year'
       ? {
           ...option,
@@ -36,104 +35,22 @@ const INTERVAL_OPTIONS: ReadonlyArray<SegmentedOption<BillingInterval>> = BILLIN
           ),
         }
       : option
-)
-
-/**
- * Atajo: el cliente escribe cuántas casas administra y se le marca la banda que le
- * toca. Es el mismo criterio que usa el backend (`planForUnits`), resuelto aquí con
- * las bandas que el catálogo ya expone — sin llamada extra.
- *
- * Existe porque el precio va por bandas y la grilla venía con el plan más chico
- * preseleccionado: quien administra 80 casas y no se fija contrata el Básico (1–25)
- * y descubre el error cuando choca con el tope de unidades, ya trabajando.
- */
-function UnitCountShortcut({
-  plans,
-  selectedPlanKey,
-  onPick,
-}: {
-  plans: IBillingPlan[]
-  selectedPlanKey: string | null
-  onPick: (key: string) => void
-}) {
-  const [raw, setRaw] = useState('')
-
-  const units = Number.parseInt(raw, 10)
-  const hasUnits = raw !== '' && Number.isFinite(units) && units > 0
-
-  const match = hasUnits ? planForUnitCount(plans, units) : null
-
-  // Sólo se mueve la selección si el plan sugerido NO es el que ya está elegido,
-  // para no pelear con quien está explorando la grilla a mano.
-  const alreadyOnMatch = match ? match.key === selectedPlanKey : false
-
-  return (
-    <div>
-      <label htmlFor='unit-count' className='text-[13px] font-semibold text-foreground'>
-        ¿Cuántas casas o departamentos administras?
-      </label>
-      <p className='mt-1 text-[12.5px] text-muted-foreground'>
-        Te marcamos el plan que te toca. También puedes elegirlo tú abajo.
-      </p>
-      <div className='mt-3 flex items-center gap-2'>
-        <input
-          id='unit-count'
-          type='number'
-          inputMode='numeric'
-          min={1}
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
-          placeholder='Ej. 80'
-          className='h-10 w-32 rounded-none border border-border bg-background px-3 text-sm tabular-nums outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30'
-        />
-        {match && !alreadyOnMatch && (
-          <Button
-            type='button'
-            variant='outline'
-            className='h-10 rounded-none'
-            onClick={() => onPick(match.key)}
-          >
-            Usar {match.name}
-          </Button>
-        )}
-      </div>
-      {hasUnits && match && (
-        <p className='mt-2.5 text-[12.5px] text-foreground'>
-          {alreadyOnMatch ? (
-            <>
-              <Check className='mr-1 inline h-3.5 w-3.5 text-primary' aria-hidden />
-              Con {units} unidades te toca el plan <strong>{match.name}</strong>, que es el que
-              tienes elegido.
-            </>
-          ) : (
-            <>
-              Con {units} unidades te toca el plan <strong>{match.name}</strong>.
-            </>
-          )}
-        </p>
-      )}
-      {hasUnits && !match && (
-        <p className='mt-2.5 text-[12.5px] text-muted-foreground'>
-          No encontramos una banda para ese número. Elige "A medida" y te armamos una propuesta.
-        </p>
-      )}
-    </div>
   )
-}
 
 /**
  * Armado de plan. El usuario elige un PLAN (catálogo público) y ve el precio en vivo;
  * TODO lo que ofrece la plataforma va incluido en el plan (ya no se suman módulos).
  *
- * La grilla de planes es el ÚNICO control: cada tarjeta muestra su banda de unidades
- * ("Ideal para 51–100 unidades"), así que ya no se pregunta el número de unidades por
- * separado. Los organizaciones que no caben en ninguna banda eligen la tarjeta "A medida",
- * que reemplaza la cotización por la card "Contáctanos".
+ * El precio es fijo por plan: no se captura ningún conteo. Con un solo plan en el
+ * catálogo se muestra ese plan directo (sin grilla); con varios, la grilla de planes
+ * es el único control.
  *
  * El cálculo es autoridad del backend (POST /billing/plan-quote); el cobro abre
  * Stripe Checkout (POST /billing/checkout).
  */
-export function PlanBuilder({ preselectPlanKey = null }: { preselectPlanKey?: string | null } = {}) {
+export function PlanBuilder({
+  preselectPlanKey = null,
+}: { preselectPlanKey?: string | null } = {}) {
   const q = useBillingQuoter()
   const preselectedRef = useRef(false)
 
@@ -173,52 +90,54 @@ export function PlanBuilder({ preselectPlanKey = null }: { preselectPlanKey?: st
     <div className='grid gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
       {/* Columna de controles */}
       <Panel as='div' className='p-6 sm:p-7'>
-        {/* Atajo por número de unidades. El precio va por bandas (1–25, 26–50…),
-            así que sin esto el cliente tiene que saber su número Y mapearlo a una
-            banda a ojo — y como viene preseleccionado el plan más chico, quien
-            administra 80 casas se lleva el Básico y choca con el tope de unidades
-            cuando ya está trabajando. Escribir el número resuelve las dos cosas. */}
-        <UnitCountShortcut plans={q.plans} onPick={q.selectPlan} selectedPlanKey={q.selectedPlanKey} />
-
-        {/* Planes: cada tarjeta muestra su banda de unidades. */}
-        <div className='mt-6 border-t border-border pt-6'>
-          <p className='text-[13px] font-semibold text-foreground'>Elige tu plan</p>
-          <p className='mt-1 text-[12.5px] text-muted-foreground'>
-            Si tienes más unidades de las que cubre el plan más grande, elige "A medida" y te armamos
-            una propuesta.
-          </p>
-          <div className='mt-3 grid gap-2.5 sm:grid-cols-2'>
-            {q.plans.map((plan) => (
-              <PlanOption
-                key={plan.key}
-                plan={plan}
-                selected={q.selectedPlanKey === plan.key}
-                isCurrent={plan.key === preselectPlanKey}
-                onSelect={() => q.selectPlan(plan.key)}
-              />
-            ))}
+        {/* Plan: con un solo plan en el catálogo no hay nada que elegir, así que se
+            muestra directo; la grilla sólo aparece cuando hay más de uno. */}
+        {q.plans.length > 1 ? (
+          <div>
+            <p className='text-[13px] font-semibold text-foreground'>Elige tu plan</p>
+            <div className='mt-3 grid gap-2.5 sm:grid-cols-2'>
+              {q.plans.map((plan) => (
+                <PlanOption
+                  key={plan.key}
+                  plan={plan}
+                  selected={q.selectedPlanKey === plan.key}
+                  isCurrent={plan.key === preselectPlanKey}
+                  onSelect={() => q.selectPlan(plan.key)}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Intervalo: sin precio de lista el intervalo no aplica */}
-        {!q.isContactSales && (
-          <fieldset className='mt-6 border-t border-border pt-6'>
-            <legend className='text-[13px] font-semibold text-foreground'>Facturación</legend>
-            {/* El 5% de descuento anual existía pero no se veía en ningún lado: había que
-                cambiar el interruptor para descubrirlo. Anunciarlo aquí es lo que hace que
-                alguien lo considere. */}
-            <SegmentedControl
-              value={q.billingInterval}
-              onValueChange={q.setBillingInterval}
-              options={INTERVAL_OPTIONS}
-              aria-label='Intervalo de facturación'
-              className='mt-2'
-            />
-            <p className='mt-2 text-[12px] text-muted-foreground'>
-              El pago anual tiene 5% de descuento sobre el precio de lista.
-            </p>
-          </fieldset>
+        ) : (
+          q.selectedPlan && (
+            <div>
+              <p className='text-[13px] font-semibold text-foreground'>
+                Plan {q.selectedPlan.name}
+              </p>
+              {q.selectedPlan.description && (
+                <p className='mt-1 text-[12.5px] text-muted-foreground'>
+                  {q.selectedPlan.description}
+                </p>
+              )}
+            </div>
+          )
         )}
+
+        <fieldset className='mt-6 border-t border-border pt-6'>
+          <legend className='text-[13px] font-semibold text-foreground'>Facturación</legend>
+          {/* El 5% de descuento anual existía pero no se veía en ningún lado: había que
+              cambiar el interruptor para descubrirlo. Anunciarlo aquí es lo que hace que
+              alguien lo considere. */}
+          <SegmentedControl
+            value={q.billingInterval}
+            onValueChange={q.setBillingInterval}
+            options={INTERVAL_OPTIONS}
+            aria-label='Intervalo de facturación'
+            className='mt-2'
+          />
+          <p className='mt-2 text-[12px] text-muted-foreground'>
+            El pago anual tiene 5% de descuento sobre el precio de lista.
+          </p>
+        </fieldset>
 
         {/* Todo lo que incluye el plan (sin estado on/off, sin precio por módulo) */}
         <IncludedFeatures
@@ -233,151 +152,75 @@ export function PlanBuilder({ preselectPlanKey = null }: { preselectPlanKey?: st
       {/* Columna derecha: cotización o card de contacto. Sticky en desktop para que no
           se pierda con el scroll de la columna izquierda. */}
       <div className='flex flex-col rounded-none border border-border bg-foreground p-6 text-background sm:p-7 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto'>
-        {q.isContactSales ? (
-          <ContactSalesCard
-            planName={q.selectedPlan?.name ?? 'A medida'}
-            mailto={q.contactMailto}
-            whatsapp={q.contactWhatsapp}
-          />
-        ) : (
-          <>
-            <p className='text-[12px] font-semibold uppercase tracking-[0.18em] text-background/60'>
-              Tu cotización
-            </p>
+        <>
+          <p className='text-[12px] font-semibold uppercase tracking-[0.18em] text-background/60'>
+            Tu cotización
+          </p>
 
-            {q.quoteError ? (
-              <div className='mt-5'>
-                <p role='alert' className='text-sm text-destructive'>
-                  No pudimos calcular el precio ahora mismo.
-                </p>
+          {q.quoteError ? (
+            <div className='mt-5'>
+              <p role='alert' className='text-sm text-destructive'>
+                No pudimos calcular el precio ahora mismo.
+              </p>
+              <button
+                type='button'
+                onClick={q.retryQuote}
+                className='mt-2 inline-flex items-center text-[13px] font-semibold text-background underline decoration-from-font underline-offset-[3px] transition-colors hover:text-background/80'
+              >
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <QuoteBreakdown
+              currency={currency}
+              periodLabel={periodLabel}
+              isQuoting={q.isQuoting}
+              quote={q.quote}
+              plan={q.selectedPlan}
+              interval={q.billingInterval}
+            />
+          )}
+
+          {/* Acción */}
+          <div className='mt-auto pt-6'>
+            {q.checkoutError && (
+              <div
+                role='alert'
+                className='mb-4 flex items-start gap-2 rounded-none bg-background/10 p-3 text-[13px] text-background'
+              >
+                <AlertCircle className='mt-0.5 h-4 w-4 shrink-0' />
+                <span className='flex-1'>{q.checkoutError}</span>
                 <button
                   type='button'
-                  onClick={q.retryQuote}
-                  className='mt-2 inline-flex items-center text-[13px] font-semibold text-background underline decoration-from-font underline-offset-[3px] transition-colors hover:text-background/80'
+                  onClick={q.clearCheckoutError}
+                  aria-label='Cerrar error'
+                  className='shrink-0 text-background/50 transition-colors hover:text-background'
                 >
-                  Reintentar
+                  <X className='h-4 w-4' />
                 </button>
               </div>
-            ) : (
-              <QuoteBreakdown
-                currency={currency}
-                periodLabel={periodLabel}
-                isQuoting={q.isQuoting}
-                quote={q.quote}
-                plan={q.selectedPlan}
-                interval={q.billingInterval}
-              />
             )}
 
-            {/* Acción */}
-            <div className='mt-auto pt-6'>
-              {q.checkoutError && (
-                <div
-                  role='alert'
-                  className='mb-4 flex items-start gap-2 rounded-none bg-background/10 p-3 text-[13px] text-background'
-                >
-                  <AlertCircle className='mt-0.5 h-4 w-4 shrink-0' />
-                  <span className='flex-1'>{q.checkoutError}</span>
-                  <button
-                    type='button'
-                    onClick={q.clearCheckoutError}
-                    aria-label='Cerrar error'
-                    className='shrink-0 text-background/50 transition-colors hover:text-background'
-                  >
-                    <X className='h-4 w-4' />
-                  </button>
-                </div>
-              )}
-
-              <Button
-                type='button'
-                onClick={() => void q.checkout()}
-                loading={q.isCheckingOut}
-                disabled={
-                  q.isQuoting ||
-                  q.quoteError ||
-                  !q.selectedPlanKey ||
-                  !q.isPurchasable
-                }
-                className='w-full rounded-none bg-background py-3 text-sm font-semibold text-foreground hover:bg-background/90'
-              >
-                {q.isCheckingOut ? (
-                  'Redirigiendo a pago…'
-                ) : !q.isPurchasable ? (
-                  'Temporalmente no disponible'
-                ) : (
-                  'Contratar'
-                )}
-              </Button>
-              <p className='mt-3 text-center text-[12px] text-background/50'>
-                {q.isPurchasable
-                  ? 'Pago seguro con Stripe. Puedes cambiar de plan cuando quieras.'
-                  : 'Este plan no se puede contratar en línea ahora mismo. Elige otro plan o contáctanos.'}
-              </p>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/**
- * Card de venta consultiva: sustituye por completo a la cotización y al botón
- * "Contratar" cuando el plan elegido no tiene precio de lista.
- */
-function ContactSalesCard({
-  planName,
-  mailto,
-  whatsapp,
-}: {
-  planName: string
-  mailto: string | null
-  whatsapp: string | null
-}) {
-  return (
-    <div className='flex h-full flex-col'>
-      <p className='text-[12px] font-semibold uppercase tracking-[0.18em] text-background/60'>
-        Plan {planName}
-      </p>
-
-      <h2 className='mt-5 text-[clamp(22px,3vw,28px)] font-semibold leading-tight tracking-[-0.01em]'>
-        Tu organización necesita un plan a medida
-      </h2>
-      <p className='mt-3 text-[13.5px] leading-relaxed text-background/70'>
-        Por el número de unidades que administras armamos un precio y un acompañamiento hechos para
-        ti. Escríbenos y te respondemos con una propuesta.
-      </p>
-
-      <div className='mt-auto flex flex-col gap-3 pt-6'>
-        {mailto && (
-          <Button
-            asChild
-            className='w-full rounded-none bg-background py-3 text-sm font-semibold text-foreground hover:bg-background/90'
-          >
-            <a href={mailto}>
-              <Mail className='mr-2 h-4 w-4' aria-hidden='true' />
-              Escríbenos por correo
-            </a>
-          </Button>
-        )}
-        {whatsapp && (
-          <Button
-            asChild
-            variant='outline'
-            className='w-full rounded-none border-background/30 bg-transparent py-3 text-sm font-semibold text-background hover:bg-background/10 hover:text-background'
-          >
-            <a href={whatsapp} target='_blank' rel='noreferrer'>
-              <MessageCircle className='mr-2 h-4 w-4' aria-hidden='true' />
-              Escríbenos por WhatsApp
-            </a>
-          </Button>
-        )}
-        {!mailto && !whatsapp && (
-          <p className='text-[12.5px] text-background/60'>
-            Contacta a nuestro equipo de ventas para recibir tu propuesta.
-          </p>
-        )}
+            <Button
+              type='button'
+              onClick={() => void q.checkout()}
+              loading={q.isCheckingOut}
+              disabled={q.isQuoting || q.quoteError || !q.selectedPlanKey || !q.isPurchasable}
+              className='w-full rounded-none bg-background py-3 text-sm font-semibold text-foreground hover:bg-background/90'
+            >
+              {q.isCheckingOut
+                ? 'Redirigiendo a pago…'
+                : !q.isPurchasable
+                  ? 'Temporalmente no disponible'
+                  : 'Contratar'}
+            </Button>
+            <p className='mt-3 text-center text-[12px] text-background/50'>
+              {q.isPurchasable
+                ? 'Pago seguro con Stripe. Puedes cambiar de plan cuando quieras.'
+                : 'Este plan no se puede contratar en línea ahora mismo. Inténtalo más tarde o contáctanos.'}
+            </p>
+          </div>
+        </>
       </div>
     </div>
   )
@@ -394,19 +237,23 @@ function PlanOption({
   isCurrent: boolean
   onSelect: () => void
 }) {
-  const band = planBandLabel(plan)
-
   return (
-    <SelectableCard selected={selected} onSelect={onSelect} className='flex items-start justify-between gap-2'>
+    <SelectableCard
+      selected={selected}
+      onSelect={onSelect}
+      className='flex items-start justify-between gap-2'
+    >
       <div className='min-w-0'>
         <div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
           <p className='text-[13.5px] font-semibold text-foreground'>{plan.name}</p>
-          {/* Sin esta etiqueta, quien entra a cambiar de plan ve seis tarjetas
+          {/* Sin esta etiqueta, quien entra a cambiar de plan ve tarjetas
               iguales y ninguna le dice cuál está pagando hoy: la única pista era
               que venía preseleccionada, que se pierde en cuanto toca otra. */}
           {isCurrent && <StatusPill tone='b'>Tu plan actual</StatusPill>}
         </div>
-        {band && <p className='mt-0.5 text-[12px] text-muted-foreground'>{band}</p>}
+        {plan.description && (
+          <p className='mt-0.5 text-[12px] text-muted-foreground'>{plan.description}</p>
+        )}
       </div>
       {selected && <Check className='mt-0.5 h-4 w-4 shrink-0 text-primary' />}
     </SelectableCard>

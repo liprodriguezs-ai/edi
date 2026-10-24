@@ -15,7 +15,7 @@ const AGENDA_KEY = ['appointment'] as const
 const AGENDA_PAGE_LIMIT = 100
 
 const INCLUDES = [
-  { relation: 'child' },
+  { relation: 'patient' },
   { relation: 'practitioner' },
   { relation: 'practitioner.user' },
   { relation: 'appointment_type' },
@@ -38,12 +38,11 @@ export async function collectPages<T>(fetchPage: (_page: number) => Promise<Pagi
   return items
 }
 
-async function searchRange(start: string, end: string, healthCenterId?: string, sortField = 'starts_at') {
+async function searchRange(start: string, end: string, sortField = 'starts_at') {
   const filters: Filter[] = [
     { field: 'starts_at', operator: '>=', value: start },
     { field: 'starts_at', operator: '<', value: end },
   ]
-  if (healthCenterId) filters.push({ field: 'health_center_id', operator: '=', value: healthCenterId })
 
   return collectPages((page) =>
     AppointmentResource.search({
@@ -57,28 +56,26 @@ async function searchRange(start: string, end: string, healthCenterId?: string, 
 }
 
 /** Citas de un rango de días civiles del tenant (`from`..`to`, ambos inclusivos). */
-export function useAgendaAppointments(from: string, to: string, healthCenterId?: string, enabled = true) {
+export function useAgendaAppointments(from: string, to: string) {
   const timeZone = useTenantTimeZone()
   return useQuery({
-    enabled,
-    queryKey: [...AGENDA_KEY, 'range', from, to, healthCenterId, timeZone],
+    queryKey: [...AGENDA_KEY, 'range', from, to, timeZone],
     queryFn: () => {
       const { start, end } = tenantCivilRangeToUtc(from, to, timeZone)
-      return searchRange(start, end, healthCenterId)
+      return searchRange(start, end)
     },
   })
 }
 
 /** Sala de espera: citas de HOY que ya llegaron, en orden de llegada. */
-export function useWaitingRoom(healthCenterId?: string, enabled = true) {
+export function useWaitingRoom() {
   const timeZone = useTenantTimeZone()
   const today = tenantToday(timeZone)
   return useQuery({
-    enabled,
-    queryKey: [...AGENDA_KEY, 'waiting-room', today, healthCenterId, timeZone],
+    queryKey: [...AGENDA_KEY, 'waiting-room', today, timeZone],
     queryFn: async () => {
       const { start, end } = tenantCivilRangeToUtc(today, today, timeZone)
-      const appointments = await searchRange(start, end, healthCenterId, 'arrived_at')
+      const appointments = await searchRange(start, end, 'arrived_at')
       return appointments.filter((appointment) => appointment.appointment_status?.key === 'arrived')
     },
     refetchInterval: 60_000,
@@ -163,14 +160,13 @@ export function useAppointmentActions() {
         navigate(`/screening/apply/${appointment.visit_id}`)
         return
       }
-      navigate(`/child/${appointment.child_id}`)
+      navigate(`/patient/${appointment.patient_id}`)
     },
     onError: (error) => notifyError(error, 'No se pudo iniciar la atención'),
   })
 
   const closeDay = useMutation({
-    mutationFn: ({ date, healthCenterId }: { date: string; healthCenterId?: string }) =>
-      AppointmentResource.markDayNoShow(date, healthCenterId),
+    mutationFn: ({ date }: { date: string }) => AppointmentResource.markDayNoShow(date),
     onSuccess: (result) => {
       toast.success(result.message)
       refresh()

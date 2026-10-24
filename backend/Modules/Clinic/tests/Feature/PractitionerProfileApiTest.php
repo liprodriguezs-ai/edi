@@ -78,9 +78,10 @@ final class PractitionerProfileApiTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_health_center_must_belong_to_the_tenant(): void
+    public function test_client_sent_center_is_ignored_in_favor_of_the_organization_center(): void
     {
         [$tenantA, $tokenA, $tenantB] = $this->twoTenants();
+        $healthCenterA = $this->inTenant($tenantA, fn () => $this->makeHealthCenter());
         $healthCenterB = $this->inTenant($tenantB, fn () => $this->makeHealthCenter());
         $practitioner = $this->makeUser($tenantA);
 
@@ -91,6 +92,7 @@ final class PractitionerProfileApiTest extends TestCase
                 'specialty' => 'Pediatría',
                 'health_center_id' => $healthCenterB->id,
             ])
-            ->assertStatus(422);
+            ->assertCreated()
+            ->assertJsonPath('data.health_center_id', $healthCenterA->id);
     }
 }

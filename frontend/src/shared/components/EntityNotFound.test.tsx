@@ -40,10 +40,10 @@ describe('EntityNotFound', () => {
   })
 
   it('renders a back link when backTo is provided', () => {
-    renderWithRouter(<EntityNotFound backTo='/unit' backLabel='Volver a unidades' />)
+    renderWithRouter(<EntityNotFound backTo='/patient' backLabel='Volver a pacientes' />)
 
-    const link = screen.getByRole('link', { name: /volver a unidades/i })
-    expect(link).toHaveAttribute('href', '/unit')
+    const link = screen.getByRole('link', { name: /volver a pacientes/i })
+    expect(link).toHaveAttribute('href', '/patient')
   })
 
   it('renders a back button when onBack is provided without backTo', () => {

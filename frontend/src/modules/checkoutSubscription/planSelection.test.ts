@@ -1,89 +1,42 @@
 /**
- * Tests de la lógica PURA del catálogo de planes. Ya no se sugiere plan por número
- * de unidades (el input se retiró: el precio es fijo por banda y la grilla de planes
- * es el único control), así que lo que se cubre acá es la detección del plan de venta
- * consultiva, el precio del plan y los enlaces de contacto.
+ * Tests de la lógica PURA del catálogo de planes: si un plan se puede contratar en
+ * línea, el precio del plan por intervalo y las funciones comunes a todos los planes.
  */
 import {
-  billablePlans,
-  contactMailtoHref,
-  contactWhatsappHref,
-  findContactSalesPlan,
-  isContactSalesPlan,
   isPurchasablePlan,
   planPriceFor,
+  sharedPlanFeatures,
 } from '@/modules/checkoutSubscription/planSelection'
-import type { IBillingPlan, IPlanCatalog } from '@/modules/checkoutSubscription/schema'
+import type { IBillingPlan } from '@/modules/checkoutSubscription/schema'
 import { describe, expect, it } from 'vitest'
 
-function makePlan(
-  key: string,
-  min: number | null,
-  max: number | null,
-  extra: Partial<IBillingPlan> = {}
-): IBillingPlan {
+function makePlan(key: string, extra: Partial<IBillingPlan> = {}): IBillingPlan {
   return {
     key,
     name: key,
-    suggested_unit_min: min,
-    suggested_unit_max: max,
     modules: [],
     ...extra,
   }
 }
 
-const basico = makePlan('basico', 1, 25)
-const inicial = makePlan('inicial', 26, 60)
-const premium = makePlan('premium', 151, 300, {
-  prices: { month: { unit_amount: 300000, currency: 'MXN' } },
-})
-const aMedida = makePlan('a_medida', 301, null, { is_contact_sales: true, prices: {} })
-
-const plans = [basico, inicial, premium, aMedida]
-
-describe('billablePlans', () => {
-  it('deja fuera el plan de venta consultiva', () => {
-    expect(billablePlans(plans).map((plan) => plan.key)).toEqual(['basico', 'inicial', 'premium'])
-  })
-
-  it('devuelve una lista vacía si todos son de venta consultiva', () => {
-    expect(billablePlans([aMedida])).toEqual([])
-  })
-})
-
-describe('isContactSalesPlan / findContactSalesPlan', () => {
-  it('trata la clave ausente como false', () => {
-    expect(isContactSalesPlan(basico)).toBe(false)
-    expect(isContactSalesPlan(null)).toBe(false)
-    expect(isContactSalesPlan(aMedida)).toBe(true)
-  })
-
-  it('encuentra el plan de venta consultiva del catálogo', () => {
-    expect(findContactSalesPlan(plans)?.key).toBe('a_medida')
-    expect(findContactSalesPlan([basico, inicial])).toBeNull()
-  })
+const basico = makePlan('basico', {
+  prices: {
+    month: { unit_amount: 10000, currency: 'MXN' },
+    year: { unit_amount: 114000, currency: 'MXN' },
+  },
 })
 
 describe('isPurchasablePlan', () => {
   it('trata la clave ausente (catálogos viejos/cacheados) como purchasable', () => {
-    expect(isPurchasablePlan(basico)).toBe(true)
+    expect(isPurchasablePlan(makePlan('basico'))).toBe(true)
   })
 
   it('es false cuando el backend marca el plan explícitamente como no sincronizado', () => {
-    const brokenPlan = makePlan('roto', 1, 25, { is_purchasable: false })
-    expect(isPurchasablePlan(brokenPlan)).toBe(false)
+    expect(isPurchasablePlan(makePlan('roto', { is_purchasable: false }))).toBe(false)
   })
 
   it('es true cuando el backend marca el plan como sincronizado', () => {
-    const syncedPlan = makePlan('sincronizado', 1, 25, { is_purchasable: true })
-    expect(isPurchasablePlan(syncedPlan)).toBe(true)
-  })
-
-  it('el plan de venta consultiva NUNCA es purchasable, sin importar la flag', () => {
-    expect(isPurchasablePlan(aMedida)).toBe(false)
-    expect(isPurchasablePlan(makePlan('a_medida', 301, null, { is_contact_sales: true, is_purchasable: true }))).toBe(
-      false
-    )
+    expect(isPurchasablePlan(makePlan('sincronizado', { is_purchasable: true }))).toBe(true)
   })
 
   it('null/undefined es false', () => {
@@ -94,39 +47,40 @@ describe('isPurchasablePlan', () => {
 
 describe('planPriceFor', () => {
   it('devuelve el precio del plan en el intervalo pedido', () => {
-    expect(planPriceFor(premium, 'month')?.unit_amount).toBe(300000)
+    expect(planPriceFor(basico, 'month')?.unit_amount).toBe(10000)
+    expect(planPriceFor(basico, 'year')?.unit_amount).toBe(114000)
   })
 
   it('tolera prices vacío o ausente sin reventar', () => {
-    expect(planPriceFor(aMedida, 'month')).toBeNull()
-    expect(planPriceFor(premium, 'year')).toBeNull()
-    expect(planPriceFor(basico, 'month')).toBeNull()
+    expect(planPriceFor(makePlan('sin-precio', { prices: {} }), 'month')).toBeNull()
+    expect(planPriceFor(makePlan('sin-precio'), 'month')).toBeNull()
     expect(planPriceFor(null, 'month')).toBeNull()
   })
 })
 
-describe('enlaces de contacto', () => {
-  const catalog = (contact: IPlanCatalog['contact']): IPlanCatalog => ({
-    currency: 'MXN',
-    plans,
-    contact,
+describe('sharedPlanFeatures', () => {
+  const module = (features: string[]) => ({
+    module_key: 'base',
+    name: 'Base',
+    is_base: true,
+    features,
+    prices: {},
   })
 
-  it('arma el mailto cuando hay email', () => {
-    expect(contactMailtoHref(catalog({ email: 'hola@edi.example.com', whatsapp: null }))).toContain(
-      'mailto:hola@edi.example.com'
-    )
+  it('devuelve las funciones cuando todos los planes traen las mismas', () => {
+    const plans = [
+      makePlan('a', { modules: [module(['Tamizaje', 'Agenda'])] }),
+      makePlan('b', { modules: [module(['Agenda', 'Tamizaje'])] }),
+    ]
+    expect(sharedPlanFeatures(plans)).toEqual(['Tamizaje', 'Agenda'])
   })
 
-  it('devuelve null sin datos de contacto', () => {
-    expect(contactMailtoHref(catalog(undefined))).toBeNull()
-    expect(contactWhatsappHref(catalog({ email: 'hola@edi.example.com', whatsapp: null }))).toBeNull()
-    expect(contactWhatsappHref(null)).toBeNull()
-  })
-
-  it('normaliza el número de WhatsApp', () => {
-    expect(contactWhatsappHref(catalog({ email: null, whatsapp: '+52 (55) 1234-5678' }))).toContain(
-      'https://wa.me/525512345678'
-    )
+  it('devuelve null cuando algún plan difiere o no hay planes', () => {
+    const plans = [
+      makePlan('a', { modules: [module(['Tamizaje'])] }),
+      makePlan('b', { modules: [module(['Agenda'])] }),
+    ]
+    expect(sharedPlanFeatures(plans)).toBeNull()
+    expect(sharedPlanFeatures([])).toBeNull()
   })
 })

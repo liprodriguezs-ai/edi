@@ -10,8 +10,8 @@ sesiones de **estimulación temprana** asociadas.
 |---|---|
 | Tenant | La **organización de salud** suscrita a la plataforma. Todas comparten UNA base; el aislamiento es por fila (`tenant_id` + `TenantScope`) |
 | Health Center | **Centro de salud** o unidad médica dentro de la organización. Una organización tiene N |
-| Child | Niño o niña evaluado. PII sensible: es menor de edad |
-| Caregiver | Cuidador o tutor. Se vincula al niño vía `child_caregiver` con su parentesco |
+| Patient | Persona evaluada; entidad genérica del sistema (no se amarra a "niño"). PII sensible: en EDI suele ser menor de edad |
+| Caregiver | Cuidador o tutor. Se vincula al paciente vía `patient_caregiver` con su parentesco |
 | Birth Record | Datos perinatales: semanas de gestación, peso y talla al nacer, días en UCIN, edad de la madre al parto. Alimentan la edad corregida y los factores de riesgo autoderivados |
 | Visit | La consulta donde se aplica el tamiz (`receipt_number` + fecha) |
 | Instrument | La prueba EDI como CONTENIDO versionado: grupos, reactivos, opciones, reglas |
@@ -49,7 +49,7 @@ cliente.
 ### Edad
 
 La edad cronológica determina el grupo. La **edad corregida** se calcula siempre que el
-niño tenga menos de 2 años y haya nacido con menos de 37 semanas, sin edad mínima:
+paciente tenga menos de 2 años y haya nacido con menos de 37 semanas, sin edad mínima:
 `días − (40 − SDG) × 7` (Manual EDI 2021, p. 9 y 12; instructivo DGIS, p. 3). Si la edad
 corregida cae en otro grupo, se aplica ese y se registra el hallazgo. Si la edad
 corregida es menor a 30 días, la prueba todavía no aplica: se aplica cuando cumpla 1 mes

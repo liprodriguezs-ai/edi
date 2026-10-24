@@ -38,11 +38,11 @@ final class ReferralTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
 
         [$reassessmentId, $specialtyId] = $this->inTenant($tenant, fn () => [
-            FollowUp::where('child_id', $fx['child']->id)->where('follow_up_type_id', FollowUpType::REASSESS_3_MONTHS)->firstOrFail()->id,
+            FollowUp::where('patient_id', $fx['patient']->id)->where('follow_up_type_id', FollowUpType::REASSESS_3_MONTHS)->firstOrFail()->id,
             ReferralSpecialty::firstOrFail()->id,
         ]);
 
@@ -68,7 +68,7 @@ final class ReferralTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         [$referralFollowUpId, $specialtyId] = $this->inTenant($tenant, fn () => [
@@ -98,7 +98,7 @@ final class ReferralTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         [$referralFollowUpId, $specialtyIds] = $this->inTenant($tenant, fn () => [
@@ -129,7 +129,7 @@ final class ReferralTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         [$referralFollowUpId, $specialtyId] = $this->inTenant($tenant, fn () => [

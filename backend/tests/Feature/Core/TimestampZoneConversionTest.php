@@ -87,7 +87,7 @@ final class TimestampZoneConversionTest extends TestCase
         $columns = app(TimestampZoneConverter::class)->timestampColumns();
 
         self::assertSame(['happened_at', 'precise_at'], $columns['tz_conversion_probe']);
-        self::assertContains('created_at', $columns['child']);
+        self::assertContains('created_at', $columns['patient']);
         foreach ($columns as $table => $tableColumns) {
             self::assertNotContains('birth_date', $tableColumns, $table);
         }

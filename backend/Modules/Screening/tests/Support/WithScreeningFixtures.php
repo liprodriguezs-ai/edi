@@ -14,9 +14,6 @@ use Database\Seeders\SystemTableSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Modules\ChildRecord\Models\BirthRecord;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
@@ -26,12 +23,15 @@ use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\RiskFactor;
 use Modules\Instrument\Models\ScreeningItem;
 use Modules\Instrument\Models\ScreeningItemOption;
+use Modules\PatientRecord\Models\BirthRecord;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Tenant\Models\Tenant;
 use QCH\Core\Models\Role;
 
 /**
  * Shared fixtures for edi-screening-application feature tests: platform
- * registration (once, central), tenant-scoped child/visit clinical
+ * registration (once, central), tenant-scoped patient/visit clinical
  * fixtures, and item-bank lookups by group/item code so answer payloads
  * are built from the REAL seeded content (edi-2022-2ed, the published
  * default) instead of hand-guessed UUIDs.
@@ -55,12 +55,12 @@ trait WithScreeningFixtures
     }
 
     /**
-     * Builds a Child + Visit whose chronological age (calendar mode, the
+     * Builds a Patient + Visit whose chronological age (calendar mode, the
      * default version) is exactly $ageDays at visit_date = today.
      *
-     * @return array{child: Child, visit: Visit, healthCenter: HealthCenter, practitioner: PractitionerProfile, birthRecord: ?BirthRecord}
+     * @return array{patient: Patient, visit: Visit, healthCenter: HealthCenter, practitioner: PractitionerProfile, birthRecord: ?BirthRecord}
      */
-    protected function makeChildVisit(int $ageDays, ?array $birthRecordAttributes = null, array $childAttributes = []): array
+    protected function makePatientVisit(int $ageDays, ?array $birthRecordAttributes = null, array $patientAttributes = []): array
     {
         $healthCenter = HealthCenter::factory()->create([
             'municipality_id' => HealthCenterFactory::defaultMunicipality()->id,
@@ -68,27 +68,27 @@ trait WithScreeningFixtures
 
         $birthDate = now()->subDays($ageDays)->startOfDay();
 
-        $child = Child::factory()->create([
+        $patient = Patient::factory()->create([
             'health_center_id' => $healthCenter->id,
             'birth_date' => $birthDate->format('Y-m-d'),
-            ...$childAttributes,
+            ...$patientAttributes,
         ]);
 
         $birthRecord = null;
         if ($birthRecordAttributes !== null) {
-            $birthRecord = BirthRecord::factory()->create([...$birthRecordAttributes, 'child_id' => $child->id]);
+            $birthRecord = BirthRecord::factory()->create([...$birthRecordAttributes, 'patient_id' => $patient->id]);
         }
 
         $practitioner = PractitionerProfile::factory()->create(['health_center_id' => $healthCenter->id]);
 
         $visit = Visit::factory()->create([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'health_center_id' => $healthCenter->id,
             'practitioner_id' => $practitioner->id,
             'visit_date' => now()->format('Y-m-d'),
         ]);
 
-        return compact('child', 'visit', 'healthCenter', 'practitioner', 'birthRecord');
+        return compact('patient', 'visit', 'healthCenter', 'practitioner', 'birthRecord');
     }
 
     /**

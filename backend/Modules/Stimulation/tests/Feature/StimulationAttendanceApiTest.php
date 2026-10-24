@@ -11,7 +11,7 @@ use Database\Seeders\RolesTableSeeder;
 use Database\Seeders\SystemTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Modules\ChildRecord\Models\Child;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Stimulation\Models\AttendancePaymentStatus;
 use Modules\Stimulation\Models\StimulationAttendance;
 use Modules\Stimulation\Models\StimulationGroup;
@@ -80,7 +80,7 @@ final class StimulationAttendanceApiTest extends TestCase
             for ($i = 0; $i < $count; $i++) {
                 $members[] = StimulationGroupMember::factory()->create([
                     'stimulation_group_id' => $group->id,
-                    'child_id' => Child::factory()->create()->id,
+                    'patient_id' => Patient::factory()->create()->id,
                     'default_attendance_payment_status_id' => AttendancePaymentStatus::SCHOLARSHIP,
                 ]);
             }
@@ -98,7 +98,7 @@ final class StimulationAttendanceApiTest extends TestCase
         $date = $this->tenantToday();
 
         $entries = collect($members)->map(fn ($m) => [
-            'child_id' => $m->child_id,
+            'patient_id' => $m->patient_id,
             'attended' => true,
             'homework_done' => false,
         ])->all();
@@ -131,14 +131,14 @@ final class StimulationAttendanceApiTest extends TestCase
             ->postJson('/api/stimulation_group/'.$group->id.'/attendance', [
                 'session_date' => $this->tenantToday(),
                 'entries' => [
-                    ['child_id' => $member->child_id, 'attended' => true],
+                    ['patient_id' => $member->patient_id, 'attended' => true],
                 ],
             ])
             ->assertOk();
 
         $tenant->run(function () use ($group, $member): void {
             $row = StimulationAttendance::where('stimulation_group_id', $group->id)
-                ->where('child_id', $member->child_id)->firstOrFail();
+                ->where('patient_id', $member->patient_id)->firstOrFail();
             $this->assertSame(AttendancePaymentStatus::SCHOLARSHIP, $row->attendance_payment_status_id);
         });
     }
@@ -149,12 +149,12 @@ final class StimulationAttendanceApiTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
         [$group, $members] = $this->makeGroupWithMembers($tenant, 2);
-        $nonMemberChild = $this->inTenant($tenant, fn () => Child::factory()->create());
+        $nonMemberPatient = $this->inTenant($tenant, fn () => Patient::factory()->create());
 
         $entries = [
-            ['child_id' => $members[0]->child_id, 'attended' => true],
-            ['child_id' => $members[1]->child_id, 'attended' => true],
-            ['child_id' => $nonMemberChild->id, 'attended' => true],
+            ['patient_id' => $members[0]->patient_id, 'attended' => true],
+            ['patient_id' => $members[1]->patient_id, 'attended' => true],
+            ['patient_id' => $nonMemberPatient->id, 'attended' => true],
         ];
 
         $this->tenantRequest($token, $tenant)
@@ -179,14 +179,14 @@ final class StimulationAttendanceApiTest extends TestCase
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_group/'.$group->id.'/attendance', [
                 'session_date' => now()->addDay()->toDateString(),
-                'entries' => [['child_id' => $members[0]->child_id, 'attended' => true]],
+                'entries' => [['patient_id' => $members[0]->patient_id, 'attended' => true]],
             ])
             ->assertStatus(422);
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_group/'.$group->id.'/attendance', [
                 'session_date' => now()->subYears(2)->toDateString(),
-                'entries' => [['child_id' => $members[0]->child_id, 'attended' => true]],
+                'entries' => [['patient_id' => $members[0]->patient_id, 'attended' => true]],
             ])
             ->assertStatus(422);
     }
@@ -202,7 +202,7 @@ final class StimulationAttendanceApiTest extends TestCase
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_group/'.$group->id.'/attendance', [
                 'session_date' => $this->tenantToday(),
-                'entries' => [['child_id' => $members[0]->child_id, 'attended' => true]],
+                'entries' => [['patient_id' => $members[0]->patient_id, 'attended' => true]],
             ])
             ->assertStatus(422);
     }
@@ -215,7 +215,7 @@ final class StimulationAttendanceApiTest extends TestCase
         [$group, $members] = $this->makeGroupWithMembers($tenant, 1);
         $attendance = $this->inTenant($tenant, fn () => StimulationAttendance::factory()->create([
             'stimulation_group_id' => $group->id,
-            'child_id' => $members[0]->child_id,
+            'patient_id' => $members[0]->patient_id,
         ]));
 
         // The show route (GET) exists for this URI pattern, so an unsupported
@@ -232,12 +232,12 @@ final class StimulationAttendanceApiTest extends TestCase
         [$groupA, $membersA] = $this->makeGroupWithMembers($tenantA, 1);
         $this->inTenant($tenantA, fn () => StimulationAttendance::factory()->create([
             'stimulation_group_id' => $groupA->id,
-            'child_id' => $membersA[0]->child_id,
+            'patient_id' => $membersA[0]->patient_id,
         ]));
         [$groupB, $membersB] = $this->makeGroupWithMembers($tenantB, 1);
         $this->inTenant($tenantB, fn () => StimulationAttendance::factory()->create([
             'stimulation_group_id' => $groupB->id,
-            'child_id' => $membersB[0]->child_id,
+            'patient_id' => $membersB[0]->patient_id,
         ]));
 
         $response = $this->tenantRequest($tokenA, $tenantA)

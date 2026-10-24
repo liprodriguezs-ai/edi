@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   correctedAgeFormSchema,
@@ -64,132 +64,144 @@ export function CorrectedAgePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       <PageHeader
-        title="Edad corregida"
-        description="Calcula la edad corregida por prematurez con la misma regla que aplica la Prueba EDI."
+        title='Edad corregida'
+        description='Calcula la edad corregida por prematurez con la misma regla que aplica la Prueba EDI.'
       />
 
-      <Panel as="div">
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div className="grid grid-cols-12 gap-4">
-            <Field className="col-span-12 sm:col-span-4">
-              <FieldLabel htmlFor="corrected-age-birth-date" required>
-                Fecha de nacimiento
-              </FieldLabel>
-              <Controller
-                name="birth_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    id="corrected-age-birth-date"
-                    value={field.value}
-                    onChange={field.onChange}
-                    clearable={false}
-                    disabled={isCalculating}
-                    placeholder="Elige la fecha"
+      <div className='grid items-start gap-6 lg:grid-cols-3'>
+        <div className='space-y-6 lg:col-span-2'>
+          <Panel as='div'>
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
+              <FieldGrid>
+                <Field className='col-span-12 sm:col-span-4'>
+                  <FieldLabel htmlFor='corrected-age-birth-date' required>
+                    Fecha de nacimiento
+                  </FieldLabel>
+                  <Controller
+                    name='birth_date'
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        id='corrected-age-birth-date'
+                        value={field.value}
+                        onChange={field.onChange}
+                        clearable={false}
+                        disabled={isCalculating}
+                        placeholder='Elige la fecha'
+                      />
+                    )}
                   />
-                )}
-              />
-              <FieldError>{errors.birth_date?.message}</FieldError>
-            </Field>
+                  <FieldError>{errors.birth_date?.message}</FieldError>
+                </Field>
 
-            <Field className="col-span-12 sm:col-span-4">
-              <FieldLabel htmlFor="corrected-age-weeks" required>
-                Semanas de gestación
-              </FieldLabel>
-              <Input
-                id="corrected-age-weeks"
-                type="number"
-                inputMode="numeric"
-                min={20}
-                max={44}
-                disabled={isCalculating}
-                {...register('gestational_weeks', { valueAsNumber: true })}
-              />
-              <FieldError>{errors.gestational_weeks?.message}</FieldError>
-            </Field>
-
-            <Field className="col-span-12 sm:col-span-4">
-              <FieldLabel htmlFor="corrected-age-reference-date">Fecha de referencia</FieldLabel>
-              <Controller
-                name="reference_date"
-                control={control}
-                render={({ field }) => (
-                  <DatePicker
-                    id="corrected-age-reference-date"
-                    value={field.value}
-                    onChange={field.onChange}
+                <Field className='col-span-12 sm:col-span-4'>
+                  <FieldLabel htmlFor='corrected-age-weeks' required>
+                    Semanas de gestación
+                  </FieldLabel>
+                  <Input
+                    id='corrected-age-weeks'
+                    type='number'
+                    inputMode='numeric'
+                    min={20}
+                    max={44}
                     disabled={isCalculating}
-                    placeholder="Hoy"
+                    {...register('gestational_weeks', { valueAsNumber: true })}
                   />
-                )}
-              />
-              <FieldDescription>Si la dejas vacía se usa la fecha de hoy.</FieldDescription>
-            </Field>
-          </div>
+                  <FieldError>{errors.gestational_weeks?.message}</FieldError>
+                </Field>
 
-          <div className="mt-4 flex justify-end">
-            <Button type="submit" loading={isCalculating}>
-              {isCalculating ? 'Calculando…' : 'Calcular'}
-            </Button>
-          </div>
-        </form>
-      </Panel>
+                <Field className='col-span-12 sm:col-span-4'>
+                  <FieldLabel htmlFor='corrected-age-reference-date'>
+                    Fecha de referencia
+                  </FieldLabel>
+                  <Controller
+                    name='reference_date'
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        id='corrected-age-reference-date'
+                        value={field.value}
+                        onChange={field.onChange}
+                        disabled={isCalculating}
+                        placeholder='Hoy'
+                      />
+                    )}
+                  />
+                  <FieldDescription>Si la dejas vacía se usa la fecha de hoy.</FieldDescription>
+                </Field>
+              </FieldGrid>
 
-      {result && <CorrectedAgeResultCard result={result} />}
+              <div className='mt-4 flex justify-end'>
+                <Button type='submit' loading={isCalculating}>
+                  {isCalculating ? 'Calculando…' : 'Calcular'}
+                </Button>
+              </div>
+            </form>
+          </Panel>
 
-      <section className="max-w-prose space-y-2 text-sm">
-        <h2 className="text-base font-semibold">¿Qué es la edad corregida?</h2>
-        <p>
-          Cuando el niño es menor de 2 años y nació antes de las 37 semanas de gestación es necesario realizar un
-          “ajuste por prematurez”: se calcula el número de semanas que le faltaron para cumplir las 40 semanas de
-          gestación (las que la Prueba EDI considera un embarazo de término) y se restan a la edad cronológica.
-        </p>
-        <p>
-          Al resultado del ajuste se le conoce como <strong>edad corregida</strong>.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Fuente: Comisión Nacional de Protección Social en Salud. Evaluación del Desarrollo Infantil Prueba EDI 2a.
-          Edición, Manual de Aplicación. Ciudad de México, Secretaría de Salud, 2016, pág. 146.
-        </p>
-      </section>
+          {result && <CorrectedAgeResultCard result={result} />}
+        </div>
+
+        <Panel title='¿Qué es la edad corregida?' className='space-y-2 text-sm leading-relaxed'>
+          <p>
+            Cuando el paciente es menor de 2 años y nació antes de las 37 semanas de gestación es
+            necesario realizar un “ajuste por prematurez”: se calcula el número de semanas que le
+            faltaron para cumplir las 40 semanas de gestación (las que la Prueba EDI considera un
+            embarazo de término) y se restan a la edad cronológica.
+          </p>
+          <p>
+            Al resultado del ajuste se le conoce como <strong>edad corregida</strong>.
+          </p>
+          <p className='text-xs text-muted-foreground'>
+            Fuente: Comisión Nacional de Protección Social en Salud. Evaluación del Desarrollo
+            Infantil Prueba EDI 2a. Edición, Manual de Aplicación. Ciudad de México, Secretaría de
+            Salud, 2016, pág. 146.
+          </p>
+        </Panel>
+      </div>
     </div>
   )
 }
 
 function CorrectedAgeResultCard({ result }: { result: CorrectedAgeResult }) {
   return (
-    <div aria-live="polite">
+    <div aria-live='polite'>
       <Panel>
-        <SectionLabel as="h2" className="mb-3">
+        <SectionLabel as='h2' className='mb-3'>
           Resultado al {displayFormatDate(result.reference_date, 'mediumDate')}
         </SectionLabel>
-        <DescriptionList columns={2} variant="plain">
+        <DescriptionList columns={2} variant='plain'>
           <DescriptionItem
-            label="Edad cronológica"
+            label='Edad cronológica'
             value={
               <>
-                <span className="block text-lg font-semibold">{formatAgeBreakdown(result.chronological)}</span>
-                <span className="block text-xs text-muted-foreground">
+                <span className='block text-lg font-semibold'>
+                  {formatAgeBreakdown(result.chronological)}
+                </span>
+                <span className='block text-xs text-muted-foreground'>
                   {result.chronological.days} días · {groupLabel(result.chronological_age_group)}
                 </span>
               </>
             }
           />
           <DescriptionItem
-            label="Edad corregida"
+            label='Edad corregida'
             value={
               result.corrected ? (
                 <>
-                  <span className="block text-lg font-semibold" data-testid="corrected-age">
+                  <span className='block text-lg font-semibold' data-testid='corrected-age'>
                     {formatAgeBreakdown(result.corrected)}
                   </span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className='block text-xs text-muted-foreground'>
                     {result.corrected.days} días · {groupLabel(result.corrected_age_group)}
                   </span>
                   {result.ready_from && (
-                    <span className="mt-1 block text-sm font-medium" data-testid="corrected-age-ready-from">
+                    <span
+                      className='mt-1 block text-sm font-medium'
+                      data-testid='corrected-age-ready-from'
+                    >
                       {readyFromCopy(result.ready_from)}
                     </span>
                   )}

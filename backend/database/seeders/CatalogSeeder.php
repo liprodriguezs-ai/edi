@@ -7,15 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Modules\Appointment\Models\AppointmentStatus;
 use Modules\Appointment\Models\AppointmentType;
-use Modules\Appointment\Models\WellChildInterval;
-use Modules\ChildRecord\Models\PopulationType;
-use Modules\ChildRecord\Models\Sex;
+use Modules\Appointment\Models\WellPatientInterval;
 use Modules\FollowUp\Models\FollowUpStatus;
 use Modules\FollowUp\Models\FollowUpType;
 use Modules\Instrument\Models\ApplicationPosition;
 use Modules\Instrument\Models\DevelopmentArea;
 use Modules\Instrument\Models\ResultColor;
 use Modules\Notification\Models\NotificationEvent;
+use Modules\PatientRecord\Models\EducationLevel;
+use Modules\PatientRecord\Models\Occupation;
+use Modules\PatientRecord\Models\PopulationType;
+use Modules\PatientRecord\Models\Sex;
 use Modules\Reports\Models\ReportFrequency;
 use Modules\Screening\Models\ConfirmatoryTestResult;
 use Modules\Screening\Models\FindingType;
@@ -24,6 +26,7 @@ use Modules\Screening\Models\ScreeningStatus;
 use Modules\Screening\Services\Scoring\Values\ScoringFinding;
 use Modules\Screening\Services\Scoring\Values\SituationKey;
 use Modules\Stimulation\Models\AttendancePaymentStatus;
+use Modules\Stimulation\Models\BodyZone;
 use Modules\Stimulation\Models\SessionSection;
 use Modules\Stimulation\Models\StimulationArea;
 use Modules\Tenant\Models\TenantPaymentType;
@@ -37,9 +40,7 @@ use Modules\Tenant\Models\TenantPaymentType;
  * (migrate:fresh --seed) and from TenantDatabaseSeeder (runtime tenant
  * creation via TenantCreated -> tenants:seed).
  *
- * NOTE: the template seeded ~30 catalogs for the condominium domain (charges,
- * payments, housing, board, access, amenities...). Those modules are gone. The
- * EDI catalogs -- result colours, screening statuses, development areas,
+ * The EDI catalogs -- result colours, screening statuses, development areas,
  * age-group scoring rules -- are added here as their modules are built.
  */
 class CatalogSeeder extends Seeder
@@ -52,10 +53,15 @@ class CatalogSeeder extends Seeder
         // Notification event catalog (drives the per-tenant notification settings)
         $this->seedNotificationEvents();
 
-        // ChildRecord central catalogs (D4): CURP cross-check and future
+        // PatientRecord central catalogs (D4): CURP cross-check and future
         // official exports branch on these fixed UUIDs.
         $this->seedSexes();
         $this->seedPopulationTypes();
+
+        // Caregiver vocabulary: central and read-only so every center reports
+        // the same values (odd/tasks/central-readonly-catalogs.md).
+        $this->seedEducationLevels();
+        $this->seedOccupations();
 
         // Instrument support catalogs (D2/D3): NOT versioned -- vocabulary
         // shared by every instrument edition. instrument-catalog change.
@@ -76,6 +82,7 @@ class CatalogSeeder extends Seeder
         $this->seedSessionSections();
         $this->seedStimulationAreas();
         $this->seedAttendancePaymentStatuses();
+        $this->seedBodyZones();
 
         // FollowUp catalogs (edi-followup-and-referral D6): conduct type and
         // lifecycle FSM. Both are central -- the creation matrix, auto-close
@@ -89,7 +96,7 @@ class CatalogSeeder extends Seeder
         // constraint branch on these fixed UUIDs.
         $this->seedAppointmentStatuses();
         $this->seedAppointmentTypes();
-        $this->seedWellChildIntervals();
+        $this->seedWellPatientIntervals();
     }
 
     // =========================================================================
@@ -131,7 +138,7 @@ class CatalogSeeder extends Seeder
     }
 
     // =========================================================================
-    // ChildRecord catalogs (central, fixed UUID)
+    // PatientRecord catalogs (central, fixed UUID)
     // =========================================================================
 
     private function seedSexes(): void
@@ -139,6 +146,32 @@ class CatalogSeeder extends Seeder
         $this->upsertCatalog(Sex::class, [
             ['id' => Sex::MALE, 'key' => 'male', 'name' => 'Masculino', 'description' => null],
             ['id' => Sex::FEMALE, 'key' => 'female', 'name' => 'Femenino', 'description' => null],
+        ]);
+    }
+
+    private function seedEducationLevels(): void
+    {
+        $this->upsertCatalog(EducationLevel::class, [
+            ['id' => EducationLevel::NONE, 'key' => 'none', 'name' => 'Ninguna', 'description' => null, 'sort_order' => 1],
+            ['id' => EducationLevel::INCOMPLETE_PRIMARY, 'key' => 'incomplete_primary', 'name' => 'Primaria incompleta', 'description' => null, 'sort_order' => 2],
+            ['id' => EducationLevel::PRIMARY, 'key' => 'primary', 'name' => 'Primaria', 'description' => null, 'sort_order' => 3],
+            ['id' => EducationLevel::SECONDARY, 'key' => 'secondary', 'name' => 'Secundaria', 'description' => null, 'sort_order' => 4],
+            ['id' => EducationLevel::HIGH_SCHOOL, 'key' => 'high_school', 'name' => 'Bachillerato', 'description' => null, 'sort_order' => 5],
+            ['id' => EducationLevel::BACHELOR, 'key' => 'bachelor', 'name' => 'Licenciatura', 'description' => null, 'sort_order' => 6],
+            ['id' => EducationLevel::POSTGRADUATE, 'key' => 'postgraduate', 'name' => 'Posgrado', 'description' => null, 'sort_order' => 7],
+        ]);
+    }
+
+    private function seedOccupations(): void
+    {
+        $this->upsertCatalog(Occupation::class, [
+            ['id' => Occupation::HOME, 'key' => 'home', 'name' => 'Hogar', 'description' => null, 'sort_order' => 1],
+            ['id' => Occupation::EMPLOYEE, 'key' => 'employee', 'name' => 'Empleada/o', 'description' => null, 'sort_order' => 2],
+            ['id' => Occupation::MERCHANT, 'key' => 'merchant', 'name' => 'Comerciante', 'description' => null, 'sort_order' => 3],
+            ['id' => Occupation::FARMING, 'key' => 'farming', 'name' => 'Campo', 'description' => null, 'sort_order' => 4],
+            ['id' => Occupation::STUDENT, 'key' => 'student', 'name' => 'Estudiante', 'description' => null, 'sort_order' => 5],
+            ['id' => Occupation::UNEMPLOYED, 'key' => 'unemployed', 'name' => 'Desempleada/o', 'description' => null, 'sort_order' => 6],
+            ['id' => Occupation::OTHER, 'key' => 'other', 'name' => 'Otra', 'description' => null, 'sort_order' => 7],
         ]);
     }
 
@@ -196,152 +229,6 @@ class CatalogSeeder extends Seeder
     private function seedNotificationEvents(): void
     {
         $this->upsertCatalog(NotificationEvent::class, [
-            // ── Priority 4 (the events requested by the user) ────────────────
-            [
-                'id' => NotificationEvent::PAYMENT_DUE_REMINDER,
-                'key' => 'payment_due_reminder',
-                'name' => 'Recordatorio de vencimiento',
-                'description' => 'Se envía al residente (billing owner) antes de que un cargo venza.',
-                'category' => NotificationCategory::COLLECTIONS,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 0,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::PAYMENT_REGISTERED,
-                'key' => 'payment_registered',
-                'name' => 'Pago por revisar',
-                'description' => 'Se envía a roles de la mesa directiva cuando un residente registra un pago pendiente de validación.',
-                'category' => NotificationCategory::COLLECTIONS,
-                'audience' => 'board',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 1,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::PAYMENT_ACCEPTED,
-                'key' => 'payment_accepted',
-                'name' => 'Pago aceptado',
-                'description' => 'Se envía al residente cuando la mesa directiva valida y acepta su pago.',
-                'category' => NotificationCategory::COLLECTIONS,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 2,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::PAYMENT_REJECTED,
-                'key' => 'payment_rejected',
-                'name' => 'Pago rechazado',
-                'description' => 'Se envía al residente cuando la mesa directiva rechaza su pago, incluyendo el motivo.',
-                'category' => NotificationCategory::COLLECTIONS,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 3,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            // ── Already-firing events (completing the catalog) ────────────────
-            [
-                'id' => NotificationEvent::CHARGE_OVERDUE,
-                'key' => 'charge_overdue',
-                'name' => 'Cargo vencido',
-                'description' => 'Se envía al residente cuando un cargo pasa a estado vencido (cron diario).',
-                'category' => NotificationCategory::COLLECTIONS,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 4,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::CHARGE_CREATED,
-                'key' => 'charge_created',
-                'name' => 'Nuevo cargo emitido',
-                'description' => 'Se envía al residente cuando se genera un lote de cargos que incluye su unidad.',
-                'category' => NotificationCategory::COLLECTIONS,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 5,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::VISITOR_AT_GATE,
-                'key' => 'visitor_at_gate',
-                'name' => 'Visitante en puerta',
-                'description' => 'Se envía al billing owner cuando un visitante registrado llega al acceso de la organización.',
-                'category' => NotificationCategory::ACCESS,
-                'audience' => 'resident',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 7,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::NEW_BOARD,
-                'key' => 'new_board',
-                'name' => 'Nueva mesa directiva',
-                'description' => 'Se envía a los nuevos miembros de la mesa directiva cuando se abre un período.',
-                'category' => NotificationCategory::SYSTEM,
-                'audience' => 'board',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 8,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::PAYMENT_REGISTERED_DIRECT,
-                'key' => 'payment_registered_direct',
-                'name' => 'Pago registrado por administrador',
-                'description' => 'Se envía al residente (billing owner) cuando el administrador registra un pago directamente en su nombre.',
-                'category' => NotificationCategory::COLLECTIONS,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 10,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
             [
                 'id' => NotificationEvent::TRIAL_EXPIRED,
                 'key' => 'trial_expired',
@@ -358,269 +245,69 @@ class CatalogSeeder extends Seeder
                 'is_mandatory' => false,
                 'is_hidden' => true,
             ],
-            // ── Projects ──────────────────────────────────────────────────────
+            // ── Subscription billing (odd/tasks/subscription-management-gaps.md S3) ──
+            // Raised from Stripe webhooks to the account owner and administrators.
+            // No email: Stripe sends its own customer emails for these moments.
             [
-                'id' => NotificationEvent::PROJECT_CONTRIBUTION_REMINDER,
-                'key' => 'project_contribution_reminder',
-                'name' => 'Recordatorio de aportación',
-                'description' => 'Se envía al residente (billing owner) cuando su unidad tiene una aportación pendiente en un proyecto voluntario.',
-                'category' => NotificationCategory::PROJECTS,
-                'audience' => 'resident',
-                'supports_email' => true,
+                'id' => NotificationEvent::SUBSCRIPTION_PAYMENT_FAILED,
+                'key' => 'subscription.payment_failed',
+                'name' => 'Pago de suscripción rechazado',
+                'description' => 'Se envía al propietario de la cuenta y a los administradores cuando Stripe no pudo cobrar la suscripción.',
+                'category' => NotificationCategory::SYSTEM,
+                'audience' => 'board',
+                'supports_email' => false,
                 'supports_push' => true,
                 'supports_whatsapp' => true,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
+                'default_channels' => json_encode(['log', 'firebase_push']),
                 'order' => 12,
                 'is_active' => true,
-                'is_mandatory' => false,
+                'is_mandatory' => true,
                 'is_hidden' => false,
             ],
-            // ── Amenity Reservations (S10) ────────────────────────────────────
-            // 5 of these 11 events support EMAIL (created, approved, payment_confirmed,
-            // payment_rejected, surcharge_added): BladeEmailChannel flattens the dotted
-            // event key into a flat Blade view slug (str_replace(['_','.'],'-') →
-            // email::amenity-reservation-created), and the 5 templates ship under
-            // frontend/emails/amenity-reservation-*.tsx. The remaining 6 stay
-            // supports_email=false — no template shipped for them.
             [
-                'id' => NotificationEvent::AMENITY_RESERVATION_CREATED,
-                'key' => 'amenity_reservation.created',
-                'name' => 'Nueva reservación de amenidad',
-                'description' => 'Se envía a la mesa directiva y al administrador cuando un residente crea una reservación.',
-                'category' => NotificationCategory::AMENITIES,
+                'id' => NotificationEvent::SUBSCRIPTION_PAYMENT_ACTION_REQUIRED,
+                'key' => 'subscription.payment_action_required',
+                'name' => 'Pago de suscripción pendiente de autorizar',
+                'description' => 'Se envía cuando el banco pide confirmar el cobro de la suscripción (autenticación 3D Secure).',
+                'category' => NotificationCategory::SYSTEM,
                 'audience' => 'board',
-                'supports_email' => true,
+                'supports_email' => false,
                 'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
+                'supports_whatsapp' => true,
+                'default_channels' => json_encode(['log', 'firebase_push']),
                 'order' => 13,
                 'is_active' => true,
-                'is_mandatory' => false,
+                'is_mandatory' => true,
                 'is_hidden' => false,
             ],
             [
-                'id' => NotificationEvent::AMENITY_RESERVATION_APPROVED,
-                'key' => 'amenity_reservation.approved',
-                'name' => 'Reservación aprobada',
-                'description' => 'Se envía al residente cuando su reservación de amenidad es aprobada.',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => true,
+                'id' => NotificationEvent::SUBSCRIPTION_TRIAL_ENDING,
+                'key' => 'subscription.trial_ending',
+                'name' => 'Prueba gratuita por terminar',
+                'description' => 'Se envía unos días antes de que termine la prueba gratuita y se haga el primer cobro.',
+                'category' => NotificationCategory::SYSTEM,
+                'audience' => 'board',
+                'supports_email' => false,
                 'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
+                'supports_whatsapp' => true,
+                'default_channels' => json_encode(['log', 'firebase_push']),
                 'order' => 14,
                 'is_active' => true,
                 'is_mandatory' => false,
                 'is_hidden' => false,
             ],
             [
-                'id' => NotificationEvent::AMENITY_RESERVATION_REJECTED,
-                'key' => 'amenity_reservation.rejected',
-                'name' => 'Reservación rechazada',
-                'description' => 'Se envía al residente cuando su reservación de amenidad es rechazada, incluyendo el motivo.',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
+                'id' => NotificationEvent::SUBSCRIPTION_RENEWAL_UPCOMING,
+                'key' => 'subscription.renewal_upcoming',
+                'name' => 'Próxima renovación de la suscripción',
+                'description' => 'Se envía unos días antes de que se renueve y cobre la suscripción.',
+                'category' => NotificationCategory::SYSTEM,
+                'audience' => 'board',
                 'supports_email' => false,
                 'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
+                'supports_whatsapp' => true,
+                'default_channels' => json_encode(['log']),
                 'order' => 15,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_PAYMENT_REQUIRED,
-                'key' => 'amenity_reservation.payment_required',
-                'name' => 'Pago requerido para reservación',
-                'description' => 'Se envía al residente cuando su reservación entra en pendiente de pago (al crearse o al aprobarse).',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 16,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_DEPOSIT_CONFIRMED,
-                'key' => 'amenity_reservation.deposit_confirmed',
-                'name' => 'Depósito de reservación confirmado',
-                'description' => 'Se envía al residente cuando su pago de depósito confirma la reservación (queda saldo pendiente).',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 17,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_PAYMENT_CONFIRMED,
-                'key' => 'amenity_reservation.payment_confirmed',
-                'name' => 'Pago de reservación confirmado',
-                'description' => 'Se envía al residente cuando un pago liquida por completo el saldo de su reservación.',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 18,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_PAYMENT_REJECTED,
-                'key' => 'amenity_reservation.payment_rejected',
-                'name' => 'Pago de reservación rechazado',
-                'description' => 'Se envía al residente cuando el tesorero rechaza el pago que reportó para su reservación.',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 19,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_CANCELLED,
-                'key' => 'amenity_reservation.cancelled',
-                'name' => 'Reservación cancelada',
-                'description' => 'Se envía al residente (y a la mesa directiva) cuando una reservación de amenidad se cancela.',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 20,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_SURCHARGE_ADDED,
-                'key' => 'amenity_reservation.surcharge_added',
-                'name' => 'Cargo adicional a reservación',
-                'description' => 'Se envía al residente cuando el administrador aplica un cargo por incidente/daño a su reservación.',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => true,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push', 'blade_email']),
-                'order' => 21,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_PAYMENT_REMINDER,
-                'key' => 'amenity_reservation.payment_reminder',
-                'name' => 'Recordatorio de pago de reservación',
-                'description' => 'Se envía al residente recordándole el saldo pendiente de su reservación antes del vencimiento (cron S11).',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 22,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::AMENITY_RESERVATION_EXPIRED,
-                'key' => 'amenity_reservation.expired',
-                'name' => 'Reservación expirada',
-                'description' => 'Se envía al residente cuando su reservación expira por falta de pago dentro del plazo (cron S11).',
-                'category' => NotificationCategory::AMENITIES,
-                'audience' => 'resident',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 23,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            // ── Complaint (Incidencias) ────────────────────────────────────────────
-            // Push + in-app only (N6, no email channel v1). Denounced party is never
-            // a recipient of any of these events (ADR-6).
-            [
-                'id' => NotificationEvent::COMPLAINT_CREATED,
-                'key' => 'complaint_created',
-                'name' => 'Nueva incidencia registrada',
-                'description' => 'Se envía a los roles gestores configurados (excluyendo al vinculado a la unidad señalada) cuando se registra una incidencia.',
-                'category' => NotificationCategory::COMPLAINTS,
-                'audience' => 'board',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 24,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::COMPLAINT_ASSIGNED,
-                'key' => 'complaint_assigned',
-                'name' => 'Incidencia asignada',
-                'description' => 'Se envía al usuario gestor cuando se le asigna una incidencia.',
-                'category' => NotificationCategory::COMPLAINTS,
-                'audience' => 'board',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 25,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::COMPLAINT_STATUS_CHANGED,
-                'key' => 'complaint_status_changed',
-                'name' => 'Cambio de estado de incidencia',
-                'description' => 'Se envía al reportante y al gestor asignado cuando cambia el estado de una incidencia.',
-                'category' => NotificationCategory::COMPLAINTS,
-                'audience' => 'board',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 26,
-                'is_active' => true,
-                'is_mandatory' => false,
-                'is_hidden' => false,
-            ],
-            [
-                'id' => NotificationEvent::COMPLAINT_MESSAGE,
-                'key' => 'complaint_message',
-                'name' => 'Nuevo mensaje en incidencia',
-                'description' => 'Se envía a la otra parte del hilo (reportante o gestor) cuando se publica un mensaje de seguimiento.',
-                'category' => NotificationCategory::COMPLAINTS,
-                'audience' => 'board',
-                'supports_email' => false,
-                'supports_push' => true,
-                'supports_whatsapp' => false,
-                'default_channels' => json_encode(['log', 'firebase_push']),
-                'order' => 27,
                 'is_active' => true,
                 'is_mandatory' => false,
                 'is_hidden' => false,
@@ -746,6 +433,21 @@ class CatalogSeeder extends Seeder
         ]);
     }
 
+    private function seedBodyZones(): void
+    {
+        $this->upsertCatalog(BodyZone::class, [
+            ['id' => BodyZone::NECK, 'key' => 'neck', 'name' => 'Cuello', 'description' => null, 'sort_order' => 1],
+            ['id' => BodyZone::SHOULDER_ARM, 'key' => 'shoulder_arm', 'name' => 'Hombro/brazo', 'description' => null, 'sort_order' => 2],
+            ['id' => BodyZone::HAND, 'key' => 'hand', 'name' => 'Mano', 'description' => null, 'sort_order' => 3],
+            ['id' => BodyZone::TRUNK, 'key' => 'trunk', 'name' => 'Tronco', 'description' => null, 'sort_order' => 4],
+            ['id' => BodyZone::LEG, 'key' => 'leg', 'name' => 'Pierna', 'description' => null, 'sort_order' => 5],
+            ['id' => BodyZone::FOOT, 'key' => 'foot', 'name' => 'Pie', 'description' => null, 'sort_order' => 6],
+            ['id' => BodyZone::FACE, 'key' => 'face', 'name' => 'Cara', 'description' => null, 'sort_order' => 7],
+            ['id' => BodyZone::CHEST_ABDOMEN, 'key' => 'chest_abdomen', 'name' => 'Pecho y abdomen', 'description' => null, 'sort_order' => 8],
+            ['id' => BodyZone::BACK, 'key' => 'back', 'name' => 'Espalda', 'description' => null, 'sort_order' => 9],
+        ]);
+    }
+
     // =========================================================================
     // FollowUp catalogs (central, fixed UUID, edi-followup-and-referral D6)
     // =========================================================================
@@ -809,15 +511,15 @@ class CatalogSeeder extends Seeder
     }
 
     /**
-     * Well-child recall bands from NOM-031-SSA2-1999 (8.4.2: six visits a year
+     * Well-patient recall bands from NOM-031-SSA2-1999 (8.4.2: six visits a year
      * under 1 year; 8.4.3: at least every 6 months from 1 to 4 years).
      */
-    private function seedWellChildIntervals(): void
+    private function seedWellPatientIntervals(): void
     {
-        $this->upsertCatalog(WellChildInterval::class, [
-            ['id' => WellChildInterval::UNDER_ONE_YEAR, 'min_age_days' => 0, 'max_age_days' => 364, 'interval_days' => 60, 'source' => 'cada 2 meses en menores de 1 año (NOM-031-SSA2-1999, 8.4.2)'],
-            ['id' => WellChildInterval::ONE_TO_FOUR_YEARS, 'min_age_days' => 365, 'max_age_days' => 1824, 'interval_days' => 180, 'source' => 'cada 6 meses de 1 a 4 años (NOM-031-SSA2-1999, 8.4.3)'],
-            ['id' => WellChildInterval::FIVE_YEARS_AND_OVER, 'min_age_days' => 1825, 'max_age_days' => null, 'interval_days' => 365, 'source' => 'una vez al año a partir de los 5 años'],
+        $this->upsertCatalog(WellPatientInterval::class, [
+            ['id' => WellPatientInterval::UNDER_ONE_YEAR, 'min_age_days' => 0, 'max_age_days' => 364, 'interval_days' => 60, 'source' => 'cada 2 meses en menores de 1 año (NOM-031-SSA2-1999, 8.4.2)'],
+            ['id' => WellPatientInterval::ONE_TO_FOUR_YEARS, 'min_age_days' => 365, 'max_age_days' => 1824, 'interval_days' => 180, 'source' => 'cada 6 meses de 1 a 4 años (NOM-031-SSA2-1999, 8.4.3)'],
+            ['id' => WellPatientInterval::FIVE_YEARS_AND_OVER, 'min_age_days' => 1825, 'max_age_days' => null, 'interval_days' => 365, 'source' => 'una vez al año a partir de los 5 años'],
         ]);
     }
 }

@@ -13,8 +13,8 @@ import { InlineEmpty } from '@/shared/components/molecules/InlineEmpty'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
 import { SearchSelect } from '@/shared/components/SearchSelect'
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
-import { childFullName, type IChild } from '@/modules/child/schema'
-import { ChildResource } from '@/modules/child/services/ChildResource'
+import { patientFullName, type IPatient } from '@/modules/patient/schema'
+import { PatientResource } from '@/modules/patient/services/PatientResource'
 import { type IStimulationGroup, type IStimulationGroupMember } from '@/modules/stimulationGroup/schema'
 import { StimulationGroupFormModal } from '@/modules/stimulationGroup/StimulationGroupFormModal'
 import { StimulationGroupResource } from '@/modules/stimulationGroup/services/StimulationGroupResource'
@@ -38,7 +38,7 @@ export function StimulationGroupDetailPage() {
   const [members, setMembers] = useState<IStimulationGroupMember[]>([])
   const [isLoadingMembers, setIsLoadingMembers] = useState(true)
   const [enrollOpen, setEnrollOpen] = useState(false)
-  const [selectedChildId, setSelectedChildId] = useState<string | null>(null)
+  const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null)
   const [selectedStatusId, setSelectedStatusId] = useState<string | null>(null)
   const [isEnrolling, setIsEnrolling] = useState(false)
   const [memberToRemove, setMemberToRemove] = useState<IStimulationGroupMember | null>(null)
@@ -49,7 +49,7 @@ export function StimulationGroupDetailPage() {
 
   const fetchGroup = useCallback(async () => {
     if (!id) return
-    const data = await StimulationGroupResource.show(id, { include: 'stimulation_group_type,health_center,promoter' })
+    const data = await StimulationGroupResource.show(id, { include: 'stimulation_group_type,promoter' })
     setGroup(data)
   }, [id])
 
@@ -57,7 +57,7 @@ export function StimulationGroupDetailPage() {
     if (!id) return
     const response = await StimulationGroupMemberResource.search({
       filters: [{ field: 'stimulation_group_id', operator: '=', value: id }],
-      includes: [{ relation: 'child' }, { relation: 'default_attendance_payment_status' }],
+      includes: [{ relation: 'patient' }, { relation: 'default_attendance_payment_status' }],
     })
     setMembers(response.data)
   }, [id])
@@ -71,25 +71,25 @@ export function StimulationGroupDetailPage() {
   }, [id, fetchGroup, fetchMembers])
 
   const openEnrollDialog = useCallback(() => {
-    setSelectedChildId(null)
+    setSelectedPatientId(null)
     setSelectedStatusId(null)
     setEnrollOpen(true)
     enableStatuses()
   }, [enableStatuses])
 
   const handleEnroll = useCallback(async () => {
-    if (!id || !selectedChildId || !selectedStatusId) {
-      toast.error('Selecciona un niño y un estatus de pago')
+    if (!id || !selectedPatientId || !selectedStatusId) {
+      toast.error('Selecciona un paciente y un estatus de pago')
       return
     }
     setIsEnrolling(true)
     try {
       await StimulationGroupMemberResource.create({
         stimulation_group_id: id,
-        child_id: selectedChildId,
+        patient_id: selectedPatientId,
         default_attendance_payment_status_id: selectedStatusId,
       })
-      toast.success('Niño inscrito en el grupo')
+      toast.success('Paciente inscrito en el grupo')
       setEnrollOpen(false)
       await fetchMembers()
     } catch (err) {
@@ -97,18 +97,18 @@ export function StimulationGroupDetailPage() {
         const { title, description } = formatApiErrorMessage(err)
         toast.error(title, description)
       } else {
-        toast.error('No se pudo inscribir al niño')
+        toast.error('No se pudo inscribir al paciente')
       }
     } finally {
       setIsEnrolling(false)
     }
-  }, [id, selectedChildId, selectedStatusId, fetchMembers])
+  }, [id, selectedPatientId, selectedStatusId, fetchMembers])
 
   const handleRemoveConfirm = useCallback(async () => {
     if (!memberToRemove) return
     try {
       await StimulationGroupMemberResource.remove(memberToRemove.id)
-      toast.success('Niño dado de baja del grupo')
+      toast.success('Paciente dado de baja del grupo')
       setMemberToRemove(null)
       await fetchMembers()
     } catch (err) {
@@ -116,7 +116,7 @@ export function StimulationGroupDetailPage() {
         const { title, description } = formatApiErrorMessage(err)
         toast.error(title, description)
       } else {
-        toast.error('No se pudo dar de baja al niño')
+        toast.error('No se pudo dar de baja al paciente')
       }
     }
   }, [memberToRemove, fetchMembers])
@@ -170,7 +170,6 @@ export function StimulationGroupDetailPage() {
         <TabsContent value="general">
           <DescriptionList columns={2}>
             <DescriptionItem label="Tipo de grupo" value={group.stimulation_group_type?.name ?? '—'} />
-            <DescriptionItem label="Centro de salud" value={group.health_center?.name ?? '—'} />
             <DescriptionItem label="Persona promotora" value={group.promoter?.name ?? '—'} />
             <DescriptionItem
               label="Estado"
@@ -194,7 +193,7 @@ export function StimulationGroupDetailPage() {
               <PermissionGuard permission="update.stimulation_group">
                 <Button size="sm" onClick={openEnrollDialog} className="flex items-center gap-1.5">
                   <Plus className="h-4 w-4" />
-                  Inscribir niño
+                  Inscribir paciente
                 </Button>
               </PermissionGuard>
             </div>
@@ -210,7 +209,7 @@ export function StimulationGroupDetailPage() {
                     key={member.id}
                     className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                   >
-                    <span className="font-medium">{member.child ? childFullName(member.child) : '—'}</span>
+                    <span className="font-medium">{member.patient ? patientFullName(member.patient) : '—'}</span>
                     <span className="text-xs text-muted-foreground">
                       {member.default_attendance_payment_status?.name ?? '—'}
                     </span>
@@ -247,7 +246,7 @@ export function StimulationGroupDetailPage() {
       <Modal
         isOpen={enrollOpen}
         onClose={() => setEnrollOpen(false)}
-        title="Inscribir niño"
+        title="Inscribir paciente"
         footer={
           <>
             <Button variant="outline" onClick={() => setEnrollOpen(false)} disabled={isEnrolling}>
@@ -261,16 +260,16 @@ export function StimulationGroupDetailPage() {
       >
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="enroll-child_id" required>
-              Niño
+            <FieldLabel htmlFor="enroll-patient_id" required>
+              Paciente
             </FieldLabel>
-            <SearchSelect<IChild>
-              id="enroll-child_id"
-              value={selectedChildId}
-              onChange={(v) => setSelectedChildId((v as string | null) ?? null)}
-              loadOptions={(term) => ChildResource.searchByTerm(term)}
-              getOptionLabel={(c) => childFullName(c)}
-              placeholder="Buscar niño…"
+            <SearchSelect<IPatient>
+              id="enroll-patient_id"
+              value={selectedPatientId}
+              onChange={(v) => setSelectedPatientId((v as string | null) ?? null)}
+              loadOptions={(term) => PatientResource.searchByTerm(term)}
+              getOptionLabel={(c) => patientFullName(c)}
+              placeholder="Buscar paciente…"
             />
           </Field>
           <Field>
@@ -292,7 +291,7 @@ export function StimulationGroupDetailPage() {
       <ConfirmDialog
         isOpen={Boolean(memberToRemove)}
         variant="delete"
-        entityName={memberToRemove?.child ? childFullName(memberToRemove.child) : undefined}
+        entityName={memberToRemove?.patient ? patientFullName(memberToRemove.patient) : undefined}
         onConfirm={handleRemoveConfirm}
         onCancel={() => setMemberToRemove(null)}
       />

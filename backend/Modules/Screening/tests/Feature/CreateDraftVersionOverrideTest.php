@@ -44,7 +44,7 @@ final class CreateDraftVersionOverrideTest extends TestCase
         $default = $this->defaultVersion();
         $this->assertNotSame($legacy->id, $default->id, 'default must not already be the legacy version');
 
-        ['visit' => $visit] = $this->makeChildVisit(500);
+        ['visit' => $visit] = $this->makePatientVisit(500);
 
         app(ScreeningApplicationService::class)->createDraft([
             'visit_id' => $visit->id,
@@ -62,7 +62,7 @@ final class CreateDraftVersionOverrideTest extends TestCase
         $this->seedPlatformRegistry();
 
         $default = $this->defaultVersion();
-        ['visit' => $visit] = $this->makeChildVisit(500);
+        ['visit' => $visit] = $this->makePatientVisit(500);
 
         app(ScreeningApplicationService::class)->createDraft(['visit_id' => $visit->id]);
 

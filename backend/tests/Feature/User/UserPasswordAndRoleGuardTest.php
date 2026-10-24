@@ -64,10 +64,10 @@ final class UserPasswordAndRoleGuardTest extends TestCase
         return $user->createToken('admin', ['*'])->plainTextToken;
     }
 
-    /** Narrow token — simulates a resident with limited scope. */
-    private function residentToken(User $user, array $abilities = []): string
+    /** Narrow token — simulates a non-admin user (e.g. assistant) with limited scope. */
+    private function staffToken(User $user, array $abilities = []): string
     {
-        return $user->createToken('resident', $abilities)->plainTextToken;
+        return $user->createToken('assistant', $abilities)->plainTextToken;
     }
 
     /**
@@ -186,10 +186,9 @@ final class UserPasswordAndRoleGuardTest extends TestCase
         $admin = $this->makeUser($tenant);
         $target = $this->makeUser($tenant);
 
-        // Assign a common resident role so there is a current role on the target.
-        $residentRole = AppRole::where('name', 'resident')->first()
-            ?? AppRole::create(['name' => 'resident', 'guard_name' => 'api']);
-        $target->assignRole($residentRole);
+        // Assign a common organization role so there is a current role on the target.
+        $assistantRole = AppRole::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api']);
+        $target->assignRole($assistantRole);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         // The acting admin has wildcard ability but is NOT a superadmin Spatie role.
@@ -215,8 +214,8 @@ final class UserPasswordAndRoleGuardTest extends TestCase
         $this->seedTenant($tenant);
 
         // Ensure common roles exist.
-        $residentRole = AppRole::firstOrCreate(['name' => 'resident', 'guard_name' => 'api']);
-        $renterRole = AppRole::firstOrCreate(['name' => 'renter', 'guard_name' => 'api']);
+        $assistantRole = AppRole::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api']);
+        $administratorRole = AppRole::firstOrCreate(['name' => 'administrator', 'guard_name' => 'api']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $superAdmin = $this->makeUser($tenant);
@@ -224,14 +223,14 @@ final class UserPasswordAndRoleGuardTest extends TestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $target = $this->makeUser($tenant);
-        $target->assignRole($residentRole);
+        $target->assignRole($assistantRole);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $token = $this->adminToken($superAdmin);
 
         $this->tenantRequest($token, $tenant)
             ->putJson("/api/user/{$target->id}", [
-                'role_id' => $renterRole->uuid,
+                'role_id' => $administratorRole->uuid,
             ])
             ->assertStatus(200);
     }

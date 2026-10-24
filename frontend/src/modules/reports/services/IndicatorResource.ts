@@ -14,7 +14,6 @@ import { apiClient } from '@/shared/api/apiClient'
 export const IndicatorResource = {
   summary: async (params: {
     period?: string
-    health_center_id?: string
   }): Promise<IIndicatorSummary> => {
     const { data } = await apiClient.get<{ data: IIndicatorSummary }>(
       '/reports/indicators/summary',
@@ -24,7 +23,6 @@ export const IndicatorResource = {
   },
   monthlySeries: async (params: {
     months?: number
-    health_center_id?: string
   }): Promise<IIndicatorMonthlyPoint[]> => {
     const { data } = await apiClient.get<{ data: IIndicatorMonthlyPoint[] }>(
       '/reports/indicators/monthly-series',
@@ -36,7 +34,6 @@ export const IndicatorResource = {
   },
   areaBreakdown: async (params: {
     period?: string
-    health_center_id?: string
   }): Promise<IIndicatorAreaBreakdownResponse> => {
     const { data } = await apiClient.get<{ data: IIndicatorAreaBreakdownResponse }>(
       '/reports/indicators/area-breakdown',
@@ -47,7 +44,6 @@ export const IndicatorResource = {
   concentrate: async (params: {
     from?: string
     to?: string
-    health_center_id?: string
   }): Promise<IIndicatorConcentrateRow[]> => {
     const { data } = await apiClient.get<{ data: IIndicatorConcentrateRow[] }>(
       '/reports/indicators/concentrate',

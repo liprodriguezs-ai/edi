@@ -13,7 +13,7 @@ const TZ = 'America/Mexico_City'
 function appointment(id: string, startsAt: string, status: string, type = 'check_up'): IAppointment {
   return {
     id,
-    child_id: `c-${id}`,
+    patient_id: `c-${id}`,
     starts_at: startsAt,
     ends_at: startsAt,
     appointment_status: { id: `st-${status}`, key: status, name: status },

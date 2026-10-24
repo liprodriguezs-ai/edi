@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { AgendaCalendar, type AgendaPractitioner } from '@/modules/appointment/components/AgendaCalendar'
-import { AgendaCenterSelect, ALL_CENTERS } from '@/modules/appointment/components/AgendaCenterSelect'
+import { AgendaLegend } from '@/modules/appointment/components/AgendaLegend'
 import { AgendaListView } from '@/modules/appointment/components/AgendaListView'
 import { AgendaTodaySummary } from '@/modules/appointment/components/AgendaTodaySummary'
 import { AgendaToolbar } from '@/modules/appointment/components/AgendaToolbar'
@@ -11,12 +11,6 @@ import {
   type AppointmentFormPrefill,
 } from '@/modules/appointment/components/AppointmentFormSheet'
 import { WaitingRoomPanel } from '@/modules/appointment/components/WaitingRoomPanel'
-import {
-  defaultAgendaCenter,
-  readStoredAgendaCenter,
-  storeAgendaCenter,
-} from '@/modules/appointment/utils/defaultAgendaCenter'
-import { sessionStore } from '@/shared/auth/sessionStore'
 import { useAgendaAppointments, useAppointmentActions, useWaitingRoom } from '@/modules/appointment/hooks/useAgenda'
 import type { IAppointment } from '@/modules/appointment/schema'
 import { agendaRange, type AgendaView } from '@/modules/appointment/utils/agendaView'
@@ -38,11 +32,8 @@ import {
 } from '@/shared/utils/tenantTime'
 import { CalendarPlus, DoorOpen, MoonStar } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { useStore } from 'zustand'
 
 type PractitionerItem = ICatalogItem & {
-  user_id?: string | null
-  health_center_id?: string | null
   user?: { name?: string } | null
 }
 
@@ -62,9 +53,6 @@ export function AgendaPage() {
   const timeZone = useTenantTimeZone()
   const [view, setView] = useState<AgendaView>('day')
   const [date, setDate] = useState<Date>(() => tenantNowWallDate(timeZone))
-  // null = the user has not picked a center yet: derive one once practitioners load.
-  const [chosenCenter, setChosenCenter] = useState<string | null>(readStoredAgendaCenter)
-  const userId = useStore(sessionStore, (state) => state.profile?.user?.id)
   const [form, setForm] = useState<FormState | null>(null)
   const [selected, setSelected] = useState<IAppointment | null>(null)
   const [confirmCloseDay, setConfirmCloseDay] = useState(false)
@@ -83,7 +71,7 @@ export function AgendaPage() {
 
   // Los profesionales SON las columnas de la cuadrícula (no un dropdown), así
   // que se cargan con la página: sin ellos no hay huecos donde agendar.
-  const { catalogs: practitionerCatalog, isLoading: isLoadingPractitioners } = useCatalogs(
+  const { catalogs: practitionerCatalog } = useCatalogs(
     useMemo(() => ({ [CatalogType.PRACTITIONER_PROFILE]: { _with: 'user' } }), [])
   )
   const practitionerItems = useMemo(
@@ -91,23 +79,16 @@ export function AgendaPage() {
     [practitionerCatalog]
   )
 
-  // S15: open on the user's own center (or the only one) until they pick another.
-  const healthCenterId = chosenCenter ?? defaultAgendaCenter(practitionerItems, userId) ?? ALL_CENTERS
-  const centerFilter = healthCenterId === ALL_CENTERS ? undefined : healthCenterId
-  // Wait for the default center before querying, so the agenda is not fetched twice.
-  const centerResolved = chosenCenter !== null || !isLoadingPractitioners
-
-  const agenda = useAgendaAppointments(range.from, range.to, centerFilter, centerResolved)
+  // One health center per organization: the server scopes every query to it.
+  const agenda = useAgendaAppointments(range.from, range.to)
   // Same query key as the day view of today, so looking at today costs one request.
-  const todayAgenda = useAgendaAppointments(today, today, centerFilter, centerResolved)
-  const waitingRoom = useWaitingRoom(centerFilter, centerResolved)
+  const todayAgenda = useAgendaAppointments(today, today)
+  const waitingRoom = useWaitingRoom()
   const actions = useAppointmentActions()
 
   const practitioners = useMemo<AgendaPractitioner[]>(() => {
-    return practitionerItems
-      .filter((item) => !centerFilter || item.health_center_id === centerFilter)
-      .map((item) => ({ id: item.id, name: item.user?.name || item.name || 'Profesional' }))
-  }, [practitionerItems, centerFilter])
+    return practitionerItems.map((item) => ({ id: item.id, name: item.user?.name || item.name || 'Profesional' }))
+  }, [practitionerItems])
 
   const openBooking = useCallback((prefill?: AppointmentFormPrefill) => setForm({ mode: 'book', prefill }), [])
 
@@ -149,90 +130,93 @@ export function AgendaPage() {
     setView('day')
   }, [])
 
+  const startingId = actions.start.isPending ? (actions.start.variables ?? null) : null
+
   return (
-    <div className="space-y-6">
+    // Desktop: the agenda takes the rest of the viewport (inset margin + content
+    // padding = 4rem) and the calendar scrolls inside its card, like a calendar app.
+    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-var(--header-height)-4rem)] lg:min-h-[640px]">
       <PageHeader
         title="Agenda"
-        description="Lo que hay hoy, las citas por profesional y la sala de espera"
+        meta={<AgendaTodaySummary appointments={todayAgenda.data ?? []} isLoading={todayAgenda.isLoading} />}
         actions={
-          permissions.canCreate ? (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => setForm({ mode: 'walk_in' })}>
-                <DoorOpen className="size-4" aria-hidden />
-                Registrar sin cita
+          <>
+            {closeDayAllowed && (
+              <Button variant="ghost" onClick={() => setConfirmCloseDay(true)}>
+                <MoonStar className="size-4" aria-hidden />
+                Cerrar día
               </Button>
-              <Button onClick={() => openBooking()}>
-                <CalendarPlus className="size-4" aria-hidden />
-                Agendar cita
-              </Button>
-            </div>
-          ) : undefined
+            )}
+            {permissions.canCreate && (
+              <>
+                <Button variant="outline" onClick={() => setForm({ mode: 'walk_in' })}>
+                  <DoorOpen className="size-4" aria-hidden />
+                  Registrar sin cita
+                </Button>
+                <Button onClick={() => openBooking()}>
+                  <CalendarPlus className="size-4" aria-hidden />
+                  Agendar cita
+                </Button>
+              </>
+            )}
+          </>
         }
       />
 
-      <AgendaTodaySummary appointments={todayAgenda.data ?? []} isLoading={todayAgenda.isLoading} />
-
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <AgendaCenterSelect
-          value={healthCenterId}
-          onChange={(value) => {
-            setChosenCenter(value)
-            storeAgendaCenter(value)
-          }}
-        />
-        {closeDayAllowed && (
-          <Button variant="outline" onClick={() => setConfirmCloseDay(true)}>
-            <MoonStar className="size-4" aria-hidden />
-            Cerrar día
-          </Button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-12 gap-6">
-        <div className="order-2 col-span-12 min-w-0 space-y-4 lg:order-1 lg:col-span-9">
+      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <section
+          aria-label="Calendario de citas"
+          className="order-2 flex min-w-0 flex-col border border-border bg-card lg:order-1 lg:min-h-0"
+        >
           <AgendaToolbar view={view} day={viewedDay} today={today} onViewChange={setView} onDayChange={goToDay} />
           {agenda.isError ? (
-            <EntityNotFound
-              variant="error"
-              title="No se pudo cargar la agenda"
-              onRetry={() => void agenda.refetch()}
-            />
+            <div className="p-6">
+              <EntityNotFound
+                variant="error"
+                title="No se pudo cargar la agenda"
+                onRetry={() => void agenda.refetch()}
+              />
+            </div>
           ) : view === 'list' ? (
-            <AgendaListView
-              appointments={agenda.data ?? []}
-              timeZone={timeZone}
-              today={today}
-              canStart={canStart}
-              startingId={actions.start.isPending ? (actions.start.variables ?? null) : null}
-              onStart={(appointment) => actions.start.mutate(appointment.id)}
-              onSelect={setSelected}
-            />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <AgendaListView
+                appointments={agenda.data ?? []}
+                timeZone={timeZone}
+                today={today}
+                canStart={canStart}
+                startingId={startingId}
+                onStart={(appointment) => actions.start.mutate(appointment.id)}
+                onSelect={setSelected}
+              />
+            </div>
           ) : (
-            <AgendaCalendar
-              appointments={agenda.data ?? []}
-              practitioners={practitioners}
-              timeZone={timeZone}
-              view={view}
-              date={date}
-              canBook={permissions.canCreate}
-              canMove={permissions.canUpdate}
-              onOpenDay={openDay}
-              onSelectSlot={handleSelectSlot}
-              onSelectAppointment={setSelected}
-              onMoveAppointment={handleMove}
-            />
+            <>
+              <AgendaCalendar
+                appointments={agenda.data ?? []}
+                practitioners={practitioners}
+                timeZone={timeZone}
+                view={view}
+                date={date}
+                canBook={permissions.canCreate}
+                canMove={permissions.canUpdate}
+                onOpenDay={openDay}
+                onSelectSlot={handleSelectSlot}
+                onSelectAppointment={setSelected}
+                onMoveAppointment={handleMove}
+              />
+              <AgendaLegend />
+            </>
           )}
-        </div>
-        <aside className="order-1 col-span-12 lg:order-2 lg:col-span-3">
-          <WaitingRoomPanel
-            appointments={waitingRoom.data ?? []}
-            isLoading={waitingRoom.isLoading}
-            canStart={canStart}
-            startingId={actions.start.isPending ? (actions.start.variables ?? null) : null}
-            onStart={(appointment) => actions.start.mutate(appointment.id)}
-            onSelect={setSelected}
-          />
-        </aside>
+        </section>
+        <WaitingRoomPanel
+          className="order-1 lg:order-2"
+          appointments={waitingRoom.data ?? []}
+          isLoading={waitingRoom.isLoading}
+          canStart={canStart}
+          startingId={startingId}
+          onStart={(appointment) => actions.start.mutate(appointment.id)}
+          onSelect={setSelected}
+        />
       </div>
 
       <AppointmentFormSheet
@@ -253,12 +237,12 @@ export function AgendaPage() {
       <ConfirmDialog
         isOpen={confirmCloseDay}
         title="¿Cerrar el día?"
-        description="Las citas de este día que no llegaron y cuya hora ya pasó se marcarán como “No asistió”. Los niños en sala de espera no cambian."
+        description="Las citas de este día que no llegaron y cuya hora ya pasó se marcarán como “No asistió”. Los pacientes en sala de espera no cambian."
         confirmLabel="Cerrar día"
         isLoading={actions.closeDay.isPending}
         onConfirm={() =>
           actions.closeDay.mutate(
-            { date: viewedDay, healthCenterId: centerFilter },
+            { date: viewedDay },
             { onSettled: () => setConfirmCloseDay(false) }
           )
         }

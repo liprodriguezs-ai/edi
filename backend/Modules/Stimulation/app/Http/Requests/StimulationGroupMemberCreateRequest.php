@@ -20,11 +20,11 @@ class StimulationGroupMemberCreateRequest extends FormRequest
                 'uuid',
                 Rule::exists('stimulation_group', 'id')->where('tenant_id', tenant('id')),
             ],
-            'child_id' => [
+            'patient_id' => [
                 'required',
                 'uuid',
-                Rule::exists('child', 'id')->where('tenant_id', tenant('id')),
-                Rule::unique('stimulation_group_member', 'child_id')
+                Rule::exists('patient', 'id')->where('tenant_id', tenant('id')),
+                Rule::unique('stimulation_group_member', 'patient_id')
                     ->where('tenant_id', tenant('id'))
                     ->where('stimulation_group_id', $this->input('stimulation_group_id'))
                     ->whereNull('deleted_at'),

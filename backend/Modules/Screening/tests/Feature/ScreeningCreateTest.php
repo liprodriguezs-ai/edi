@@ -35,7 +35,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -61,7 +61,7 @@ final class ScreeningCreateTest extends TestCase
 
         // G3 [90-119]; gestational_age_weeks=32 (<34, <37 gate) corrects to
         // 100 - (40-32)*7 = 44 days -> G1 [30-59] official group.
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(100, ['gestational_age_weeks' => 32]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(100, ['gestational_age_weeks' => 32]));
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -82,7 +82,7 @@ final class ScreeningCreateTest extends TestCase
         // 45 days at 34 weeks: corrected age 3 days. Officially the Prueba 1 is
         // for "un mes de edad -corregida-", so it waits instead of using G1 by
         // chronological age.
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(45, ['gestational_age_weeks' => 34]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(45, ['gestational_age_weeks' => 34]));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -98,7 +98,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(45, ['gestational_age_weeks' => 39]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(45, ['gestational_age_weeks' => 39]));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -106,14 +106,14 @@ final class ScreeningCreateTest extends TestCase
             ->assertJsonPath('data.applied_age_group.code', 'G1');
     }
 
-    public function test_out_of_range_child_persists_nothing(): void
+    public function test_out_of_range_patient_persists_nothing(): void
     {
         $this->seedPlatformRegistry();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(2200));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(2200));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -132,7 +132,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $this->tenantRequest($token, $tenant)->postJson('/api/screening', ['visit_id' => $fx['visit']->id])->assertCreated();
 
@@ -149,7 +149,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id, 'head_circumference_mm' => 460])
@@ -177,7 +177,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id, 'weight_grams' => 100])

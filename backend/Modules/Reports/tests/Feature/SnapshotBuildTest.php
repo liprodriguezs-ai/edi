@@ -6,10 +6,10 @@ namespace Modules\Reports\Tests\Feature;
 
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\ChildRecord\Models\Child;
 use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Instrument\Models\ResultColor;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Reports\Models\ScreeningIndicatorSnapshot;
 use Modules\Reports\Services\IndicatorSnapshotService;
 use Modules\Reports\Tests\Support\WithReportsFixtures;
@@ -39,17 +39,17 @@ final class SnapshotBuildTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        // fxA1 seeds health center A; a second child is added to the SAME
+        // fxA1 seeds health center A; a second patient is added to the SAME
         // center so center A carries 2 screenings.
-        $fxA1 = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fxA1 = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $centerA = $fxA1['healthCenter'];
         $fxA2 = $this->inTenant($tenant, function () use ($centerA) {
-            $child = Child::factory()->create([
+            $patient = Patient::factory()->create([
                 'health_center_id' => $centerA->id,
                 'birth_date' => now()->subDays(570)->startOfDay()->format('Y-m-d'),
             ]);
 
-            return ['child' => $child, 'visit' => $this->makeVisitFor($child, now()->format('Y-m-d'))];
+            return ['patient' => $patient, 'visit' => $this->makeVisitFor($patient, now()->format('Y-m-d'))];
         });
 
         // A second, DISTINCT health center with one screening.
@@ -59,13 +59,13 @@ final class SnapshotBuildTest extends TestCase
             ]);
         });
         $fxB = $this->inTenant($tenant, function () use ($centerB) {
-            $child = Child::factory()->create([
+            $patient = Patient::factory()->create([
                 'health_center_id' => $centerB->id,
                 'birth_date' => now()->subDays(570)->startOfDay()->format('Y-m-d'),
             ]);
-            $visit = $this->makeVisitFor($child, now()->format('Y-m-d'));
+            $visit = $this->makeVisitFor($patient, now()->format('Y-m-d'));
 
-            return ['child' => $child, 'visit' => $visit];
+            return ['patient' => $patient, 'visit' => $visit];
         });
 
         $this->applyAndComplete($token, $tenant, $fxA1['visit'], $this->g10GreenAnswers($version));
@@ -133,8 +133,8 @@ final class SnapshotBuildTest extends TestCase
 
         $julyDate = '2026-07-15';
 
-        $fxYellow = $this->inTenant($tenant, fn () => $this->makeChildVisitAt(570, $julyDate));
-        $fxInvalidated = $this->inTenant($tenant, fn () => $this->makeChildVisitAt(570, $julyDate));
+        $fxYellow = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(570, $julyDate));
+        $fxInvalidated = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(570, $julyDate));
 
         $yellowId = $this->applyAndComplete($token, $tenant, $fxYellow['visit'], $this->g10YellowAnswers($version));
         $invalidatedId = $this->applyAndComplete($token, $tenant, $fxInvalidated['visit'], $this->g10RedAnswers($version));
@@ -183,7 +183,7 @@ final class SnapshotBuildTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10GreenAnswers($version));
 
         $period = now()->format('Y-m');

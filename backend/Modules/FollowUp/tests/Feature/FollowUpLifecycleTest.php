@@ -32,7 +32,7 @@ final class FollowUpLifecycleTest extends TestCase
     private function completedRedFollowUp(string $token, $tenant): array
     {
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $followUpId = $this->inTenant($tenant, fn () => FollowUp::where('screening_id', $screeningId)
@@ -89,7 +89,7 @@ final class FollowUpLifecycleTest extends TestCase
         $token = $this->administratorToken($tenant);
 
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $followUpId = $this->inTenant($tenant, fn () => FollowUp::where('screening_id', $screeningId)
@@ -164,14 +164,14 @@ final class FollowUpLifecycleTest extends TestCase
             ->assertJsonPath('data.referral_specialty_id', $specialtyId);
     }
 
-    public function test_manual_store_requires_a_completed_screening_of_the_same_child(): void
+    public function test_manual_store_requires_a_completed_screening_of_the_same_patient(): void
     {
         $this->seedPlatformRegistry();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $draftId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
             ->assertCreated()

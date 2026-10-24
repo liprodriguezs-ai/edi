@@ -14,7 +14,7 @@ use QCH\Core\Support\TenantTime;
 
 /**
  * D10 — stimulation_group_member is a sub-resource of the group (clinic
- * child_caregiver precedent) and authorizes under the SAME permission as
+ * patient_caregiver precedent) and authorizes under the SAME permission as
  * `stimulation_group`.
  */
 class StimulationGroupMemberController extends Controller
@@ -25,12 +25,12 @@ class StimulationGroupMemberController extends Controller
 
     public function includes(): array
     {
-        return ['stimulation_group', 'child', 'default_attendance_payment_status'];
+        return ['stimulation_group', 'patient', 'default_attendance_payment_status'];
     }
 
     public function filterableBy(): array
     {
-        return ['stimulation_group_id', 'child_id'];
+        return ['stimulation_group_id', 'patient_id'];
     }
 
     protected function performStore(Request $request, Model $entity, array $attributes): void
@@ -59,7 +59,7 @@ class StimulationGroupMemberController extends Controller
             $entity->save();
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
-                'child_id' => ['Este niño ya está inscrito en el grupo.'],
+                'patient_id' => ['Este paciente ya está inscrito en el grupo.'],
             ]);
         }
     }

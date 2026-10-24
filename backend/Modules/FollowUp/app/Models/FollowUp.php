@@ -5,7 +5,7 @@ namespace Modules\FollowUp\Models;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\ChildRecord\Models\Child;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Screening\Models\Screening;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
@@ -40,9 +40,9 @@ class FollowUp extends BaseModel
         ];
     }
 
-    public function child(): BelongsTo
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(Child::class, 'child_id');
+        return $this->belongsTo(Patient::class, 'patient_id');
     }
 
     public function screening(): BelongsTo

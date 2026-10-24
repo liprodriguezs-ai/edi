@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 export const caregiverFormSchema = z.object({
   first_name: z.string().min(1, 'El nombre es requerido'),
-  last_name_paternal: z.string().min(1, 'El apellido paterno es requerido'),
+  last_name_paternal: z.string().min(1, 'El primer apellido es requerido'),
   last_name_maternal: z.string().optional(),
   birth_date: z.string().optional(),
   education_level_id: z.string().min(1, 'La escolaridad es requerida'),
@@ -37,10 +37,10 @@ export function caregiverFullName(
     .join(' ')
 }
 
-// ── child_caregiver (link) ──────────────────────────────────────────────────
+// ── patient_caregiver (link) ──────────────────────────────────────────────────
 
-export interface IChildCaregiver extends IEntity {
-  child_id: string
+export interface IPatientCaregiver extends IEntity {
+  patient_id: string
   caregiver_id: string
   caregiver_relationship_id: string
   is_primary: boolean
@@ -48,11 +48,11 @@ export interface IChildCaregiver extends IEntity {
   caregiver_relationship?: { id: string; name: string } | null
 }
 
-export const childCaregiverFormSchema = z.object({
-  child_id: z.string().min(1),
+export const patientCaregiverFormSchema = z.object({
+  patient_id: z.string().min(1),
   caregiver_id: z.string().min(1, 'El cuidador es requerido'),
   caregiver_relationship_id: z.string().min(1, 'El parentesco es requerido'),
   is_primary: z.boolean().optional(),
 })
 
-export type ChildCaregiverFormValues = z.infer<typeof childCaregiverFormSchema>
+export type PatientCaregiverFormValues = z.infer<typeof patientCaregiverFormSchema>

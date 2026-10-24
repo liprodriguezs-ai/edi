@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldLabel, FieldGrid } from '@/components/ui/field'
 import {
   Select,
   SelectContent,
@@ -144,7 +144,7 @@ export function ManualPaymentSection({
           </div>
 
           {/* Campos del formulario */}
-          <div className='grid grid-cols-12 gap-4'>
+          <FieldGrid>
             <Field className='col-span-12 md:col-span-6'>
               <FieldLabel htmlFor='manual-method' required>
                 Método del pago
@@ -200,7 +200,7 @@ export function ManualPaymentSection({
               />
               <FieldDescription>Se guarda junto con el pago en el historial.</FieldDescription>
             </Field>
-          </div>
+          </FieldGrid>
 
           {registerPayment.isError && (
             <p

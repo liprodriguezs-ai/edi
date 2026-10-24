@@ -4,10 +4,12 @@ namespace Modules\Clinic\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Validation\ValidationException;
 use Modules\Clinic\Http\Requests\HealthCenterCreateRequest;
 use Modules\Clinic\Http\Requests\HealthCenterUpdateRequest;
 use Modules\Clinic\Models\HealthCenter;
+use Modules\Clinic\Services\CurrentHealthCenter;
 use Orion\Http\Requests\Request;
 use QCH\Core\Http\Controllers\Controller;
 
@@ -16,6 +18,14 @@ class HealthCenterController extends Controller
     protected $model = HealthCenter::class;
 
     protected $keyForPermission = 'health_center';
+
+    /**
+     * "Mi centro": the organization's single health center.
+     */
+    public function me(): JsonResource
+    {
+        return $this->entityResponse(app(CurrentHealthCenter::class)->get()->fresh('municipality'));
+    }
 
     public function includes(): array
     {
@@ -37,8 +47,25 @@ class HealthCenterController extends Controller
         return ['municipality_id', 'is_active'];
     }
 
+    /**
+     * The organization always has its single center available to edit, even
+     * before any patient or visit has needed it.
+     */
+    protected function beforeIndex(Request $request)
+    {
+        app(CurrentHealthCenter::class)->get();
+
+        return null;
+    }
+
     protected function performStore(Request $request, Model $entity, array $attributes): void
     {
+        if (app(CurrentHealthCenter::class)->exists()) {
+            throw ValidationException::withMessages([
+                'name' => ['Tu organización ya tiene un centro de salud registrado. Edita sus datos en lugar de registrar otro.'],
+            ]);
+        }
+
         $validated = app(HealthCenterCreateRequest::class)->validated();
         $entity->fill($validated);
         $this->saveOrConflict($entity);
@@ -49,6 +76,21 @@ class HealthCenterController extends Controller
         $validated = app(HealthCenterUpdateRequest::class)->validated();
         $entity->fill($validated);
         $this->saveOrConflict($entity);
+    }
+
+    /**
+     * The organization's only center cannot be removed: every patient, visit
+     * and group points to it.
+     */
+    protected function performDestroy(Model $entity): void
+    {
+        if (HealthCenter::query()->whereKeyNot($entity->getKey())->doesntExist()) {
+            throw ValidationException::withMessages([
+                'id' => ['No puedes eliminar el único centro de salud de tu organización.'],
+            ]);
+        }
+
+        parent::performDestroy($entity);
     }
 
     /**

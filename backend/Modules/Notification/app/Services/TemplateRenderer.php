@@ -10,7 +10,7 @@ use Modules\Setting\Models\Setting;
  *
  * Templates live in the Setting table under the slug
  * `notification_template.{event}` with a JSON value of the shape:
- *   { "title": "...", "body": "Hola {nombre_residente} ...", "is_active": true }
+ *   { "title": "...", "body": "Hola {nombre_usuario} ...", "is_active": true }
  *
  * A template whose `is_active` is false is considered SUPPRESSED (§16.4 r4): the
  * dispatcher must NOT send that notification. Callers detect this via the

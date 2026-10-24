@@ -16,7 +16,7 @@ use Orion\Facades\Orion;
  * with only(['index','show']) -- content enters exclusively via
  * InstrumentSeeder, never through this API. All controllers share
  * $keyForPermission = 'instrument', a single permission family gates the
- * whole surface (precedent: BirthRecord -> 'child').
+ * whole surface (precedent: BirthRecord -> 'patient').
  */
 Route::middleware('throttle:api')->group(function () {
     Orion::resource('instrument_version', InstrumentVersionController::class)

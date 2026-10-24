@@ -3,36 +3,20 @@ import { z } from 'zod'
 
 // ─── Entidad CRUD del plan de facturación ────────────────────────────────────
 
-export const billingPackageFormSchema = z
-  .object({
-    key: z
-      .string()
-      .min(1, 'La clave es requerida')
-      .regex(
-        /^[a-z][a-z0-9_-]*$/,
-        'Solo minúsculas, números, guión y guión bajo; debe empezar con letra'
-      ),
-    name: z.string().min(1, 'El nombre es requerido'),
-    description: z.string().optional().nullable(),
-    is_public: z.boolean().default(false),
-    is_active: z.boolean().default(true),
-    sort_order: z.coerce.number().int().min(0).default(0),
-    suggested_unit_min: z.preprocess(
-      (v) => (v === '' || v == null ? null : v),
-      z.coerce.number().int().min(1).nullable()
+export const billingPackageFormSchema = z.object({
+  key: z
+    .string()
+    .min(1, 'La clave es requerida')
+    .regex(
+      /^[a-z][a-z0-9_-]*$/,
+      'Solo minúsculas, números, guión y guión bajo; debe empezar con letra'
     ),
-    suggested_unit_max: z.preprocess(
-      (v) => (v === '' || v == null ? null : v),
-      z.coerce.number().int().min(1).nullable()
-    ),
-  })
-  .refine(
-    (d) =>
-      d.suggested_unit_min == null ||
-      d.suggested_unit_max == null ||
-      d.suggested_unit_min <= d.suggested_unit_max,
-    { message: 'El máximo debe ser mayor o igual al mínimo', path: ['suggested_unit_max'] }
-  )
+  name: z.string().min(1, 'El nombre es requerido'),
+  description: z.string().optional().nullable(),
+  is_public: z.boolean().default(false),
+  is_active: z.boolean().default(true),
+  sort_order: z.coerce.number().int().min(0).default(0),
+})
 
 export interface IBillingPackage extends IEntity {
   key: string
@@ -41,8 +25,6 @@ export interface IBillingPackage extends IEntity {
   is_public: boolean
   is_active: boolean
   sort_order: number
-  suggested_unit_min?: number | null
-  suggested_unit_max?: number | null
   plan_prices?: IPlanPrice[]
 }
 

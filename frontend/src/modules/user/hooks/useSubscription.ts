@@ -19,8 +19,6 @@ export interface SubscriptionDetails {
   subscription: IStripeSubscription | null
   multiItem: IMultiItemSubscription | null
   isMultiItem: boolean
-  unitCount: number
-  unitLimit: number | null
   /** Pruebas activas de módulos. Array vacío si no hay ninguna. */
   trials: IModuleTrial[]
 }
@@ -57,8 +55,8 @@ export function useSubscription() {
 
   /**
    * Recarga los datos SIN togglear `isLoading`, para no blanquear la pantalla con
-   * el spinner global tras aplicar un cambio de gestión (agregar/quitar complemento,
-   * unidades, intervalo). El cambio se reconcilia asíncronamente vía webhook de
+   * el spinner global tras aplicar un cambio de gestión (cambio de plan,
+   * intervalo). El cambio se reconcilia asíncronamente vía webhook de
    * Stripe, así que puede tardar en reflejarse: se reintenta al reabrir la pantalla.
    */
   const reloadSilently = useCallback(async () => {

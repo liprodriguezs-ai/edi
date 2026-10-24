@@ -8,15 +8,11 @@ import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { AreaTrendChart } from '@/shared/components/charts/AreaTrendChart'
 import { DonutChart } from '@/shared/components/charts/DonutChart'
 import { GroupedBarChart } from '@/shared/components/charts/GroupedBarChart'
-import { MultiSelectFilter } from '@/shared/components/filters/MultiSelectFilter'
-import { CatalogType, useLazyCatalogs } from '@/shared/hooks/useCatalogs'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import { tenantCurrentMonth } from '@/shared/utils/tenantTime'
 import { Skeleton } from 'boneyard-js/react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { KpiTile } from '@/shared/components/atoms/KpiTile'
-
-const HEALTH_CENTER_REQUEST = { [CatalogType.HEALTH_CENTER]: { _sort: 'name' } }
 
 const countFormatter = (value: number): string => String(value)
 
@@ -47,22 +43,17 @@ const SITUATION_NAMES: Record<string, string> = {
 }
 
 /**
- * REQ-RPT-010 — aggregate dashboard, zero PII. Filters load catalogs lazily
- * (no `POST /selects` on mount); data via TanStack Query keyed by filters.
+ * REQ-RPT-010 — aggregate dashboard, zero PII, for the organization's single
+ * health center (no center filter). Data via TanStack Query keyed by period.
  */
 export function IndicatorDashboardPage() {
-  const [healthCenterFilter, setHealthCenterFilter] = useState<string[]>([])
-  const healthCenterId = healthCenterFilter[0]
-
-  const centerCatalog = useLazyCatalogs(useMemo(() => HEALTH_CENTER_REQUEST, []))
-
   // Mes actual en la zona del tenant (no el mes UTC: el último día del mes por la noche ya sería el siguiente).
   const timeZone = useTenantTimeZone()
   const period = useMemo(() => tenantCurrentMonth(timeZone), [timeZone])
 
-  const summaryQuery = useIndicatorSummary({ period, healthCenterId })
-  const seriesQuery = useIndicatorMonthlySeries(12, healthCenterId)
-  const areaQuery = useIndicatorAreaBreakdown({ period, healthCenterId })
+  const summaryQuery = useIndicatorSummary({ period })
+  const seriesQuery = useIndicatorMonthlySeries(12)
+  const areaQuery = useIndicatorAreaBreakdown({ period })
 
   const isLoading = summaryQuery.isLoading || seriesQuery.isLoading || areaQuery.isLoading
 
@@ -112,23 +103,12 @@ export function IndicatorDashboardPage() {
           title='Indicadores'
           description='Panel agregado de Pruebas EDI del periodo actual'
         />
-        <MultiSelectFilter
-          label='Centro de salud'
-          options={(centerCatalog.catalogs[CatalogType.HEALTH_CENTER] ?? []).map((item) => ({
-            value: item.id,
-            label: item.name,
-          }))}
-          value={healthCenterFilter}
-          onChange={setHealthCenterFilter}
-          isLoading={centerCatalog.isLoading}
-          onFirstOpen={centerCatalog.enable}
-        />
       </div>
 
       <Skeleton name='indicator-dashboard' loading={isLoading}>
         <div className='grid grid-cols-2 gap-px border border-border bg-border lg:grid-cols-4'>
           <KpiTile label='Pruebas EDI aplicadas' value={summaryQuery.data?.screenings_applied ?? 0} />
-          <KpiTile label='Niños tamizados' value={summaryQuery.data?.children_screened ?? 0} />
+          <KpiTile label='Pacientes tamizados' value={summaryQuery.data?.patients_screened ?? 0} />
           <KpiTile
             label='Con señales de alerta'
             value={summaryQuery.data?.alert_sign_screening_count ?? 0}

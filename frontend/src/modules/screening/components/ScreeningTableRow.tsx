@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { ResultColorPill } from '@/shared/components/atoms/ResultColorPill'
-import { childFullName } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
 import type { IScreening } from '@/modules/screening/schema'
 import { canContinueApplication, screeningStatusLabel, screeningStatusTone } from '@/modules/screening/utils/statusCopy'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
@@ -31,7 +31,7 @@ export const ScreeningTableRow = memo<ScreeningTableRowProps>(({ entity, onConti
   return (
     <TableRow key={entity.id} className={onClick ? 'cursor-pointer' : undefined} onClick={onClick}>
       <TableCell className="font-medium">
-        {entity.child ? childFullName(entity.child) : '—'}
+        {entity.patient ? patientFullName(entity.patient) : '—'}
       </TableCell>
       <TableCell>
         {displayFormatDate(entity.visit?.visit_date, 'mediumDate')}
@@ -39,7 +39,6 @@ export const ScreeningTableRow = memo<ScreeningTableRowProps>(({ entity, onConti
           <span className="ml-1 text-muted-foreground">· {entity.visit.receipt_number}</span>
         )}
       </TableCell>
-      <TableCell className="hidden md:table-cell">{entity.visit?.health_center?.name ?? '—'}</TableCell>
       <TableCell>
         <StatusPill tone={screeningStatusTone(entity.screening_status?.key)}>
           {screeningStatusLabel(entity.screening_status?.key)}

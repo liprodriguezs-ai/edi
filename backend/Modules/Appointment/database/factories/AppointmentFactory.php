@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Appointment\Models\Appointment;
 use Modules\Appointment\Models\AppointmentStatus;
 use Modules\Appointment\Models\AppointmentType;
-use Modules\ChildRecord\Models\Child;
 use Modules\Clinic\Models\PractitionerProfile;
+use Modules\PatientRecord\Models\Patient;
 
 /**
  * @extends Factory<Appointment>
@@ -24,7 +24,7 @@ class AppointmentFactory extends Factory
         $start = now()->addDay()->setTime(10, 0);
 
         return [
-            'child_id' => fn () => Child::factory()->create()->id,
+            'patient_id' => fn () => Patient::factory()->create()->id,
             'practitioner_id' => fn () => PractitionerProfile::factory()->create()->id,
             'health_center_id' => fn (array $attributes) => PractitionerProfile::find($attributes['practitioner_id'])?->health_center_id,
             'appointment_type_id' => AppointmentType::SCREENING,

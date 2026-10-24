@@ -41,8 +41,6 @@ export type { IStripeSubscription, IMultiItemMutationResult, IMySubscription }
 
 interface ConfigSubscription {
   status: string | null
-  unit_count: number
-  unit_limit: number | null
   subscription: IStripeSubscription | null
   multi_item: IMultiItemSubscription | null
   is_multi_item: boolean
@@ -125,8 +123,6 @@ export const CheckoutSubscriptionResource = {
       subscription: parsedSubscription.success ? parsedSubscription.data : null,
       multiItem,
       isMultiItem: result.is_multi_item ?? false,
-      unitCount: result.unit_count ?? 0,
-      unitLimit: result.unit_limit ?? null,
       trials: parsedTrials.success ? parsedTrials.data : [],
     }
   },

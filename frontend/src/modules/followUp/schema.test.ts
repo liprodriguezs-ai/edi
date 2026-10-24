@@ -1,6 +1,6 @@
 import {
   followUpCancelFormSchema,
-  followUpChildName,
+  followUpPatientName,
   followUpFormSchema,
   followUpUpdateFormSchema,
   referralFormSchema,
@@ -57,15 +57,15 @@ describe('referralFormSchema', () => {
   })
 })
 
-describe('followUpChildName', () => {
+describe('followUpPatientName', () => {
   it('joins the present name parts', () => {
     expect(
-      followUpChildName({ id: 'c1', first_name: 'Ana', last_name_paternal: 'Pérez', last_name_maternal: 'López' })
+      followUpPatientName({ id: 'c1', first_name: 'Ana', last_name_paternal: 'Pérez', last_name_maternal: 'López' })
     ).toBe('Ana Pérez López')
   })
 
-  it('falls back to an em dash when child is missing', () => {
-    expect(followUpChildName(null)).toBe('—')
-    expect(followUpChildName(undefined)).toBe('—')
+  it('falls back to an em dash when patient is missing', () => {
+    expect(followUpPatientName(null)).toBe('—')
+    expect(followUpPatientName(undefined)).toBe('—')
   })
 })

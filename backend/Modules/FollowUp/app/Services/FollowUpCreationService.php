@@ -81,12 +81,12 @@ final class FollowUpCreationService
             return;
         }
 
-        // forceFill, NOT create(): child_id/screening_id/follow_up_type_id/
+        // forceFill, NOT create(): patient_id/screening_id/follow_up_type_id/
         // follow_up_status_id are deliberately excluded from $fillable
         // (REQ-FUP-006) so mass-assignment can never forge them.
         $followUp = new FollowUp;
         $followUp->forceFill([
-            'child_id' => $screening->child_id,
+            'patient_id' => $screening->patient_id,
             'screening_id' => $screening->id,
             'follow_up_type_id' => $followUpTypeId,
             'follow_up_status_id' => self::deriveStatusId($dueDate),

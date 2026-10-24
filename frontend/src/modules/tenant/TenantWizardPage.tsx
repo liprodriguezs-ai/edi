@@ -30,9 +30,6 @@ export const TenantWizardPage = () => {
   const navigate = useNavigate()
   const [currentStep, setCurrentStep] = useState(0)
   const [createdTenant, setCreatedTenant] = useState<ITenant | null>(null)
-  // El paso 1 puede quedar bloqueado por su propia combinación de plan/modo de
-  // provisión (plan a medida + pago manual). El form lo reporta.
-  const [canSubmitTenant, setCanSubmitTenant] = useState(true)
 
   const isSavingTenant = useTenantStore((s) => s.isSaving)
   const isSavingUser = useUserStore((s) => s.isSaving)
@@ -129,11 +126,7 @@ export const TenantWizardPage = () => {
       {/* Step Content */}
       <Panel as='div' className='mx-auto max-w-2xl'>
         {currentStep === 0 && (
-          <TenantProvisionForm
-            formId={TENANT_FORM_ID}
-            onSuccess={handleTenantSuccess}
-            onCanSubmitChange={setCanSubmitTenant}
-          />
+          <TenantProvisionForm formId={TENANT_FORM_ID} onSuccess={handleTenantSuccess} />
         )}
 
         {currentStep === 1 && accountOwnerRoleId && (
@@ -147,9 +140,7 @@ export const TenantWizardPage = () => {
           />
         )}
 
-        {currentStep === 1 && !accountOwnerRoleId && (
-          <InlineLoading name='tenant-wizard-roles' />
-        )}
+        {currentStep === 1 && !accountOwnerRoleId && <InlineLoading name='tenant-wizard-roles' />}
       </Panel>
 
       {/* Footer Actions */}
@@ -164,11 +155,7 @@ export const TenantWizardPage = () => {
             >
               Cancelar
             </Button>
-            <Button
-              type='submit'
-              form={TENANT_FORM_ID}
-              disabled={isSavingTenant || !canSubmitTenant}
-            >
+            <Button type='submit' form={TENANT_FORM_ID} disabled={isSavingTenant}>
               {isSavingTenant ? 'Creando tenant...' : 'Siguiente'}
             </Button>
           </>

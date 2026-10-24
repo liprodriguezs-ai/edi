@@ -1,4 +1,4 @@
-import { childFullName } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
 import type { IAppointment } from '@/modules/appointment/schema'
 import type { AgendaView } from '@/modules/appointment/utils/agendaView'
 import { appointmentStatusKey, isActiveOnAgenda } from '@/modules/appointment/utils/appointmentStatus'
@@ -6,7 +6,16 @@ import { instantToTenantWallDate, tenantNowWallDate, wallClock } from '@/shared/
 import { format, getDay, parse, startOfWeek } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { useCallback, useMemo } from 'react'
-import { Calendar, dateFnsLocalizer, type Formats, type Messages, type SlotInfo } from 'react-big-calendar'
+import {
+  Calendar,
+  dateFnsLocalizer,
+  type Components,
+  type EventProps,
+  type Formats,
+  type Messages,
+  type ResourceHeaderProps,
+  type SlotInfo,
+} from 'react-big-calendar'
 import withDragAndDropExport, { type EventInteractionArgs } from 'react-big-calendar/lib/addons/dragAndDrop'
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
@@ -97,6 +106,42 @@ const FORMATS: Formats = {
     `${loc?.format(start, "d 'de' MMM", culture) ?? ''} – ${loc?.format(end, "d 'de' MMM yyyy", culture) ?? ''}`,
 }
 
+/** Iniciales para el avatar del profesional ("Dra. Lorena Ramírez" → "LR"). */
+function initials(name: string): string {
+  const words = name
+    .split(/\s+/)
+    .filter((word) => word.length > 0 && !word.endsWith('.'))
+  const letters = words.length >= 2 ? [words[0], words[words.length - 1]] : words.slice(0, 1)
+  return letters.map((word) => word.charAt(0).toUpperCase()).join('') || '?'
+}
+
+function eventTime(date: Date): string {
+  return format(date, 'HH:mm')
+}
+
+/** Cita en las vistas de día y semana: paciente, hora y tipo. */
+function TimeGridEvent({ event }: EventProps<AgendaEvent>) {
+  const type = event.appointment.appointment_type?.name
+  return (
+    <div className="agenda-event__body">
+      <span className="agenda-event__title">{event.title}</span>
+      <span className="agenda-event__meta">
+        <span className="tabular-nums">{eventTime(event.start)}</span>
+        {type ? ` · ${type}` : ''}
+      </span>
+    </div>
+  )
+}
+
+/** Cita en el mes: una línea con la hora y el paciente. */
+function MonthEvent({ event }: EventProps<AgendaEvent>) {
+  return (
+    <span className="agenda-event__month">
+      <span className="tabular-nums">{eventTime(event.start)}</span> {event.title}
+    </span>
+  )
+}
+
 const VISIBLE_START = wallClock(7)
 const VISIBLE_END = wallClock(20)
 const SCROLL_TO = wallClock(8)
@@ -125,7 +170,7 @@ export function AgendaCalendar({
     () =>
       appointments.filter(isActiveOnAgenda).map((appointment) => ({
         id: appointment.id,
-        title: appointment.child ? childFullName(appointment.child) : 'Niño sin nombre',
+        title: appointment.patient ? patientFullName(appointment.patient) : 'Paciente sin nombre',
         start: instantToTenantWallDate(appointment.starts_at, timeZone),
         end: instantToTenantWallDate(appointment.ends_at, timeZone),
         resourceId: appointment.practitioner_id ?? UNASSIGNED_RESOURCE,
@@ -181,6 +226,35 @@ export function AgendaCalendar({
     []
   )
 
+  // Citas por profesional en el día a la vista, para el encabezado de cada columna.
+  const countByResource = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const event of events) counts.set(event.resourceId, (counts.get(event.resourceId) ?? 0) + 1)
+    return counts
+  }, [events])
+
+  const components = useMemo<Components<AgendaEvent, AgendaResource>>(
+    () => ({
+      event: TimeGridEvent,
+      month: { event: MonthEvent },
+      resourceHeader: ({ label, resource }: ResourceHeaderProps<AgendaResource>) => {
+        const count = countByResource.get(resource.id) ?? 0
+        return (
+          <div className="agenda-resource">
+            <span className="agenda-resource__avatar" aria-hidden>
+              {initials(String(label))}
+            </span>
+            <span className="agenda-resource__text">
+              <span className="agenda-resource__name">{label}</span>
+              <span className="agenda-resource__count">{count === 1 ? '1 cita' : `${count} citas`}</span>
+            </span>
+          </div>
+        )
+      },
+    }),
+    [countByResource]
+  )
+
   return (
     <div className="agenda-calendar">
       <DragAndDropCalendar
@@ -212,6 +286,7 @@ export function AgendaCalendar({
         resizable={false}
         onEventDrop={handleEventDrop}
         eventPropGetter={eventPropGetter}
+        components={components}
         dayLayoutAlgorithm="no-overlap"
         popup
       />

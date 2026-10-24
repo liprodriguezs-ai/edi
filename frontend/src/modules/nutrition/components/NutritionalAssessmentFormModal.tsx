@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { NutritionalStatusBadge } from '@/modules/nutrition/components/NutritionalStatusBadge'
@@ -24,7 +24,7 @@ import { useForm, useWatch } from 'react-hook-form'
 
 interface NutritionalAssessmentFormModalProps {
   isOpen: boolean
-  childId: string
+  patientId: string
   onClose: () => void
 }
 
@@ -47,7 +47,7 @@ export function NutritionalAssessmentFormModal(props: NutritionalAssessmentFormM
   return <NutritionalAssessmentFormSheet {...props} />
 }
 
-function NutritionalAssessmentFormSheet({ childId, onClose }: NutritionalAssessmentFormModalProps) {
+function NutritionalAssessmentFormSheet({ patientId, onClose }: NutritionalAssessmentFormModalProps) {
   const queryClient = useQueryClient()
   const [isSaving, setIsSaving] = useState(false)
 
@@ -63,7 +63,7 @@ function NutritionalAssessmentFormSheet({ childId, onClose }: NutritionalAssessm
 
   const [measuredOn, weightKg, heightCm] = useWatch({ control, name: ['measured_on', 'weight_kg', 'height_cm'] })
   const preview = useNutritionalClassifyPreview({
-    childId,
+    patientId,
     measuredOn,
     weightGrams: toMinorUnits(weightKg, 0.5, 40, kgToGrams),
     heightMm: toMinorUnits(heightCm, 35, 140, cmToMillimetres),
@@ -72,8 +72,8 @@ function NutritionalAssessmentFormSheet({ childId, onClose }: NutritionalAssessm
   const doSubmit = handleSubmit(async (values) => {
     setIsSaving(true)
     try {
-      await NutritionalAssessmentResource.create(toNutritionalAssessmentPayload(childId, values))
-      await queryClient.invalidateQueries({ queryKey: nutritionQueryKeys.child(childId) })
+      await NutritionalAssessmentResource.create(toNutritionalAssessmentPayload(patientId, values))
+      await queryClient.invalidateQueries({ queryKey: nutritionQueryKeys.patient(patientId) })
       toast.success('Medición registrada')
       onClose()
     } catch (err) {
@@ -113,7 +113,7 @@ function NutritionalAssessmentFormSheet({ childId, onClose }: NutritionalAssessm
       >
         <RequiredFieldsLegend />
         <FieldGroup>
-          <div className="grid grid-cols-12 gap-4">
+          <FieldGrid>
             <Field className="col-span-12">
               <FieldLabel htmlFor="nutrition-measured_on" required>
                 Fecha de medición
@@ -127,7 +127,7 @@ function NutritionalAssessmentFormSheet({ childId, onClose }: NutritionalAssessm
               />
               <FieldError>{errors.measured_on?.message}</FieldError>
             </Field>
-            <Field className="col-span-12 sm:col-span-6">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="nutrition-weight_kg">Peso (kg)</FieldLabel>
               <Input
                 id="nutrition-weight_kg"
@@ -142,7 +142,7 @@ function NutritionalAssessmentFormSheet({ childId, onClose }: NutritionalAssessm
               />
               <FieldError>{errors.weight_kg?.message}</FieldError>
             </Field>
-            <Field className="col-span-12 sm:col-span-6">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="nutrition-height_cm">Talla (cm)</FieldLabel>
               <Input
                 id="nutrition-height_cm"
@@ -161,7 +161,7 @@ function NutritionalAssessmentFormSheet({ childId, onClose }: NutritionalAssessm
               <FieldLabel htmlFor="nutrition-notes">Notas</FieldLabel>
               <Textarea id="nutrition-notes" rows={3} disabled={isSaving} {...register('notes')} />
             </Field>
-          </div>
+          </FieldGrid>
         </FieldGroup>
 
         <section className="mt-6 space-y-3 border border-border p-4" aria-live="polite">
@@ -189,7 +189,7 @@ function PreviewBody({ preview }: { preview: ReturnType<typeof useNutritionalCla
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">Edad a la medición: {preview.data.age_months} meses</p>
+      <p className="text-xs text-muted-foreground">Edad a la medición: {preview.data.age_label}</p>
       {rows.map((row) => (
         <div key={row.label} className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm">{row.label}</span>

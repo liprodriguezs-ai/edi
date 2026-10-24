@@ -34,3 +34,5 @@ out/
 
 # Agent memory lives at the SUPERPROJECT root (../.claude/agent-memory) — never in this submodule
 .claude/agent-memory/
+# Local AI runtime state
+.atl/

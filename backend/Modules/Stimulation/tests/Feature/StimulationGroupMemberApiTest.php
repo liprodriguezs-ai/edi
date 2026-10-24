@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Stimulation\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\ChildRecord\Models\Child;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Stimulation\Models\AttendancePaymentStatus;
 use Modules\Stimulation\Models\StimulationGroup;
 use Modules\Stimulation\Models\StimulationGroupMember;
@@ -43,14 +43,14 @@ final class StimulationGroupMemberApiTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
 
-        [$group, $child] = $this->inTenant($tenant, fn () => [
+        [$group, $patient] = $this->inTenant($tenant, fn () => [
             StimulationGroup::factory()->create(),
-            Child::factory()->create(),
+            Patient::factory()->create(),
         ]);
 
         $payload = [
             'stimulation_group_id' => $group->id,
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'default_attendance_payment_status_id' => AttendancePaymentStatus::UNPAID,
         ];
 
@@ -62,7 +62,7 @@ final class StimulationGroupMemberApiTest extends TestCase
             ->postJson('/api/stimulation_group_member', $payload)
             ->assertStatus(422);
 
-        $member = $this->inTenant($tenant, fn () => StimulationGroupMember::where('child_id', $child->id)->firstOrFail());
+        $member = $this->inTenant($tenant, fn () => StimulationGroupMember::where('patient_id', $patient->id)->firstOrFail());
         $this->tenantRequest($token, $tenant)
             ->deleteJson('/api/stimulation_group_member/'.$member->id)
             ->assertStatus(200);
@@ -72,16 +72,16 @@ final class StimulationGroupMemberApiTest extends TestCase
             ->assertCreated();
     }
 
-    public function test_cross_tenant_child_rejected(): void
+    public function test_cross_tenant_patient_rejected(): void
     {
         [$tenantA, $tokenA, $tenantB] = $this->twoTenants();
         $group = $this->inTenant($tenantA, fn () => StimulationGroup::factory()->create());
-        $otherChild = $this->inTenant($tenantB, fn () => Child::factory()->create());
+        $otherPatient = $this->inTenant($tenantB, fn () => Patient::factory()->create());
 
         $this->tenantRequest($tokenA, $tenantA)
             ->postJson('/api/stimulation_group_member', [
                 'stimulation_group_id' => $group->id,
-                'child_id' => $otherChild->id,
+                'patient_id' => $otherPatient->id,
                 'default_attendance_payment_status_id' => AttendancePaymentStatus::UNPAID,
             ])
             ->assertStatus(422);
@@ -93,15 +93,15 @@ final class StimulationGroupMemberApiTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
 
-        [$group, $child] = $this->inTenant($tenant, fn () => [
+        [$group, $patient] = $this->inTenant($tenant, fn () => [
             StimulationGroup::factory()->create(['is_active' => false]),
-            Child::factory()->create(),
+            Patient::factory()->create(),
         ]);
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_group_member', [
                 'stimulation_group_id' => $group->id,
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'default_attendance_payment_status_id' => AttendancePaymentStatus::UNPAID,
             ])
             ->assertStatus(422);

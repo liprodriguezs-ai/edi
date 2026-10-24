@@ -24,7 +24,7 @@ return new class extends Migration
             $table->date('period_start')->comment('First day of the aggregated calendar month');
             $table->integer('screenings_applied')->default(0)->comment('Counted set size: non-invalidated screenings with a result in the period');
             $table->integer('screenings_completed')->default(0)->comment('Sub-count with status completed');
-            $table->integer('children_screened')->default(0)->comment('Distinct children in the counted set');
+            $table->integer('patients_screened')->default(0)->comment('Distinct patients in the counted set');
             $table->integer('result_green_count')->default(0)->comment('Global semaphore green count');
             $table->integer('result_yellow_count')->default(0)->comment('Global semaphore yellow count');
             $table->integer('result_red_count')->default(0)->comment('Global semaphore red count');

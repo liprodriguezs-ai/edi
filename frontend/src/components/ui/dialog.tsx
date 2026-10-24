@@ -69,7 +69,7 @@ function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             aria-label="Cerrar"
-            className="ring-offset-background focus-visible:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
+            className="ring-offset-background focus-visible:ring-ring data-[state=open]:text-muted-foreground absolute top-1 right-1 grid size-11 place-items-center rounded-xs transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
           >
             <XIcon aria-hidden />
             <span className="sr-only">Cerrar</span>

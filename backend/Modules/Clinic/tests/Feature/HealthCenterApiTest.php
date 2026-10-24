@@ -90,12 +90,16 @@ final class HealthCenterApiTest extends TestCase
         $token = $user->createToken('test', ['*'])->plainTextToken;
         $municipality = $this->makeMunicipality();
 
-        $tenant->run(function () use ($municipality): void {
+        // Legacy organizations may still hold more than one center: editing one
+        // to reuse another's CLUES (case-insensitively) is rejected.
+        $other = $tenant->run(function () use ($municipality): HealthCenter {
             HealthCenter::factory()->create(['clues_code' => 'DFSSA003962', 'municipality_id' => $municipality->id]);
+
+            return HealthCenter::factory()->create(['municipality_id' => $municipality->id]);
         });
 
         $this->tenantRequest($token, $tenant)
-            ->postJson('/api/health_center', [
+            ->patchJson('/api/health_center/'.$other->id, [
                 'name' => 'Otro centro',
                 'clues_code' => 'dfssa003962',
                 'municipality_id' => $municipality->id,

@@ -10,7 +10,7 @@ use Modules\Appointment\Models\Appointment;
 use Modules\Appointment\Models\AppointmentStatus;
 use Modules\Appointment\Models\AppointmentType;
 use Modules\Appointment\Tests\Support\WithAppointmentFixtures;
-use Modules\ChildRecord\Models\Visit;
+use Modules\PatientRecord\Models\Visit;
 use Tests\TestCase;
 
 /**
@@ -24,8 +24,8 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_confirm_arrive_and_start_creates_the_visit_with_its_folio(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(0, 23, 0)));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(0, 23, 0)));
         $api = fn () => $this->tenantRequest($token, $tenant);
 
         $api()->postJson("/api/appointment/{$appointment->id}/confirm")->assertOk()
@@ -44,7 +44,7 @@ final class AppointmentLifecycleTest extends TestCase
 
         $visit = $this->inTenant($tenant, fn () => Visit::findOrFail($visitId));
         $this->assertMatchesRegularExpression('/^V-\d{4}-\d{6}$/', $visit->receipt_number);
-        $this->assertSame($fx['child']->id, $visit->child_id);
+        $this->assertSame($fx['patient']->id, $visit->patient_id);
         $this->assertSame($fx['practitioner']->id, $visit->practitioner_id);
         $this->assertSame($appointment->health_center_id, $visit->health_center_id);
         $this->assertSame($this->clinicToday(), $visit->visit_date->toDateString());
@@ -57,8 +57,8 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_start_without_front_desk_arrival_stamps_arrival_too(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(0, 23, 0)));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(0, 23, 0)));
 
         $started = $this->tenantRequest($token, $tenant)->postJson("/api/appointment/{$appointment->id}/start")->assertOk();
 
@@ -69,8 +69,8 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_arrival_and_start_are_only_allowed_on_the_appointment_day(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $nextWeek = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(7, 10)));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $nextWeek = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(7, 10)));
 
         $this->tenantRequest($token, $tenant)->postJson("/api/appointment/{$nextWeek->id}/arrive")
             ->assertStatus(409)->assertJsonPath('code', 'INVALID_STATUS_TRANSITION');
@@ -83,8 +83,8 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_cancel_requires_a_reason_and_freezes_the_appointment(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(1, 10)));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(1, 10)));
         $api = fn () => $this->tenantRequest($token, $tenant);
 
         $api()->postJson("/api/appointment/{$appointment->id}/cancel", [])->assertStatus(422);
@@ -102,12 +102,12 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_reschedule_moves_the_slot_and_resets_confirmation(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
         $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment(
-            $fx['child'], $fx['practitioner'], $this->clinicTime(1, 10),
+            $fx['patient'], $fx['practitioner'], $this->clinicTime(1, 10),
             ['appointment_status_id' => AppointmentStatus::CONFIRMED, 'confirmed_at' => now()],
         ));
-        $blocker = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(2, 9)));
+        $blocker = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(2, 9)));
         $api = fn () => $this->tenantRequest($token, $tenant);
 
         $api()->postJson("/api/appointment/{$appointment->id}/reschedule", ['starts_at' => $this->clinicTime(-1, 9)])
@@ -129,11 +129,11 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_walk_in_is_born_arrived_and_never_blocks_the_agenda(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], now()->addMinutes(5)->toIso8601String()));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], now()->addMinutes(5)->toIso8601String()));
 
         $walkIn = $this->tenantRequest($token, $tenant)->postJson('/api/appointment/walk_in', [
-            'child_id' => $fx['child']->id,
+            'patient_id' => $fx['patient']->id,
             'practitioner_id' => $fx['practitioner']->id,
             'appointment_type_id' => AppointmentType::SCREENING,
         ])->assertCreated()
@@ -146,9 +146,9 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_no_show_only_after_the_start_time(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $future = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(1, 10)));
-        $past = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], now()->subHours(2)->toIso8601String()));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $future = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(1, 10)));
+        $past = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], now()->subHours(2)->toIso8601String()));
 
         $this->tenantRequest($token, $tenant)->postJson("/api/appointment/{$future->id}/no_show")
             ->assertStatus(409)->assertJsonPath('code', 'INVALID_STATUS_TRANSITION');
@@ -160,17 +160,17 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_bulk_no_show_closes_the_days_unarrived_appointments_only(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
         $yesterday = Carbon::now($this->clinicTimezone)->subDay();
 
         $ids = $this->inTenant($tenant, function () use ($fx, $yesterday): array {
             $at = fn (int $h) => $yesterday->copy()->setTime($h, 0)->toIso8601String();
 
             return [
-                'missed' => $this->makeAppointment($fx['child'], $fx['practitioner'], $at(9))->id,
-                'confirmedMissed' => $this->makeAppointment($fx['child'], $fx['practitioner'], $at(10), ['appointment_status_id' => AppointmentStatus::CONFIRMED])->id,
-                'arrived' => $this->makeAppointment($fx['child'], $fx['practitioner'], $at(11), ['appointment_status_id' => AppointmentStatus::ARRIVED, 'arrived_at' => now()])->id,
-                'otherDay' => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(1, 10))->id,
+                'missed' => $this->makeAppointment($fx['patient'], $fx['practitioner'], $at(9))->id,
+                'confirmedMissed' => $this->makeAppointment($fx['patient'], $fx['practitioner'], $at(10), ['appointment_status_id' => AppointmentStatus::CONFIRMED])->id,
+                'arrived' => $this->makeAppointment($fx['patient'], $fx['practitioner'], $at(11), ['appointment_status_id' => AppointmentStatus::ARRIVED, 'arrived_at' => now()])->id,
+                'otherDay' => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(1, 10))->id,
             ];
         });
 
@@ -188,9 +188,9 @@ final class AppointmentLifecycleTest extends TestCase
     public function test_reschedule_to_another_practitioner_moves_the_health_center_too(): void
     {
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $other = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner()['practitioner']);
-        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(1, 10)));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $other = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner()['practitioner']);
+        $appointment = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(1, 10)));
 
         $this->tenantRequest($token, $tenant)->postJson("/api/appointment/{$appointment->id}/reschedule", [
             'starts_at' => $this->clinicTime(2, 10),

@@ -29,10 +29,12 @@ export interface INutritionalStatusRef {
 }
 
 export interface INutritionalAssessment extends IEntity {
-  child_id: string
+  patient_id: string
   screening_id: string | null
   measured_on: string
   age_months: number
+  /** Edad a la medición en años, meses y días, ya formateada por la API. */
+  age_label: string
   weight_grams: number | null
   height_mm: number | null
   notes: string | null
@@ -44,6 +46,7 @@ export interface INutritionalAssessment extends IEntity {
 /** GET /nutritional_assessment/classify — vista previa calculada por el servidor. */
 export interface INutritionalClassification {
   age_months: number
+  age_label: string
   weight_for_height_status: INutritionalStatusRef | null
   weight_for_age_status: INutritionalStatusRef | null
   height_for_age_status: INutritionalStatusRef | null
@@ -51,7 +54,7 @@ export interface INutritionalClassification {
 
 /** Cuerpo que viaja al API: medidas en unidades menores (g / mm). */
 export interface NutritionalAssessmentPayload {
-  child_id: string
+  patient_id: string
   measured_on: string
   weight_grams: number | null
   height_mm: number | null
@@ -84,12 +87,12 @@ const measureOrNull = (value: string, convert: (_n: number) => number): number |
   value.trim() === '' ? null : convert(Number(value))
 
 export function toNutritionalAssessmentPayload(
-  childId: string,
+  patientId: string,
   values: NutritionalAssessmentFormValues
 ): NutritionalAssessmentPayload {
   const notes = values.notes?.trim() ?? ''
   return {
-    child_id: childId,
+    patient_id: patientId,
     measured_on: values.measured_on,
     weight_grams: measureOrNull(values.weight_kg, kgToGrams),
     height_mm: measureOrNull(values.height_cm, cmToMillimetres),

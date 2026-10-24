@@ -33,7 +33,7 @@ final class ScreeningScoreTest extends TestCase
 
     private function createScreening(string $token, $tenant, int $ageDays = 570): string
     {
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit($ageDays));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit($ageDays));
 
         return $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

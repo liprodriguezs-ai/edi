@@ -19,7 +19,7 @@ class StimulationSessionMovementFactory extends Factory
     {
         return [
             'session_id' => StimulationSession::factory(),
-            'body_zone_id' => BodyZone::factory(),
+            'body_zone_id' => BodyZone::NECK,
             'massage_movement_id' => MassageMovement::factory(),
         ];
     }

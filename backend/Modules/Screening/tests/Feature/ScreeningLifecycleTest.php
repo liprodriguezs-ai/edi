@@ -36,7 +36,7 @@ final class ScreeningLifecycleTest extends TestCase
     private function scoredScreening(string $token, $tenant): string
     {
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
             ->assertCreated()
@@ -56,7 +56,7 @@ final class ScreeningLifecycleTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $draftId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
             ->assertCreated()

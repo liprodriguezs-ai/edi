@@ -32,7 +32,7 @@ final class NominalReportTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $response = $this->tenantRequest($token, $tenant)
@@ -49,8 +49,8 @@ final class NominalReportTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fxRed = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
-        $fxGreen = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fxRed = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxGreen = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fxRed['visit'], $this->g10RedAnswers($version));
         $this->applyAndComplete($token, $tenant, $fxGreen['visit'], $this->g10GreenAnswers($version));
 
@@ -71,7 +71,7 @@ final class NominalReportTest extends TestCase
         [$tenant, $adminToken] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($adminToken, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $indicatorOnlyToken = $this->tokenWithOnly($tenant, ['read.screening_indicator']);

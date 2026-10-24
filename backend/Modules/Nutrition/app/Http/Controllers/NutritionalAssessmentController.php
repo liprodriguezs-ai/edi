@@ -6,12 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
-use Modules\ChildRecord\Models\Child;
 use Modules\Nutrition\Http\Requests\NutritionalAssessmentClassifyRequest;
 use Modules\Nutrition\Http\Requests\NutritionalAssessmentCreateRequest;
 use Modules\Nutrition\Http\Requests\NutritionalAssessmentUpdateRequest;
 use Modules\Nutrition\Models\NutritionalAssessment;
 use Modules\Nutrition\Services\NutritionalAssessmentService;
+use Modules\PatientRecord\Models\Patient;
 use Orion\Http\Requests\Request;
 use QCH\Core\Http\Controllers\Controller;
 
@@ -32,17 +32,18 @@ class NutritionalAssessmentController extends Controller
 
     public function includes(): array
     {
-        return ['child', 'screening', 'weight_for_height_status', 'weight_for_age_status', 'height_for_age_status'];
+        return ['patient', 'screening', 'weight_for_height_status', 'weight_for_age_status', 'height_for_age_status'];
     }
 
     public function alwaysIncludes(): array
     {
-        return ['weight_for_height_status', 'weight_for_age_status', 'height_for_age_status'];
+        // `patient` feeds the age_label accessor (birth_date) without an N+1.
+        return ['patient', 'weight_for_height_status', 'weight_for_age_status', 'height_for_age_status'];
     }
 
     public function filterableBy(): array
     {
-        return ['child_id', 'screening_id', 'measured_on'];
+        return ['patient_id', 'screening_id', 'measured_on'];
     }
 
     public function sortableBy(): array
@@ -53,11 +54,11 @@ class NutritionalAssessmentController extends Controller
     protected function performStore(Request $request, Model $entity, array $attributes): void
     {
         $validated = app(NutritionalAssessmentCreateRequest::class)->validated();
-        $child = Child::findOrFail($validated['child_id']);
+        $patient = Patient::findOrFail($validated['patient_id']);
 
         app(NutritionalAssessmentService::class)->fill(
             $entity,
-            $child,
+            $patient,
             $validated['measured_on'],
             $validated['weight_grams'] ?? null,
             $validated['height_mm'] ?? null,
@@ -78,7 +79,7 @@ class NutritionalAssessmentController extends Controller
         } else {
             app(NutritionalAssessmentService::class)->fill(
                 $entity,
-                $entity->child()->firstOrFail(),
+                $entity->patient()->firstOrFail(),
                 $validated['measured_on'] ?? $entity->measured_on->toDateString(),
                 Arr::exists($validated, 'weight_grams') ? $validated['weight_grams'] : $entity->weight_grams,
                 Arr::exists($validated, 'height_mm') ? $validated['height_mm'] : $entity->height_mm,
@@ -107,11 +108,11 @@ class NutritionalAssessmentController extends Controller
     public function classify(NutritionalAssessmentClassifyRequest $request, NutritionalAssessmentService $service): JsonResponse
     {
         $validated = $request->validated();
-        $child = Child::findOrFail($validated['child_id']);
+        $patient = Patient::findOrFail($validated['patient_id']);
 
         return response()->json([
             'data' => $service->preview(
-                $child,
+                $patient,
                 $validated['measured_on'],
                 isset($validated['weight_grams']) ? (int) $validated['weight_grams'] : null,
                 isset($validated['height_mm']) ? (int) $validated['height_mm'] : null,

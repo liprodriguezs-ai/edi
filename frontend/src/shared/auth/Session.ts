@@ -64,12 +64,20 @@ export interface SubscriptionState {
   trial_days_left?: number | null
 }
 
+/** Super admin que está usando la app como otro usuario (impersonación). */
+export interface SessionImpersonator {
+  id: string
+  name: string
+  email: string
+}
+
 export interface SessionProfile {
   user: SessionUser
   abilities: string[]
   roles: ERoleUserSlug[]
-  company?: Record<string, unknown> | null
   country?: Record<string, unknown> | null
   tenant?: SessionTenant | null
   subscription?: SubscriptionState | null
+  /** Presente sólo cuando la sesión es una impersonación; null en una sesión normal. */
+  impersonator?: SessionImpersonator | null
 }

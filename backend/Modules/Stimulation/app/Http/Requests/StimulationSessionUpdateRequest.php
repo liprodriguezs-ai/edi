@@ -15,11 +15,11 @@ class StimulationSessionUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'child_id' => [
+            'patient_id' => [
                 'sometimes',
                 'nullable',
                 'uuid',
-                Rule::exists('child', 'id')->where('tenant_id', tenant('id')),
+                Rule::exists('patient', 'id')->where('tenant_id', tenant('id')),
             ],
             'stimulation_group_id' => [
                 'sometimes',
@@ -33,7 +33,7 @@ class StimulationSessionUpdateRequest extends FormRequest
                 'uuid',
                 Rule::exists('visit', 'id')
                     ->where('tenant_id', tenant('id'))
-                    ->where('child_id', $this->input('child_id')),
+                    ->where('patient_id', $this->input('patient_id')),
             ],
             'session_date' => ['sometimes', 'date', 'before_or_equal:'.TenantTime::today()],
             'practitioner_id' => [
@@ -67,7 +67,7 @@ class StimulationSessionUpdateRequest extends FormRequest
             'movements.*.body_zone_id' => [
                 'required',
                 'uuid',
-                Rule::exists('body_zone', 'id')->where('tenant_id', tenant('id')),
+                Rule::exists('body_zone', 'id'),
             ],
             'movements.*.massage_movement_id' => [
                 'required',
@@ -79,7 +79,7 @@ class StimulationSessionUpdateRequest extends FormRequest
             'relaxation_zones.*.body_zone_id' => [
                 'required',
                 'uuid',
-                Rule::exists('body_zone', 'id')->where('tenant_id', tenant('id')),
+                Rule::exists('body_zone', 'id'),
             ],
         ];
     }
@@ -91,12 +91,12 @@ class StimulationSessionUpdateRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            if ($this->has('child_id') || $this->has('stimulation_group_id')) {
-                $hasChild = filled($this->input('child_id'));
+            if ($this->has('patient_id') || $this->has('stimulation_group_id')) {
+                $hasPatient = filled($this->input('patient_id'));
                 $hasGroup = filled($this->input('stimulation_group_id'));
 
-                if ($hasChild === $hasGroup) {
-                    $validator->errors()->add('child_id', 'Debes indicar exactamente un sujeto: niño o grupo.');
+                if ($hasPatient === $hasGroup) {
+                    $validator->errors()->add('patient_id', 'Debes indicar exactamente un sujeto: paciente o grupo.');
                 }
             }
 

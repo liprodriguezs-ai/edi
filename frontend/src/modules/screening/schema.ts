@@ -58,7 +58,7 @@ export interface IAgeGroupRef extends IEntity {
 }
 
 /**
- * How the applied group was selected (S2): `age` = resolved from the child's age
+ * How the applied group was selected (S2): `age` = resolved from the patient's age
  * (incl. corrected-age substitution); `chosen` = picked by the evaluator
  * ("Prueba EDI a elección").
  */
@@ -205,7 +205,7 @@ export interface IScreeningScoreRun extends IEntity {
 
 export interface IConfirmatoryTest extends IEntity {
   screening_id: string
-  child_id: string
+  patient_id: string
   test_name: string
   applied_at: string | null
   confirmatory_test_result_id: string | null
@@ -215,7 +215,7 @@ export interface IConfirmatoryTest extends IEntity {
 
 export interface IScreening extends IEntity {
   visit_id: string
-  child_id: string
+  patient_id: string
   instrument_version_id: string
   age_group_id: string
   applied_age_group_id: string
@@ -249,13 +249,13 @@ export interface IScreening extends IEntity {
     health_center?: { id: string; name: string } | null
     practitioner?: { id: string; user?: { id: string; name?: string } | null } | null
   } | null
-  child?: {
+  patient?: {
     id: string
     first_name: string
     last_name_paternal: string
     last_name_maternal?: string | null
     // curp is optional: present when the nominal listing (edi-reports-and-indicators)
-    // requests the `child` relation, not sent by every screening consumer.
+    // requests the `patient` relation, not sent by every screening consumer.
     curp?: string | null
     sex?: { id: string; name: string } | null
   } | null

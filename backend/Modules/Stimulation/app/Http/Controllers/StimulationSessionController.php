@@ -19,7 +19,7 @@ class StimulationSessionController extends Controller
     public function includes(): array
     {
         return [
-            'child',
+            'patient',
             'stimulation_group',
             'visit',
             'practitioner',
@@ -38,7 +38,7 @@ class StimulationSessionController extends Controller
 
     public function filterableBy(): array
     {
-        return ['child_id', 'stimulation_group_id', 'practitioner_id', 'session_date'];
+        return ['patient_id', 'stimulation_group_id', 'practitioner_id', 'session_date'];
     }
 
     protected function performStore(Request $request, Model $entity, array $attributes): void

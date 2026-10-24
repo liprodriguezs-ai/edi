@@ -19,7 +19,7 @@ interface AppointmentRowActionProps {
 /**
  * The one action of an appointment row: "Iniciar atención" when the server will
  * accept it now, otherwise "Ver cita", which opens every other transition.
- * Shared by the agenda list and the child record so both offer the same step.
+ * Shared by the agenda list and the patient record so both offer the same step.
  */
 export function AppointmentRowAction({
   appointment,

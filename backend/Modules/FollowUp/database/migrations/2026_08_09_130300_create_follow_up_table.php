@@ -22,7 +22,7 @@ return new class extends Migration
         Schema::create('follow_up', function (Blueprint $table) {
             $table->comment('Conduct derived from a screening result: reassessment, referral, or confirmatory-test tracking');
             BaseModel::columns($table, true);
-            $table->uuid('child_id')->index()->comment('FK to child (denormalized for the inbox and child history)');
+            $table->uuid('patient_id')->index()->comment('FK to patient (denormalized for the inbox and patient history)');
             $table->uuid('screening_id')->index()->comment('FK to the screening whose result mandated this conduct');
             $table->uuid('follow_up_type_id')->index()->comment('FK to central follow_up_type');
             $table->uuid('follow_up_status_id')->index()->comment('FK to central follow_up_status; service-derived, never client-writable');
@@ -39,7 +39,7 @@ return new class extends Migration
         );
 
         DB::statement(
-            'CREATE INDEX follow_up_tenant_child_idx ON follow_up (tenant_id, child_id)'
+            'CREATE INDEX follow_up_tenant_patient_idx ON follow_up (tenant_id, patient_id)'
         );
 
         DB::statement(
@@ -54,7 +54,7 @@ return new class extends Migration
     public function down(): void
     {
         DB::statement('DROP INDEX IF EXISTS follow_up_tenant_status_due_idx');
-        DB::statement('DROP INDEX IF EXISTS follow_up_tenant_child_idx');
+        DB::statement('DROP INDEX IF EXISTS follow_up_tenant_patient_idx');
         DB::statement('DROP INDEX IF EXISTS follow_up_screening_type_unique');
         Schema::dropIfExists('follow_up');
     }

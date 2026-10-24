@@ -3,7 +3,7 @@
 namespace Modules\Nutrition\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\ChildRecord\Models\Sex;
+use Modules\PatientRecord\Models\Sex;
 use QCH\Core\Models\BaseModel;
 
 /**

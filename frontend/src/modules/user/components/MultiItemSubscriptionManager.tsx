@@ -20,8 +20,6 @@ interface MultiItemSubscriptionManagerProps {
   isResuming: boolean
   /** Refresca la pantalla tras aplicar un cambio (recarga silenciosa + sesión). */
   onApplied: () => void | Promise<void>
-  /** Unidades activas de la organización: es lo que decide qué banda de plan le toca. */
-  unitCount: number
   /**
    * ¿Puede el usuario MODIFICAR la facturación? Sólo el dueño de la cuenta. Con
    * `false` la barra de gestión no se monta: el backend responde 403
@@ -38,8 +36,7 @@ interface MultiItemSubscriptionManagerProps {
  * monta condicionalmente, así el catálogo de planes carga LAZY (sólo al abrir).
  *
  * Ya no se agregan ni se quitan módulos: todo lo que ofrece la plataforma viene dentro
- * del plan, y el precio depende sólo de la banda de unidades. Cambiar de PLAN
- * (basico↔premium) se hace con "Cambiar plan": el backend aplica el prorrateo al acto
+ * del plan, y el precio es fijo por plan. Cambiar de PLAN se hace con "Cambiar plan": el backend aplica el prorrateo al acto
  * sin necesidad de un re-checkout.
  */
 export function MultiItemSubscriptionManager({
@@ -51,7 +48,6 @@ export function MultiItemSubscriptionManager({
   onResume,
   isResuming,
   onApplied,
-  unitCount,
   canManage,
 }: MultiItemSubscriptionManagerProps) {
   const [intervalOpen, setIntervalOpen] = useState(false)
@@ -125,7 +121,6 @@ export function MultiItemSubscriptionManager({
           isOpen
           currentPlanKey={planKey}
           currentInterval={multiItem.interval}
-          unitCount={unitCount}
           onClose={() => setChangePlanOpen(false)}
           onApplied={onApplied}
         />

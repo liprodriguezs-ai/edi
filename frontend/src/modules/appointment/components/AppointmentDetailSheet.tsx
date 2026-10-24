@@ -9,7 +9,7 @@ import {
   appointmentStatusTone,
   availableActions,
 } from '@/modules/appointment/utils/appointmentStatus'
-import { childFullName } from '@/modules/child/schema'
+import { patientFullName } from '@/modules/patient/schema'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { Modal } from '@/shared/components/Modal'
@@ -64,7 +64,7 @@ function AppointmentDetailBody({
   const isToday = day === tenantToday(timeZone)
   const hasStarted = !isInstantAtOrAfter(appointment.starts_at)
   const allowed = availableActions(appointment, isToday, hasStarted)
-  const childName = appointment.child ? childFullName(appointment.child) : 'Niño sin nombre'
+  const patientName = appointment.patient ? patientFullName(appointment.patient) : 'Paciente sin nombre'
   const practitionerName = appointment.practitioner?.user?.name ?? 'Sin profesional'
 
   const busy =
@@ -170,7 +170,7 @@ function AppointmentDetailBody({
     <Modal
       isOpen
       onClose={onClose}
-      title={childName}
+      title={patientName}
       description={
         <>
           {formatDateOnly(day)} · {formatTenantTime(appointment.starts_at, timeZone)}–
@@ -197,19 +197,19 @@ function AppointmentDetailBody({
             <DescriptionItem label="Folio" value={appointment.visit.receipt_number} mono />
           )}
           {appointment.cancellation_reason && (
-            <DescriptionItem label="Motivo" value={appointment.cancellation_reason} className="sm:col-span-2" />
+            <DescriptionItem label="Motivo" value={appointment.cancellation_reason} className="@lg:col-span-2" />
           )}
           {appointment.notes && (
             <DescriptionItem
               label="Notas"
               value={<span className="whitespace-pre-line">{appointment.notes}</span>}
-              className="sm:col-span-2"
+              className="@lg:col-span-2"
             />
           )}
         </DescriptionList>
 
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link className="text-[var(--b)] underline-offset-4 hover:underline" to={`/child/${appointment.child_id}`}>
+          <Link className="text-[var(--b)] underline-offset-4 hover:underline" to={`/patient/${appointment.patient_id}`}>
             Ver expediente
           </Link>
           {statusKey === 'fulfilled' && appointment.visit_id && appointment.appointment_type?.key === 'screening' && (
@@ -253,7 +253,7 @@ function AppointmentDetailBody({
       <ConfirmDialog
         isOpen={panel === 'cancel'}
         title="Cancelar cita"
-        description={`${childName} · ${formatDateOnly(day)}`}
+        description={`${patientName} · ${formatDateOnly(day)}`}
         confirmLabel="Cancelar cita"
         cancelLabel="Volver"
         destructive

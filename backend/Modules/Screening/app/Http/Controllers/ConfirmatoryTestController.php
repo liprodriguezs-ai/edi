@@ -25,12 +25,12 @@ class ConfirmatoryTestController extends Controller
 
     public function includes(): array
     {
-        return ['screening', 'child', 'confirmatory_test_result'];
+        return ['screening', 'patient', 'confirmatory_test_result'];
     }
 
     public function filterableBy(): array
     {
-        return ['screening_id', 'child_id'];
+        return ['screening_id', 'patient_id'];
     }
 
     public function alwaysIncludes(): array
@@ -49,7 +49,7 @@ class ConfirmatoryTestController extends Controller
             throw ScreeningDomainException::confirmatoryNotApplicable();
         }
 
-        $entity->forceFill([...$validated, 'child_id' => $screening->child_id]);
+        $entity->forceFill([...$validated, 'patient_id' => $screening->patient_id]);
         $entity->save();
     }
 

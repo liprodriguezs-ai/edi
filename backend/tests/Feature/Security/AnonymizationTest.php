@@ -24,7 +24,7 @@ use Tests\TestCase;
  * Admin-only: wipes the central PII (placeholder name, null email/phone), purges
  * the CURRENT tenant's user_profile, revokes every token and disables auth —
  * while PRESERVING the user row (same UUID) so the ledger and history keep their
- * referential integrity. Residents get 403, the last account owner of a organization
+ * referential integrity. Non-admin users get 403, the last account owner of a organization
  * can never be anonymized, and self-anonymization is rejected.
  */
 final class AnonymizationTest extends TestCase
@@ -60,7 +60,7 @@ final class AnonymizationTest extends TestCase
         SpatieRole::firstOrCreate(['name' => $role, 'guard_name' => 'api']);
 
         $user = User::withoutGlobalScopes()->create([
-            'name' => 'Vecino '.Str::random(5),
+            'name' => 'Usuario '.Str::random(5),
             'last_name' => 'Pérez',
             'email' => Str::random(10).'@test.com',
             'phone' => (string) random_int(5500000000, 5599999999),
@@ -125,25 +125,25 @@ final class AnonymizationTest extends TestCase
         return $admin->createToken('admin', ['update.user', 'read.user'])->plainTextToken;
     }
 
-    public function test_admin_anonymizes_a_resident_wiping_pii_and_preserving_the_ledger(): void
+    public function test_admin_anonymizes_an_assistant_wiping_pii_and_preserving_the_ledger(): void
     {
         $tenant = $this->makeTenant();
         $admin = $this->makeUser($tenant, Role::SLUG_ADMINISTRATOR);
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
 
-        $profile = $this->makeProfile($tenant, $resident);
-        $centerRow = $this->makeCenterRow($tenant, $resident);
-        $resident->createToken('mobile', ['*']);
+        $profile = $this->makeProfile($tenant, $staff);
+        $centerRow = $this->makeCenterRow($tenant, $staff);
+        $staff->createToken('mobile', ['*']);
 
         $this->request($this->adminToken($admin), $tenant)
-            ->postJson("/api/user/{$resident->id}/anonymize")
+            ->postJson("/api/user/{$staff->id}/anonymize")
             ->assertStatus(200)
-            ->assertJsonPath('data.id', $resident->id)
+            ->assertJsonPath('data.id', $staff->id)
             ->assertJsonPath('data.name', 'Usuario eliminado');
 
         // Central PII wiped; the row itself survives (same UUID, not soft-deleted).
         $this->assertDatabaseHas('user', [
-            'id' => $resident->id,
+            'id' => $staff->id,
             'name' => 'Usuario eliminado',
             'last_name' => null,
             'email' => null,
@@ -165,38 +165,38 @@ final class AnonymizationTest extends TestCase
         ]);
 
         // Every session revoked.
-        $this->assertSame(0, $resident->tokens()->count());
+        $this->assertSame(0, $staff->tokens()->count());
 
         // Ledger/history intact: rows that reference the user keep resolving.
         $this->assertDatabaseHas('notification_user', [
             'id' => $centerRow->id,
-            'user_id' => $resident->id,
+            'user_id' => $staff->id,
         ]);
 
         // The operation itself is audited, without PII payloads.
         $this->assertDatabaseHas('audits', [
             'event' => 'anonymized',
-            'auditable_id' => $resident->id,
+            'auditable_id' => $staff->id,
             'user_id' => $admin->id,
         ]);
     }
 
-    public function test_resident_cannot_anonymize_a_neighbour(): void
+    public function test_assistant_cannot_anonymize_a_colleague(): void
     {
         $tenant = $this->makeTenant();
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
-        $neighbour = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
+        $colleague = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
 
-        // Same self-service abilities a resident token actually carries.
-        $token = $resident->createToken('resident', ['read.user', 'update.user'])->plainTextToken;
+        // Same self-service abilities an assistant token actually carries.
+        $token = $staff->createToken('assistant', ['read.user', 'update.user'])->plainTextToken;
 
         $this->request($token, $tenant)
-            ->postJson("/api/user/{$neighbour->id}/anonymize")
+            ->postJson("/api/user/{$colleague->id}/anonymize")
             ->assertStatus(403);
 
         $this->assertDatabaseHas('user', [
-            'id' => $neighbour->id,
-            'email' => $neighbour->email,
+            'id' => $colleague->id,
+            'email' => $colleague->email,
         ]);
     }
 
@@ -255,7 +255,7 @@ final class AnonymizationTest extends TestCase
         $tenantA = $this->makeTenant('RTBF Organization A');
         $tenantB = $this->makeTenant('RTBF Organization B');
         $admin = $this->makeUser($tenantA, Role::SLUG_ADMINISTRATOR);
-        $foreign = $this->makeUser($tenantB, Role::SLUG_RESIDENT);
+        $foreign = $this->makeUser($tenantB, Role::SLUG_ASSISTANT);
 
         $this->request($this->adminToken($admin), $tenantA)
             ->postJson("/api/user/{$foreign->id}/anonymize")
@@ -270,8 +270,8 @@ final class AnonymizationTest extends TestCase
     public function test_anonymize_requires_authentication(): void
     {
         $tenant = $this->makeTenant();
-        $resident = $this->makeUser($tenant, Role::SLUG_RESIDENT);
+        $staff = $this->makeUser($tenant, Role::SLUG_ASSISTANT);
 
-        $this->postJson("/api/user/{$resident->id}/anonymize")->assertStatus(401);
+        $this->postJson("/api/user/{$staff->id}/anonymize")->assertStatus(401);
     }
 }

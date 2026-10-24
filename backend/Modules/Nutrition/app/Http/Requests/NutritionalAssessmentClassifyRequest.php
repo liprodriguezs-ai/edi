@@ -16,10 +16,10 @@ class NutritionalAssessmentClassifyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'child_id' => [
+            'patient_id' => [
                 'required',
                 'uuid',
-                Rule::exists('child', 'id')->where('tenant_id', tenant('id'))->whereNull('deleted_at'),
+                Rule::exists('patient', 'id')->where('tenant_id', tenant('id'))->whereNull('deleted_at'),
             ],
             'measured_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.TenantTime::today()],
             'weight_grams' => ['nullable', 'integer', 'between:500,40000', 'required_without:height_mm'],
@@ -30,8 +30,8 @@ class NutritionalAssessmentClassifyRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'child_id.required' => 'El niño es requerido.',
-            'child_id.exists' => 'El niño no existe.',
+            'patient_id.required' => 'El paciente es requerido.',
+            'patient_id.exists' => 'El paciente no existe.',
             'measured_on.required' => 'La fecha de medición es requerida.',
             'measured_on.date_format' => 'La fecha de medición no es válida.',
             'measured_on.before_or_equal' => 'La fecha de medición no puede ser futura.',

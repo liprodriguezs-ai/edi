@@ -61,7 +61,7 @@ final class ChosenAgeGroupTest extends TestCase
         $version = $this->defaultVersion();
 
         // 400 days -> G8 by age; the evaluator chooses G10.
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(400));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(400));
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -89,7 +89,7 @@ final class ChosenAgeGroupTest extends TestCase
         $version = $this->defaultVersion();
 
         // 100 days born at 32 weeks: chronological G3, corrected 44 days -> G1.
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(100, ['gestational_age_weeks' => 32]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(100, ['gestational_age_weeks' => 32]));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -103,11 +103,11 @@ final class ChosenAgeGroupTest extends TestCase
             ->assertJsonPath('data.applied_age_group.code', 'G10');
     }
 
-    public function test_chosen_mode_for_a_term_child_records_the_chronological_group_as_age_derived(): void
+    public function test_chosen_mode_for_a_term_patient_records_the_chronological_group_as_age_derived(): void
     {
         [$tenant, $token] = $this->adminTenant();
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(400));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(400));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -122,7 +122,7 @@ final class ChosenAgeGroupTest extends TestCase
     {
         [$tenant, $token] = $this->adminTenant();
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(100, ['gestational_age_weeks' => 32]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(100, ['gestational_age_weeks' => 32]));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
@@ -136,7 +136,7 @@ final class ChosenAgeGroupTest extends TestCase
         [$tenant, $token] = $this->adminTenant();
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(400));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(400));
 
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -177,7 +177,7 @@ final class ChosenAgeGroupTest extends TestCase
     {
         [$tenant, $token] = $this->adminTenant();
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(400));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(400));
 
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -194,7 +194,7 @@ final class ChosenAgeGroupTest extends TestCase
         $this->tenantRequest($token, $tenant)->get("/api/screening/{$screeningId}/document")->assertOk();
 
         $html = $this->inTenant($tenant, function () use ($screeningId) {
-            $screening = Screening::with(['child.sex', 'visit.health_center', 'visit.practitioner.user', 'instrument_version',
+            $screening = Screening::with(['patient.sex', 'visit.health_center', 'visit.practitioner.user', 'instrument_version',
                 'applied_age_group', 'result_color', 'global_result_message', 'situation', 'screening_status',
                 'area_results.development_area', 'area_results.result_color'])->findOrFail($screeningId);
 
@@ -209,7 +209,7 @@ final class ChosenAgeGroupTest extends TestCase
     {
         [$tenant, $token] = $this->adminTenant();
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(400));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(400));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -226,7 +226,7 @@ final class ChosenAgeGroupTest extends TestCase
     {
         [$tenant, $token] = $this->adminTenant();
         $otherVersion = InstrumentVersion::where('is_default', false)->firstOrFail();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(400));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(400));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -239,13 +239,13 @@ final class ChosenAgeGroupTest extends TestCase
 
     /**
      * Assumption (S2): the chosen group does not lift the 1-71 month window of
-     * the test; the child's real age is still validated.
+     * the test; the patient's real age is still validated.
      */
-    public function test_chosen_group_still_refuses_an_out_of_range_child(): void
+    public function test_chosen_group_still_refuses_an_out_of_range_patient(): void
     {
         [$tenant, $token] = $this->adminTenant();
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(2200));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(2200));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', [
@@ -259,7 +259,7 @@ final class ChosenAgeGroupTest extends TestCase
     public function test_without_a_chosen_group_the_mode_is_age(): void
     {
         [$tenant, $token] = $this->adminTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

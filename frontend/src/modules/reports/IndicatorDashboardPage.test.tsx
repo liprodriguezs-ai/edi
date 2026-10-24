@@ -25,7 +25,7 @@ const MOCK_SUMMARY = {
   health_center_id: null,
   screenings_applied: 12,
   screenings_completed: 10,
-  children_screened: 9,
+  patients_screened: 9,
   result_green_count: 7,
   result_yellow_count: 3,
   result_red_count: 2,
@@ -98,6 +98,24 @@ describe('IndicatorDashboardPage', () => {
       .mocked(apiClient.post)
       .mock.calls.filter(([url]) => typeof url === 'string' && url.includes('/selects'))
     expect(selectsCalls).toHaveLength(0)
+  })
+
+  it('no muestra filtro de centro de salud ni envía health_center_id', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <IndicatorDashboardPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    )
+
+    await waitFor(() => expect(screen.getByText('12')).toBeInTheDocument())
+    expect(screen.queryByLabelText('Centro de salud')).not.toBeInTheDocument()
+    for (const [, config] of vi.mocked(apiClient.get).mock.calls) {
+      expect(JSON.stringify(config ?? {})).not.toContain('health_center_id')
+    }
   })
 
   it('pide el periodo del mes actual del tenant, no el mes UTC', async () => {

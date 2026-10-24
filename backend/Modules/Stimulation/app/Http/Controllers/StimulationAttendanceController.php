@@ -23,7 +23,7 @@ class StimulationAttendanceController extends Controller
 
     public function includes(): array
     {
-        return ['stimulation_group', 'child', 'attendance_payment_status'];
+        return ['stimulation_group', 'patient', 'attendance_payment_status'];
     }
 
     public function sortableBy(): array
@@ -33,7 +33,7 @@ class StimulationAttendanceController extends Controller
 
     public function filterableBy(): array
     {
-        return ['stimulation_group_id', 'child_id', 'session_date'];
+        return ['stimulation_group_id', 'patient_id', 'session_date'];
     }
 
     /**

@@ -6,22 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class GlobalObserver
 {
+    /**
+     * Normalizes empty values on every save. The audit columns are NOT stamped
+     * here: `saving` also fires on updates, so stamping `user_created_id` here
+     * overwrote the creator on every edit, and the assignment made an unchanged
+     * model dirty, so a save with nothing changed still ran an UPDATE.
+     * `creating` and `updating` own the audit columns.
+     *
+     * tenant_id is auto-stamped by Stancl's BelongsToTenant trait (single-DB
+     * tenancy), not here.
+     */
     public function saving(Model $model)
     {
         if (! auth()->check()) {
             return;
         }
-        $user = auth()->user();
 
-        // tenant_id is auto-stamped by Stancl's BelongsToTenant trait (single-DB tenancy),
-        // not here. This observer only owns the audit columns.
-        if ($model->getTable() !== 'audits') {
-            $model->user_created_id = $user->id ?? null;
-            $model->user_updated_id = $user->id ?? null;
-        }
-        $model = $this->parseEmpty($model);
-
-        return $model;
+        return $this->parseEmpty($model);
     }
 
     public function creating(Model $model)
@@ -32,6 +33,7 @@ class GlobalObserver
         $user = auth()->user();
         if ($model->getTable() !== 'audits') {
             $model->user_created_id = $user->id ?? null;
+            $model->user_updated_id = $user->id ?? null;
         }
         $model = $this->parseEmpty($model);
 

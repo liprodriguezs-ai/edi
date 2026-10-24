@@ -7,8 +7,8 @@
  * Why this file exists: the requirement had zero automated coverage. The code
  * string lived in `BUSINESS_CODES` with no consumers and no test, so nothing
  * would have caught it drifting from what the backend emits — which is exactly
- * the defect class this change was created to kill (`'unit_limit_reached'` vs
- * `UNIT_LIMIT_EXCEEDED`, an `if` that was never true).
+ * the defect class this change was created to kill (a consumer comparing
+ * against a string the backend never sends — an `if` that is never true).
  */
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
 import { BUSINESS_CODES } from '@/shared/api/businessCodes'
@@ -17,13 +17,13 @@ import { describe, expect, it } from 'vitest'
 /** Exactly what `QuotaExceededException::render()` returns, field for field. */
 const BACKEND_422 = {
   message:
-    'Alcanzaste el límite de 5 para registros de visitantes de tu plan (Esencial). Actualiza tu plan para continuar.',
+    'Alcanzaste el límite de 5 para registros de pacientes de tu plan (Básico). Actualiza tu plan para continuar.',
   code: 'QUOTA_EXCEEDED',
-  resource: 'visitor',
+  resource: 'patient',
   limit: 5,
   used: 5,
   scope: 'trial',
-  plan_name: 'Esencial',
+  plan_name: 'Básico',
 }
 
 describe('quota 422 reaches the user', () => {
@@ -39,15 +39,15 @@ describe('quota 422 reaches the user', () => {
   it("surfaces the backend's message verbatim, without reframing it", () => {
     // The whole point of the amended requirement: with no quota-specific branch,
     // the user must still learn the real reason. A generic fallback like "Error
-    // al guardar" would leave a blocked resident guessing.
+    // al guardar" would leave a blocked user guessing.
     const { title, description } = formatApiErrorMessage(
       new ApiError('Request failed with status code 422', 422, BACKEND_422)
     )
 
     expect(title).toBe(BACKEND_422.message)
     expect(title).toMatch(/Alcanzaste el límite de 5/)
-    expect(title).toMatch(/registros de visitantes/)
-    expect(title).toMatch(/Esencial/)
+    expect(title).toMatch(/registros de pacientes/)
+    expect(title).toMatch(/Básico/)
     // Tú-form, per the project's Mexican-Spanish UI rule.
     expect(title).toMatch(/Actualiza tu plan/)
     expect(description).toBeUndefined()

@@ -53,12 +53,12 @@ uuid,description,name,guard_name,module_id
 ,Inactivar Notification,delete.notification,api,019601fa-954b-725d-b422-4cbad86b4e16
 ,Activar Notification,restore.notification,api,019601fa-954b-725d-b422-4cbad86b4e16
 ,Reporte Notification,report.notification,api,019601fa-954b-725d-b422-4cbad86b4e16
-,Lectura Perfil Residente,read.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
-,Creación Perfil Residente,create.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
-,Edicion Perfil Residente,update.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
-,Inactivar Perfil Residente,delete.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
-,Activar Perfil Residente,restore.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
-,Reporte Perfil Residente,report.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
+,Lectura Perfil de Usuario,read.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
+,Creación Perfil de Usuario,create.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
+,Edicion Perfil de Usuario,update.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
+,Inactivar Perfil de Usuario,delete.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
+,Activar Perfil de Usuario,restore.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
+,Reporte Perfil de Usuario,report.user_profile,api,b1c2d3e4-f5a6-7890-abcd-ef1234567890
 ,Lectura Planes y Precios,read.billing_package,api,b4001001-0000-4000-8000-000000000001
 ,Creación Planes y Precios,create.billing_package,api,b4001001-0000-4000-8000-000000000001
 ,Edición Planes y Precios,update.billing_package,api,b4001001-0000-4000-8000-000000000001
@@ -67,10 +67,7 @@ uuid,description,name,guard_name,module_id
 ,Reporte Planes y Precios,report.billing_package,api,b4001001-0000-4000-8000-000000000001
 ,Gestionar Suscripción,manage.subscription,api,b4001001-0000-4000-8000-000000000001
 ,Lectura Centro de Salud,read.health_center,api,ed000001-0000-4000-8000-000000000001
-,Creación Centro de Salud,create.health_center,api,ed000001-0000-4000-8000-000000000001
 ,Edicion Centro de Salud,update.health_center,api,ed000001-0000-4000-8000-000000000001
-,Inactivar Centro de Salud,delete.health_center,api,ed000001-0000-4000-8000-000000000001
-,Activar Centro de Salud,restore.health_center,api,ed000001-0000-4000-8000-000000000001
 ,Reporte Centro de Salud,report.health_center,api,ed000001-0000-4000-8000-000000000001
 ,Lectura Profesional de Salud,read.practitioner_profile,api,ed000001-0000-4000-8000-000000000002
 ,Creación Profesional de Salud,create.practitioner_profile,api,ed000001-0000-4000-8000-000000000002
@@ -78,12 +75,12 @@ uuid,description,name,guard_name,module_id
 ,Inactivar Profesional de Salud,delete.practitioner_profile,api,ed000001-0000-4000-8000-000000000002
 ,Activar Profesional de Salud,restore.practitioner_profile,api,ed000001-0000-4000-8000-000000000002
 ,Reporte Profesional de Salud,report.practitioner_profile,api,ed000001-0000-4000-8000-000000000002
-,Lectura Niño,read.child,api,ed000001-0000-4000-8000-000000000003
-,Creación Niño,create.child,api,ed000001-0000-4000-8000-000000000003
-,Edicion Niño,update.child,api,ed000001-0000-4000-8000-000000000003
-,Inactivar Niño,delete.child,api,ed000001-0000-4000-8000-000000000003
-,Activar Niño,restore.child,api,ed000001-0000-4000-8000-000000000003
-,Reporte Niño,report.child,api,ed000001-0000-4000-8000-000000000003
+,Lectura Paciente,read.patient,api,ed000001-0000-4000-8000-000000000003
+,Creación Paciente,create.patient,api,ed000001-0000-4000-8000-000000000003
+,Edicion Paciente,update.patient,api,ed000001-0000-4000-8000-000000000003
+,Inactivar Paciente,delete.patient,api,ed000001-0000-4000-8000-000000000003
+,Activar Paciente,restore.patient,api,ed000001-0000-4000-8000-000000000003
+,Reporte Paciente,report.patient,api,ed000001-0000-4000-8000-000000000003
 ,Lectura Cuidador,read.caregiver,api,ed000001-0000-4000-8000-000000000004
 ,Creación Cuidador,create.caregiver,api,ed000001-0000-4000-8000-000000000004
 ,Edicion Cuidador,update.caregiver,api,ed000001-0000-4000-8000-000000000004
@@ -114,18 +111,6 @@ uuid,description,name,guard_name,module_id
 ,Inactivar Parentesco,delete.caregiver_relationship,api,ed000001-0000-4000-8000-000000000008
 ,Activar Parentesco,restore.caregiver_relationship,api,ed000001-0000-4000-8000-000000000008
 ,Reporte Parentesco,report.caregiver_relationship,api,ed000001-0000-4000-8000-000000000008
-,Lectura Escolaridad,read.education_level,api,ed000001-0000-4000-8000-000000000009
-,Creación Escolaridad,create.education_level,api,ed000001-0000-4000-8000-000000000009
-,Edicion Escolaridad,update.education_level,api,ed000001-0000-4000-8000-000000000009
-,Inactivar Escolaridad,delete.education_level,api,ed000001-0000-4000-8000-000000000009
-,Activar Escolaridad,restore.education_level,api,ed000001-0000-4000-8000-000000000009
-,Reporte Escolaridad,report.education_level,api,ed000001-0000-4000-8000-000000000009
-,Lectura Ocupación,read.occupation,api,ed000001-0000-4000-8000-000000000010
-,Creación Ocupación,create.occupation,api,ed000001-0000-4000-8000-000000000010
-,Edicion Ocupación,update.occupation,api,ed000001-0000-4000-8000-000000000010
-,Inactivar Ocupación,delete.occupation,api,ed000001-0000-4000-8000-000000000010
-,Activar Ocupación,restore.occupation,api,ed000001-0000-4000-8000-000000000010
-,Reporte Ocupación,report.occupation,api,ed000001-0000-4000-8000-000000000010
 ,Lectura Instrumento EDI,read.instrument,api,ed000002-0000-4000-8000-000000000001
 ,Creación Instrumento EDI,create.instrument,api,ed000002-0000-4000-8000-000000000001
 ,Edicion Instrumento EDI,update.instrument,api,ed000002-0000-4000-8000-000000000001
@@ -163,12 +148,6 @@ uuid,description,name,guard_name,module_id
 ,Inactivar Dinámica de Estimulación,delete.stimulation_dynamic,api,ed000004-0000-4000-8000-000000000003
 ,Activar Dinámica de Estimulación,restore.stimulation_dynamic,api,ed000004-0000-4000-8000-000000000003
 ,Reporte Dinámica de Estimulación,report.stimulation_dynamic,api,ed000004-0000-4000-8000-000000000003
-,Lectura Zona Corporal,read.body_zone,api,ed000004-0000-4000-8000-000000000004
-,Creación Zona Corporal,create.body_zone,api,ed000004-0000-4000-8000-000000000004
-,Edicion Zona Corporal,update.body_zone,api,ed000004-0000-4000-8000-000000000004
-,Inactivar Zona Corporal,delete.body_zone,api,ed000004-0000-4000-8000-000000000004
-,Activar Zona Corporal,restore.body_zone,api,ed000004-0000-4000-8000-000000000004
-,Reporte Zona Corporal,report.body_zone,api,ed000004-0000-4000-8000-000000000004
 ,Lectura Movimiento de Masaje,read.massage_movement,api,ed000004-0000-4000-8000-000000000005
 ,Creación Movimiento de Masaje,create.massage_movement,api,ed000004-0000-4000-8000-000000000005
 ,Edicion Movimiento de Masaje,update.massage_movement,api,ed000004-0000-4000-8000-000000000005

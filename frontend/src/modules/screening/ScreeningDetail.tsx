@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { childFullName } from '@/modules/child/schema'
+import { usePublishRecordPatient } from '@/modules/patient/recordContext'
+import { patientFullName } from '@/modules/patient/schema'
 import { AppliedGroupSummary } from '@/modules/screening/components/AppliedGroupSummary'
 import { ConfirmatoryTestSection } from '@/modules/screening/components/ConfirmatoryTestSection'
 import { FindingsList } from '@/modules/screening/components/FindingsList'
@@ -37,6 +38,8 @@ interface ScreeningDetailProps {
 export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
   const navigate = useNavigate()
   const { screening, isLoading, isError, notFound, invalidate } = useScreeningDetail(screeningId)
+  // Part of the patient record: the sidebar keeps showing its menu.
+  usePublishRecordPatient(screening?.patient_id, { unavailable: isError && !isLoading })
 
   const [rescoreOpen, setRescoreOpen] = useState(false)
   const [invalidateOpen, setInvalidateOpen] = useState(false)
@@ -99,13 +102,12 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
     <div className='space-y-6'>
       <div className='space-y-3'>
         <PageHeader
-          back={{ to: `/child/${screening.child_id}?tab=pruebas`, label: 'Volver al expediente' }}
-          title={screening.child ? childFullName(screening.child) : 'Prueba EDI'}
+          back={{ to: `/patient/${screening.patient_id}?tab=pruebas`, label: 'Volver al expediente' }}
+          title={screening.patient ? patientFullName(screening.patient) : 'Prueba EDI'}
           description={
             <>
               Visita {screening.visit?.receipt_number} ·{' '}
               {displayFormatDate(screening.visit?.visit_date, 'mediumDate')}
-              {screening.visit?.health_center?.name && ` · ${screening.visit.health_center.name}`}
             </>
           }
           meta={
@@ -131,11 +133,11 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
                   <Button variant='outline' onClick={() => setCorrectConfirmOpen(true)}>
                     Corregir respuestas
                   </Button>
-                  <CloseScreeningAction screeningId={screening.id} child={screening.child} onDone={invalidate} />
+                  <CloseScreeningAction screeningId={screening.id} patient={screening.patient} onDone={invalidate} />
                 </>
               )}
-              {statusKey === 'completed' && screening.child && (
-                <NextAppointmentButton child={screening.child} />
+              {statusKey === 'completed' && screening.patient && (
+                <NextAppointmentButton patient={screening.patient} />
               )}
               <ScreeningMoreActions
                 statusKey={statusKey}

@@ -11,7 +11,7 @@ export function useFollowUpList() {
     autoInit: true,
     initialSearch: {
       sort: [{ field: 'due_date', direction: 'asc' }],
-      includes: [{ relation: 'child' }, { relation: 'follow_up_type' }, { relation: 'follow_up_status' }],
+      includes: [{ relation: 'patient' }, { relation: 'follow_up_type' }, { relation: 'follow_up_status' }],
     },
   })
 }

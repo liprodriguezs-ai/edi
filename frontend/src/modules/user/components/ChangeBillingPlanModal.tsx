@@ -1,12 +1,5 @@
 import { Button } from '@/components/ui/button'
 import { formatPrice } from '@/modules/checkoutSubscription/components/formatPrice'
-import {
-  billablePlans,
-  contactMailtoHref,
-  contactWhatsappHref,
-  findContactSalesPlan,
-  planForUnitCount,
-} from '@/modules/checkoutSubscription/planSelection'
 import type {
   BillingInterval,
   IBillingPlan,
@@ -23,7 +16,7 @@ import { InlineEmpty } from '@/shared/components/molecules/InlineEmpty'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { unixSecondsToInstant } from '@/shared/utils/tenantTime'
-import { AlertCircle, Mail, MessageCircle } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 interface ChangeBillingPlanModalProps {
@@ -36,20 +29,15 @@ interface ChangeBillingPlanModalProps {
    * en mensual a alguien que paga anual sería mostrarle un número que no va a pagar.
    */
   currentInterval: BillingInterval
-  /** Unidades activas de la organización: es lo que decide qué banda le toca. */
-  unitCount: number
   onClose: () => void
   /** Refresca la pantalla tras aplicar el cambio con éxito. */
   onApplied: () => void | Promise<void>
 }
 
 /**
- * Cambiar el plan de suscripción (basico↔premium) en modo self-serve del owner.
+ * Cambiar el plan de suscripción en modo self-serve del owner.
  * El catálogo de planes se carga LAZY (montaje condicional en el manager). Flujo:
  * elegir plan destino → vista previa del prorrateo → confirmar el cambio.
- *
- * Sólo se listan planes CON precio de lista: el plan de venta consultiva ("A medida")
- * se ofrece como CTA de contacto, porque su preview siempre responde 422.
  *
  * El preview reutiliza el mismo contrato que el swap preferencial de super-admin:
  * devuelve un desglose de líneas de Stripe (tarjeta) o un aviso (pago manual).
@@ -58,7 +46,6 @@ export function ChangeBillingPlanModal({
   isOpen,
   currentPlanKey,
   currentInterval,
-  unitCount,
   onClose,
   onApplied,
 }: ChangeBillingPlanModalProps) {
@@ -126,25 +113,12 @@ export function ChangeBillingPlanModal({
     if (applied) onClose()
   }, [apply, onClose, preview, selectedPlanKey])
 
-  // Planes elegibles: los que tienen precio de lista, excepto el actual. El plan de
-  // venta consultiva ("A medida") NO se lista: el backend rechaza su preview con 422
-  // y el "Reintentar" nunca podría funcionar. En su lugar se ofrece contacto.
-  const allBillablePlans = billablePlans(catalog?.plans ?? [])
-  const availablePlans: IBillingPlan[] = allBillablePlans.filter((p) => p.key !== currentPlanKey)
-  const currentPlan = catalog?.plans.find((p) => p.key === currentPlanKey) ?? null
-  // El plan que le toca por su número de unidades. Es una AYUDA de lectura para no
-  // obligar al dueño a comparar su número contra seis bandas a mano; la autoridad
-  // sobre si el cambio procede sigue siendo `unit_limit_warning` del preview.
-  const fittingPlan = planForUnitCount(allBillablePlans, unitCount)
-  const contactSalesPlan = findContactSalesPlan(catalog?.plans ?? [])
-  const contactMailto = contactMailtoHref(catalog)
-  const contactWhatsapp = contactWhatsappHref(catalog)
+  // Planes elegibles: todos los del catálogo excepto el actual.
+  const allPlans = catalog?.plans ?? []
+  const availablePlans: IBillingPlan[] = allPlans.filter((p) => p.key !== currentPlanKey)
+  const currentPlan = allPlans.find((p) => p.key === currentPlanKey) ?? null
   const currency = catalog?.currency ?? 'MXN'
   const isManual = preview?.manual === true
-  // plan-downgrade-guard: presente cuando las unidades activas de la organización no caben
-  // en el plan destino. El apply-422 ya cubre el caso (el hook muestra el mensaje del
-  // backend), este panel sólo lo anticipa antes de confirmar y bloquea el botón.
-  const unitLimitWarning = preview?.unit_limit_warning
 
   return (
     <Modal
@@ -166,7 +140,7 @@ export function ChangeBillingPlanModal({
           <Button
             onClick={() => void handleConfirm()}
             loading={isApplying}
-            disabled={!selectedPlanKey || !preview || isLoadingPreview || Boolean(unitLimitWarning)}
+            disabled={!selectedPlanKey || !preview || isLoadingPreview}
             className='min-w-[130px]'
           >
             {isApplying ? 'Cambiando...' : 'Confirmar cambio'}
@@ -188,60 +162,18 @@ export function ChangeBillingPlanModal({
           <PlanPicker
             currentPlan={currentPlan}
             availablePlans={availablePlans}
-            allBillablePlans={allBillablePlans}
-            fittingPlan={fittingPlan}
+            allBillablePlans={allPlans}
             selectedPlanKey={selectedPlanKey}
             interval={currentInterval}
             currency={currency}
-            unitCount={unitCount}
             onSelect={handleSelect}
           />
-        )}
-
-        {/* Venta consultiva: el plan "A medida" no se puede elegir aquí (no tiene
-            precio de lista), así que se ofrece el mismo camino de contacto que
-            /select-plan en vez de un combo que siempre falla. */}
-        {!isLoadingCatalog && !catalogError && contactSalesPlan && (
-          <div className='border border-border bg-muted/30 p-4'>
-            <p className='text-sm font-medium text-foreground'>
-              ¿Tu organización creció más de lo que cubren estos planes?
-            </p>
-            <p className='mt-1 text-sm text-muted-foreground'>
-              Armamos un plan {contactSalesPlan.name.toLowerCase()} con un precio hecho para ti.
-              Escríbenos y te respondemos con una propuesta.
-            </p>
-            <div className='mt-3 flex flex-wrap gap-2'>
-              {contactMailto && (
-                <Button asChild size='sm' variant='outline'>
-                  <a href={contactMailto}>
-                    <Mail className='mr-2 h-4 w-4' aria-hidden />
-                    Escríbenos por correo
-                  </a>
-                </Button>
-              )}
-              {contactWhatsapp && (
-                <Button asChild size='sm' variant='outline'>
-                  <a href={contactWhatsapp} target='_blank' rel='noreferrer'>
-                    <MessageCircle className='mr-2 h-4 w-4' aria-hidden />
-                    Escríbenos por WhatsApp
-                  </a>
-                </Button>
-              )}
-              {!contactMailto && !contactWhatsapp && (
-                <p className='text-sm text-muted-foreground'>
-                  Contacta a nuestro equipo de ventas para recibir tu propuesta.
-                </p>
-              )}
-            </div>
-          </div>
         )}
 
         {/* ── Panel de vista previa (sólo visible al seleccionar un plan) ── */}
         {selectedPlanKey && (
           <>
-            {isLoadingPreview && (
-              <InlineLoading name='change-plan-preview' />
-            )}
+            {isLoadingPreview && <InlineLoading name='change-plan-preview' />}
 
             {!isLoadingPreview && previewError && (
               <div className='space-y-3 border border-destructive/30 bg-destructive/5 p-4'>
@@ -305,14 +237,6 @@ export function ChangeBillingPlanModal({
                     {displayFormatDate(unixSecondsToInstant(preview.proration_date), 'mediumDate')}.
                   </p>
                 )}
-              </div>
-            )}
-
-            {/* Aviso de plan-downgrade-guard: el plan destino no admite las unidades activas actuales */}
-            {!isLoadingPreview && !previewError && unitLimitWarning && (
-              <div className='flex items-start gap-3 border border-border bg-secondary p-4 text-sm text-foreground'>
-                <AlertCircle className='mt-0.5 h-5 w-5 shrink-0' aria-hidden />
-                <p className='font-medium'>{unitLimitWarning.message}</p>
               </div>
             )}
           </>

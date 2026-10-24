@@ -23,9 +23,9 @@ interface AgendaToolbarProps {
 /** Hoy, anterior/siguiente, el título de lo que se ve y el selector de vista. */
 export function AgendaToolbar({ view, day, today, onViewChange, onDayChange }: AgendaToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center border border-border bg-card">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-3 py-2.5 sm:flex-nowrap sm:px-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex shrink-0 items-center border border-border bg-card">
           <Button
             variant="ghost"
             size="icon"
@@ -51,7 +51,7 @@ export function AgendaToolbar({ view, day, today, onViewChange, onDayChange }: A
             <ChevronRight className="size-4" aria-hidden />
           </Button>
         </div>
-        <h2 className="text-lg font-semibold first-letter:uppercase" aria-live="polite">
+        <h2 className="min-w-0 truncate text-base font-semibold first-letter:uppercase sm:text-lg" aria-live="polite">
           {agendaHeading(view, day)}
         </h2>
       </div>
@@ -60,7 +60,8 @@ export function AgendaToolbar({ view, day, today, onViewChange, onDayChange }: A
         value={view}
         onValueChange={onViewChange}
         options={VIEW_OPTIONS}
-        className="w-auto"
+        size="sm"
+        className="w-full shrink-0 sm:w-auto"
       />
     </div>
   )

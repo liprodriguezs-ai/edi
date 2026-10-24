@@ -146,12 +146,6 @@ export const BillingPackageList = () => {
                             {plan.description}
                           </div>
                         )}
-                        {(plan.suggested_unit_min != null || plan.suggested_unit_max != null) && (
-                          <div className='text-xs text-muted-foreground mt-0.5'>
-                            {plan.suggested_unit_min ?? '—'} – {plan.suggested_unit_max ?? '∞'}{' '}
-                            unidades
-                          </div>
-                        )}
                       </td>
                       <td className='p-4 align-middle hidden sm:table-cell'>
                         <code className='text-xs bg-muted px-1.5 py-0.5'>{plan.key}</code>
@@ -187,9 +181,7 @@ export const BillingPackageList = () => {
                   renderCardFields={(plan) => [
                     {
                       label: 'Clave',
-                      value: (
-                        <code className='text-xs bg-muted px-1.5 py-0.5'>{plan.key}</code>
-                      ),
+                      value: <code className='text-xs bg-muted px-1.5 py-0.5'>{plan.key}</code>,
                     },
                     {
                       label: 'Público',

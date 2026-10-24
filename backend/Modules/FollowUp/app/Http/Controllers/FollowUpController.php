@@ -19,7 +19,7 @@ use QCH\Core\Http\Controllers\Controller;
 
 /**
  * Orion serves index/show/store/update (design §4); manual create requires
- * an existing completed screening of the child (REQ-FUP-006). Transitions
+ * an existing completed screening of the patient (REQ-FUP-006). Transitions
  * (start/complete/cancel) are custom routes delegating to
  * FollowUpLifecycleService.
  */
@@ -32,7 +32,7 @@ class FollowUpController extends Controller
     public function includes(): array
     {
         return [
-            'child', 'screening', 'follow_up_type', 'follow_up_status',
+            'patient', 'screening', 'follow_up_type', 'follow_up_status',
             'referral_specialty', 'closed_by_screening',
             'referrals', 'referrals.referral_specialty',
         ];
@@ -40,7 +40,7 @@ class FollowUpController extends Controller
 
     public function filterableBy(): array
     {
-        return ['child_id', 'follow_up_status_id', 'follow_up_type_id', 'due_date'];
+        return ['patient_id', 'follow_up_status_id', 'follow_up_type_id', 'due_date'];
     }
 
     /**
@@ -61,7 +61,7 @@ class FollowUpController extends Controller
     }
 
     /**
-     * REQ-FUP-006 -- manual create. child_id is derived from the screening,
+     * REQ-FUP-006 -- manual create. patient_id is derived from the screening,
      * never accepted from the client. follow_up_status_id is service-derived
      * (D7); any client-sent status/closed_by_screening_id/completed_at is
      * simply absent from the whitelisted validated() payload.
@@ -80,7 +80,7 @@ class FollowUpController extends Controller
         }
 
         $entity->forceFill([
-            'child_id' => $screening->child_id,
+            'patient_id' => $screening->patient_id,
             'screening_id' => $screening->id,
             'follow_up_type_id' => $validated['follow_up_type_id'],
             'follow_up_status_id' => FollowUpCreationService::deriveStatusId($validated['due_date']),

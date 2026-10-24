@@ -77,18 +77,18 @@ final class ReferralService
             return;
         }
 
-        $followUp->loadMissing('child');
+        $followUp->loadMissing('patient');
         $referral->loadMissing('referral_specialty');
 
-        $childName = trim((string) $followUp->child?->first_name.' '.(string) $followUp->child?->last_name_paternal);
+        $patientName = trim((string) $followUp->patient?->first_name.' '.(string) $followUp->patient?->last_name_paternal);
         $specialtyName = (string) ($referral->referral_specialty?->name ?? '');
 
         $this->notifyEvent(
             'follow_up.referral_created',
             $adminIds,
-            ['child' => $childName, 'specialty' => $specialtyName],
+            ['patient' => $patientName, 'specialty' => $specialtyName],
             'Nueva referencia a especialista',
-            'Se creó una referencia a {specialty} para {child}.',
+            'Se creó una referencia a {specialty} para {patient}.',
             ['category' => NotificationCategory::FOLLOW_UP],
         );
     }

@@ -367,9 +367,9 @@ html [data-sileo-viewport] [data-sileo-toast] {
 
 /* El título de un toast de sileo trae `text-transform: capitalize` en su hoja
    por defecto (`sileo/dist/styles.css`) — Title Case, que es INCORRECTO en
-   español ("Tu Reservación Quedó Pendiente…"). Nuestros mensajes ya vienen en
+   español ("Tu Cita Quedó Agendada…"). Nuestros mensajes ya vienen en
    mayúscula de oración; forzamos `none` para respetarlos tal cual. Global a
-   propósito: aplica a todos los toasts de la app, no solo a amenidades.
+   propósito: aplica a todos los toasts de la app.
    `!important` es obligatorio: sileo INYECTA su CSS en runtime (`__insertCSS`)
    DESPUÉS de que carga esta hoja, así que con igual especificidad su regla
    ganaría por orden — verificado en vivo (el computed seguía en `capitalize`
@@ -378,7 +378,7 @@ html [data-sileo-viewport] [data-sileo-toast] {
   text-transform: none !important;
 }
 
-/* Acento de marca EDI para los calendarios schedule-x (ocupación + reservas).
+/* Acento de marca EDI para los calendarios schedule-x.
    El tema por defecto pinta el marcador de "hoy"/nav con `--sx-color-primary`
    (un morado Material). Lo retargeteamos al verde de EDI en `.sx__calendar-wrapper`
    (el nodo más externo de schedule-x) — un ancestro más cercano que el `:root`
@@ -386,7 +386,7 @@ html [data-sileo-viewport] [data-sileo-toast] {
    (no `var(--green)`, que se invierte con el modo oscuro de la app): schedule-x
    se renderiza siempre en su tema claro acá, así el marcador queda verde oscuro
    con texto blanco sobre su superficie clara. Los chips de evento conservan su
-   paleta por-amenidad (definida en `lightColors` de cada calendario). */
+   paleta propia (definida en `lightColors` de cada calendario). */
 .sx__calendar-wrapper {
   --sx-color-primary: #078e88;
   --sx-color-on-primary: #ffffff;

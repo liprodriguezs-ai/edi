@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Modal } from '@/shared/components/Modal'
@@ -52,7 +52,6 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
     () => ({
       name: group?.name ?? '',
       stimulation_group_type_id: group?.stimulation_group_type_id ?? '',
-      health_center_id: group?.health_center_id ?? '',
       promoter_user_id: group?.promoter_user_id ?? '',
       start_date: group?.start_date ?? todayLocalDateString(),
       end_date: group?.end_date ?? '',
@@ -78,7 +77,6 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
 
   const { catalogs, isLoading: isLoadingCatalogs } = useCatalogs({
     [CatalogType.STIMULATION_GROUP_TYPE]: { _sort: 'name', _filters: { is_active: true } },
-    [CatalogType.HEALTH_CENTER]: { _sort: 'name' },
     [CatalogType.USER]: { _sort: 'name' },
   })
 
@@ -115,7 +113,7 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
       >
         <RequiredFieldsLegend />
         <FieldGroup>
-          <div className="grid grid-cols-12 gap-4">
+          <FieldGrid>
             <Field className="col-span-12">
               <FieldLabel htmlFor="group-name" required>
                 Nombre
@@ -123,7 +121,7 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
               <Input id="group-name" disabled={isSaving} {...register('name')} />
               <FieldError>{errors.name?.message}</FieldError>
             </Field>
-            <Field className="col-span-12 sm:col-span-6">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="group-stimulation_group_type_id" required>
                 Tipo de grupo
               </FieldLabel>
@@ -145,29 +143,7 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
               />
               <FieldError>{errors.stimulation_group_type_id?.message}</FieldError>
             </Field>
-            <Field className="col-span-12 sm:col-span-6">
-              <FieldLabel htmlFor="group-health_center_id" required>
-                Centro de salud
-              </FieldLabel>
-              <Controller
-                name="health_center_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="group-health_center_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.HEALTH_CENTER] ?? []}
-                    isDisabled={isSaving}
-                    isLoading={isLoadingCatalogs}
-                    invalid={Boolean(errors.health_center_id)}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-              <FieldError>{errors.health_center_id?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="group-promoter_user_id" required>
                 Persona promotora
               </FieldLabel>
@@ -189,14 +165,14 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
               />
               <FieldError>{errors.promoter_user_id?.message}</FieldError>
             </Field>
-            <Field className="col-span-12 sm:col-span-6">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="group-start_date" required>
                 Fecha de inicio
               </FieldLabel>
               <Input id="group-start_date" type="date" disabled={isSaving} {...register('start_date')} />
               <FieldError>{errors.start_date?.message}</FieldError>
             </Field>
-            <Field className="col-span-12 sm:col-span-6">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="group-end_date">Fecha de fin</FieldLabel>
               <Input id="group-end_date" type="date" placeholder="Opcional" disabled={isSaving} {...register('end_date')} />
               <FieldError>{errors.end_date?.message}</FieldError>
@@ -216,7 +192,7 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
                 )}
               />
             </Field>
-          </div>
+          </FieldGrid>
         </FieldGroup>
       </form>
     </Modal>

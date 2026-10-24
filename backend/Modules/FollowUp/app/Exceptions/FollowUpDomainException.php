@@ -62,7 +62,7 @@ final class FollowUpDomainException extends Exception implements ShouldntReport
     public static function screeningNotEligible(): self
     {
         return new self(
-            'El niño no tiene una Prueba EDI completada y vigente para crear este seguimiento.',
+            'El paciente no tiene una Prueba EDI completada y vigente para crear este seguimiento.',
             'SCREENING_NOT_ELIGIBLE',
             422,
         );

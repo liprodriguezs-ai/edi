@@ -3,11 +3,8 @@ import { z } from 'zod'
 /**
  * Modelo de facturación por PLAN (billing v2, "todo es base").
  *
- * El precio depende SOLO de la banda de unidades del PLAN: ya no se venden módulos
- * por separado — todo lo que existe va incluido en el plan base. La banda es un
- * atributo del plan (se muestra en su tarjeta), no un dato que el usuario capture;
- * para organizaciones por encima de `max_billable_units` existe el plan `a_medida`
- * (venta consultiva, `is_contact_sales`), elegible en la grilla. El CÁLCULO es
+ * El precio es fijo por PLAN: ya no se venden módulos por separado — todo lo que
+ * existe va incluido en el plan base. El CÁLCULO es
  * autoridad del backend; el frontend nunca calcula montos. Los montos llegan en
  * MINOR UNITS (centavos) → dividir entre 100 para pesos (usar `formatPrice`).
  *
@@ -25,7 +22,7 @@ export type BillingInterval = 'month' | 'year'
 /**
  * NO hay lista de keys de plan en el frontend.
  *
- * Existió `BILLING_PLAN_KEYS` con las seis keys escritas a mano, y era una copia
+ * Existió `BILLING_PLAN_KEYS` con las keys escritas a mano, y era una copia
  * del catálogo que el backend ya es dueño de: agregar un plan obligaba a editar
  * también este archivo, y olvidarlo hacía que `?plan=<nueva>` se ignorara en
  * silencio. La única autoridad sobre qué keys existen es el catálogo que sirve
@@ -69,8 +66,8 @@ const planModuleSchema = z.object({
 })
 
 /**
- * Precio del PLAN completo por intervalo. `prices` puede llegar VACÍO (`{}`) — es el
- * caso del plan `a_medida`, que no tiene precio de lista. NUNCA asumir que las claves
+ * Precio del PLAN completo por intervalo. `prices` puede llegar VACÍO (`{}`) cuando
+ * el plan no tiene precio de lista. NUNCA asumir que las claves
  * existen: siempre acceder con `prices?.[interval]`.
  */
 export const planPriceSchema = z.object({
@@ -79,26 +76,15 @@ export const planPriceSchema = z.object({
   currency: z.string(),
 })
 
-/** Un plan (basico..premium, a_medida) con su descripción y su precio de plan. */
+/** Un plan (hoy sólo `basico`) con su descripción y su precio de plan. */
 export const billingPlanSchema = z.object({
   key: z.string(),
   name: z.string(),
   /** Descripción corta del plan. Puede faltar en catálogos viejos/cacheados. */
   description: z.string().nullish(),
-  /** Banda de unidades sugerida. `suggested_unit_max: null` = sin tope (a medida). */
-  suggested_unit_min: z.number().nullable(),
-  suggested_unit_max: z.number().nullable(),
-  /**
-   * Plan de venta consultiva: no se cotiza ni se contrata en línea; la UI muestra
-   * la card "Contáctanos". Ausente en catálogos previos al refactor → se trata
-   * como `false` (ver `isContactSalesPlan`).
-   */
-  is_contact_sales: z.boolean().optional(),
   /**
    * false cuando el plan tiene precio de lista pero NINGUNA de sus filas está
-   * sincronizada con Stripe (falla operativa — D6/D4). Distinto de
-   * `is_contact_sales` (venta consultiva, price-less A PROPÓSITO). Ausente en
-   * catálogos viejos/cacheados → se trata como `true` (ver `isPurchasablePlan`).
+   * sincronizada con Stripe (falla operativa — D6/D4). Ausente en catálogos viejos/cacheados → se trata como `true` (ver `isPurchasablePlan`).
    */
   is_purchasable: z.boolean().optional(),
   modules: z.array(planModuleSchema),
@@ -115,18 +101,8 @@ export const billingPlanSchema = z.object({
     .optional(),
 })
 
-/** Datos de contacto para la venta consultiva (plan a medida). */
-export const planCatalogContactSchema = z.object({
-  email: z.string().nullish(),
-  /** Número de WhatsApp en formato internacional sin signos, o null si no hay. */
-  whatsapp: z.string().nullish(),
-})
-
 export const planCatalogSchema = z.object({
   currency: z.string(),
-  /** Tope de unidades de la banda de pago más alta. Por encima → plan a medida. */
-  max_billable_units: z.number().nullish(),
-  contact: planCatalogContactSchema.optional(),
   plans: z.array(billingPlanSchema),
 })
 
@@ -152,7 +128,6 @@ export const planQuoteSchema = z.object({
 })
 
 export type IPlanPrice = z.infer<typeof planPriceSchema>
-export type IPlanCatalogContact = z.infer<typeof planCatalogContactSchema>
 export type IBillingPlan = z.infer<typeof billingPlanSchema>
 export type IPlanCatalog = z.infer<typeof planCatalogSchema>
 export type IPlanQuote = z.infer<typeof planQuoteSchema>
@@ -173,10 +148,6 @@ export interface IPlanQuoteRequest {
  * opcional. El backend hila `event_id` en la metadata del Checkout Session de Stripe
  * para que el Purchase del webhook comparta identidad con el del navegador (dedup de
  * Meta).
- *
- * `units` existía como metadata informativa y ya NO se envía: el número de unidades
- * dejó de capturarse (la banda es un atributo del plan elegido). El backend lo tiene
- * como opcional.
  */
 export interface IPlanCheckoutRequest extends IPlanQuoteRequest {
   event_id?: string
@@ -202,7 +173,7 @@ const multiItemModuleSchema = z.object({
 })
 
 export const multiItemSubscriptionSchema = z.object({
-  /** Plan bajo el que se contrató (basico..premium), o null si no se pudo resolver. */
+  /** Plan bajo el que se contrató, o null si no se pudo resolver. */
   plan: z.object({ key: z.string(), name: z.string() }).nullable(),
   modules: z.array(multiItemModuleSchema),
   interval: z.enum(['month', 'year']),
@@ -259,8 +230,8 @@ export type ISubscriptionChangePreview = z.infer<typeof subscriptionChangePrevie
 
 /**
  * Tipos de cambio auto-servicio sobre la suscripción del dueño. Ya no existen
- * `add_addon` / `remove_addon` (no hay módulos vendibles) y las unidades tampoco son
- * un cambio facturable, así que sólo queda el intervalo. Cambiar de PLAN va por su
+ * `add_addon` / `remove_addon` (no hay módulos vendibles), así que sólo queda el
+ * intervalo. Cambiar de PLAN va por su
  * propio endpoint (`change-billing-plan`).
  */
 export type SubscriptionChangeType = 'change_interval'
@@ -314,7 +285,7 @@ export type IModuleTrial = z.infer<typeof trialSchema>
 
 /** Suscripción tal como la consume la pantalla "Mi suscripción". */
 export interface IMySubscription {
-  /** Plan bajo el que se contrató (basico..premium), tomado del bloque multi_item (billing v2). */
+  /** Plan bajo el que se contrató, tomado del bloque multi_item (billing v2). */
   plan: { key: string; name: string } | null
   /**
    * Plan vigente sea cual sea la fuente (Stripe / manual / cortesía / prueba). Es lo
@@ -326,8 +297,6 @@ export interface IMySubscription {
   subscription: IStripeSubscription | null
   multiItem: IMultiItemSubscription | null
   isMultiItem: boolean
-  unitCount: number
-  unitLimit: number | null
   /** Pruebas activas de módulos. Array vacío si no hay ninguna. */
   trials: IModuleTrial[]
 }

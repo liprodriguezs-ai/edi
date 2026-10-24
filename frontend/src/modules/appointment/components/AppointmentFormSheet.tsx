@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -9,8 +9,8 @@ import {
   type IAppointment,
 } from '@/modules/appointment/schema'
 import { AppointmentResource } from '@/modules/appointment/services/AppointmentResource'
-import { childFullName, type IChild } from '@/modules/child/schema'
-import { ChildResource } from '@/modules/child/services/ChildResource'
+import { patientFullName, type IPatient } from '@/modules/patient/schema'
+import { PatientResource } from '@/modules/patient/services/PatientResource'
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
 import { Callout } from '@/shared/components/atoms/Callout'
 import { Modal } from '@/shared/components/Modal'
@@ -28,9 +28,9 @@ import { Controller, useForm } from 'react-hook-form'
 
 export type AppointmentFormMode = 'book' | 'walk_in'
 
-/** Valores con los que se abre el formulario (desde un hueco, un niño o una sugerencia). */
+/** Valores con los que se abre el formulario (desde un hueco, un paciente o una sugerencia). */
 export interface AppointmentFormPrefill {
-  child?: Pick<IChild, 'id' | 'first_name' | 'last_name_paternal' | 'last_name_maternal'> | null
+  patient?: Pick<IPatient, 'id' | 'first_name' | 'last_name_paternal' | 'last_name_maternal'> | null
   practitionerId?: string
   appointmentTypeId?: string
   /** Hora de pared del tenant `YYYY-MM-DDTHH:mm`. */
@@ -72,14 +72,14 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   const [isSaving, setIsSaving] = useState(false)
   const [durationTouched, setDurationTouched] = useState(false)
   // Remote SearchSelect only knows the label of what `selectedOptions` holds, so
-  // remember every searched child and hand back the picked one.
-  const searchedChildren = useRef(new Map<string, IChild>())
-  const [pickedChild, setPickedChild] = useState<IChild | null>((prefill?.child as IChild | undefined) ?? null)
+  // remember every searched patient and hand back the picked one.
+  const searchedPatients = useRef(new Map<string, IPatient>())
+  const [pickedPatient, setPickedPatient] = useState<IPatient | null>((prefill?.patient as IPatient | undefined) ?? null)
 
-  const searchChildren = useCallback(async (term: string) => {
-    const children = await ChildResource.searchByTerm(term)
-    for (const child of children) searchedChildren.current.set(child.id, child)
-    return children
+  const searchPatients = useCallback(async (term: string) => {
+    const patients = await PatientResource.searchByTerm(term)
+    for (const patient of patients) searchedPatients.current.set(patient.id, patient)
+    return patients
   }, [])
 
   const { catalogs, isLoading: isLoadingCatalogs } = useCatalogs({
@@ -102,7 +102,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   } = useForm<AppointmentFormValues>({
     resolver: zodResolver(isWalkIn ? walkInFormSchema : appointmentFormSchema),
     defaultValues: {
-      child_id: prefill?.child?.id ?? '',
+      patient_id: prefill?.patient?.id ?? '',
       practitioner_id: prefill?.practitionerId ?? '',
       appointment_type_id: prefill?.appointmentTypeId ?? '',
       starts_at_local: prefill?.startsAtLocal ?? '',
@@ -122,7 +122,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   const save = async (values: AppointmentFormValues): Promise<IAppointment | null> => {
     if (isWalkIn) {
       return AppointmentResource.walkIn({
-        child_id: values.child_id,
+        patient_id: values.patient_id,
         practitioner_id: values.practitioner_id,
         appointment_type_id: values.appointment_type_id,
         notes: values.notes || undefined,
@@ -136,7 +136,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
     }
 
     return AppointmentResource.create({
-      child_id: values.child_id,
+      patient_id: values.patient_id,
       practitioner_id: values.practitioner_id,
       appointment_type_id: values.appointment_type_id,
       starts_at: startsAt.value,
@@ -151,7 +151,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
     try {
       const appointment = await save(values)
       if (!appointment) return
-      toast.success(isWalkIn ? 'Niño registrado en sala de espera' : 'Cita agendada')
+      toast.success(isWalkIn ? 'Paciente registrado en sala de espera' : 'Cita agendada')
       void queryClient.invalidateQueries({ queryKey: ['appointment'] })
       onSaved?.(appointment)
       onClose()
@@ -165,7 +165,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
         const { title, description } = formatApiErrorMessage(err)
         toast.error(title, description)
       } else {
-        toast.error(isWalkIn ? 'No se pudo registrar al niño' : 'No se pudo agendar la cita')
+        toast.error(isWalkIn ? 'No se pudo registrar al paciente' : 'No se pudo agendar la cita')
       }
     } finally {
       setIsSaving(false)
@@ -181,7 +181,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
       title={isWalkIn ? 'Registrar sin cita' : 'Agendar cita'}
       description={
         isWalkIn
-          ? 'El niño pasa directo a la sala de espera del profesional.'
+          ? 'El paciente pasa directo a la sala de espera del profesional.'
           : 'La visita y su folio se generan cuando inicia la atención.'
       }
       size="lg"
@@ -209,36 +209,36 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
           </Callout>
         )}
         <FieldGroup>
-          <div className="grid grid-cols-12 gap-4">
+          <FieldGrid>
             <Field className="col-span-12">
-              <FieldLabel htmlFor="appointment-child_id" required>
-                Niño
+              <FieldLabel htmlFor="appointment-patient_id" required>
+                Paciente
               </FieldLabel>
               <Controller
-                name="child_id"
+                name="patient_id"
                 control={control}
                 render={({ field }) => (
-                  <SearchSelect<IChild>
-                    id="appointment-child_id"
+                  <SearchSelect<IPatient>
+                    id="appointment-patient_id"
                     value={field.value || null}
                     onChange={(v) => {
                       const id = (v as string | null) ?? ''
-                      setPickedChild(searchedChildren.current.get(id) ?? null)
+                      setPickedPatient(searchedPatients.current.get(id) ?? null)
                       field.onChange(id)
                     }}
-                    loadOptions={searchChildren}
-                    selectedOptions={pickedChild ? [pickedChild] : undefined}
-                    getOptionLabel={(child) => childFullName(child)}
-                    isDisabled={isSaving || Boolean(prefill?.child)}
-                    invalid={Boolean(errors.child_id)}
+                    loadOptions={searchPatients}
+                    selectedOptions={pickedPatient ? [pickedPatient] : undefined}
+                    getOptionLabel={(patient) => patientFullName(patient)}
+                    isDisabled={isSaving || Boolean(prefill?.patient)}
+                    invalid={Boolean(errors.patient_id)}
                     placeholder="Buscar por nombre o CURP…"
                   />
                 )}
               />
-              <FieldError>{errors.child_id?.message}</FieldError>
+              <FieldError>{errors.patient_id?.message}</FieldError>
             </Field>
 
-            <Field className="col-span-12 sm:col-span-6">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="appointment-appointment_type_id" required>
                 Tipo de cita
               </FieldLabel>
@@ -261,7 +261,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
               <FieldError>{errors.appointment_type_id?.message}</FieldError>
             </Field>
 
-            <Field className="col-span-12 sm:col-span-6">
+            <Field className="col-span-12 @md:col-span-6">
               <FieldLabel htmlFor="appointment-practitioner_id" required>
                 Profesional
               </FieldLabel>
@@ -287,7 +287,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
 
             {!isWalkIn && (
               <>
-                <Field className="col-span-12 sm:col-span-8">
+                <Field className="col-span-12 @md:col-span-8">
                   <FieldLabel htmlFor="appointment-starts_at_local" required>
                     Fecha y hora
                   </FieldLabel>
@@ -302,7 +302,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
                   <FieldDescription>Hora de la clínica.</FieldDescription>
                   <FieldError>{errors.starts_at_local?.message}</FieldError>
                 </Field>
-                <Field className="col-span-12 sm:col-span-4">
+                <Field className="col-span-12 @md:col-span-4">
                   <FieldLabel htmlFor="appointment-duration_minutes" required>
                     Duración (min)
                   </FieldLabel>
@@ -336,7 +336,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
               />
               <FieldError>{errors.notes?.message}</FieldError>
             </Field>
-          </div>
+          </FieldGrid>
         </FieldGroup>
       </form>
     </Modal>

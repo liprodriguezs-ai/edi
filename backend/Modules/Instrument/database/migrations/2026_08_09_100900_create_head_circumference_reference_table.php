@@ -14,7 +14,7 @@ return new class extends Migration
      * Versioned content (D4): percentile band (+-2 SD) of head circumference
      * in integer millimeters (source cm x 10, exact -- hard rule 7 forbids
      * decimal/float for a comparison the engine treats as clinical data),
-     * keyed by (sex, age in months). References ChildRecord's central sex
+     * keyed by (sex, age in months). References PatientRecord's central sex
      * catalog app-level (D19), no DB FK.
      */
     public function up(): void
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->comment('Percentile band (+-2 SD) of head circumference in integer mm by sex and age in months');
             BaseModel::columns($table, false);
             $table->uuid('instrument_version_id')->index()->comment('Owning version.');
-            $table->uuid('sex_id')->index()->comment('References the central sex catalog (ChildRecord module), app-level, no DB FK (D19).');
+            $table->uuid('sex_id')->index()->comment('References the central sex catalog (PatientRecord module), app-level, no DB FK (D19).');
             $table->smallInteger('age_months')->comment('Age in whole months (1-59 seeded; G15 window 60-71 has no reference).');
             $table->smallInteger('min_circumference_mm')->comment('Lower percentile bound, integer millimeters (source cm x 10, exact).');
             $table->smallInteger('max_circumference_mm')->comment('Upper percentile bound, integer millimeters (source cm x 10, exact).');

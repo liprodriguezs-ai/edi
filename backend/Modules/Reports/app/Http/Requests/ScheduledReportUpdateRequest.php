@@ -19,7 +19,7 @@ class ScheduledReportUpdateRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'max:255'],
-            'report_model_key' => ['sometimes', 'string', Rule::in(['Screening', 'Child', 'ScreeningIndicator'])],
+            'report_model_key' => ['sometimes', 'string', Rule::in(['Screening', 'Patient', 'ScreeningIndicator'])],
             'params' => ['nullable', 'array'],
             'report_frequency_id' => ['sometimes', 'uuid', Rule::exists('report_frequency', 'id')],
             'recipient_user_id' => [

@@ -11,23 +11,23 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * Enrollment of a child in a stimulation group (REQ-SG-002). The pair
-     * (stimulation_group_id, child_id) is unique among non-deleted rows.
+     * Enrollment of a patient in a stimulation group (REQ-SG-002). The pair
+     * (stimulation_group_id, patient_id) is unique among non-deleted rows.
      */
     public function up(): void
     {
         Schema::create('stimulation_group_member', function (Blueprint $table) {
-            $table->comment('Enrollment of a child in a stimulation group');
+            $table->comment('Enrollment of a patient in a stimulation group');
             BaseModel::columns($table, true);
             $table->uuid('stimulation_group_id')->index()->comment('FK to stimulation_group');
-            $table->uuid('child_id')->index()->comment('FK to child (same tenant, validated)');
+            $table->uuid('patient_id')->index()->comment('FK to patient (same tenant, validated)');
             $table->date('enrolled_at')->comment('Enrollment date; defaults server-side to today when omitted');
             $table->uuid('default_attendance_payment_status_id')->index()->comment('FK to central attendance_payment_status; prefills the attendance sheet');
         });
 
         DB::statement(
             'CREATE UNIQUE INDEX stimulation_group_member_unique ON stimulation_group_member '
-            .'(stimulation_group_id, child_id) WHERE deleted_at IS NULL'
+            .'(stimulation_group_id, patient_id) WHERE deleted_at IS NULL'
         );
     }
 

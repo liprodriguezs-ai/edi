@@ -37,16 +37,16 @@ final class ExportTenantIsolationTest extends TestCase
         [$tenantB, $tokenBAdmin] = $this->administeredTenant('Organization B');
         $version = $this->defaultInstrumentVersion();
 
-        $fxA = $this->inTenant($tenantA, fn () => $this->makeChildVisit(570));
-        $fxB = $this->inTenant($tenantB, fn () => $this->makeChildVisit(570));
+        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
+        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($tokenAAdmin, $tenantA, $fxA['visit'], $this->g10RedAnswers($version));
         $this->applyAndComplete($tokenBAdmin, $tenantB, $fxB['visit'], $this->g10RedAnswers($version));
 
-        // CURP is nullable on the Child factory (often blank); the child's
+        // CURP is nullable on the Patient factory (often blank); the patient's
         // first_name is a required, Faker-random field per tenant -- a
         // reliable, always-present identity marker for this isolation check.
-        $childAFirstName = $this->inTenant($tenantA, fn () => $fxA['child']->fresh()->first_name);
-        $childBFirstName = $this->inTenant($tenantB, fn () => $fxB['child']->fresh()->first_name);
+        $patientAFirstName = $this->inTenant($tenantA, fn () => $fxA['patient']->fresh()->first_name);
+        $patientBFirstName = $this->inTenant($tenantB, fn () => $fxB['patient']->fresh()->first_name);
 
         $tokenAExport = $this->tokenWithAbilities($tenantA, ['report.screening']);
 
@@ -57,8 +57,8 @@ final class ExportTenantIsolationTest extends TestCase
         $rows = $this->readXlsxRows($response->baseResponse);
         $flatContent = (string) json_encode($rows);
 
-        $this->assertStringContainsString($childAFirstName, $flatContent);
-        $this->assertStringNotContainsString($childBFirstName, $flatContent);
+        $this->assertStringContainsString($patientAFirstName, $flatContent);
+        $this->assertStringNotContainsString($patientBFirstName, $flatContent);
 
         // ScreeningIndicator side, same isolation guarantee.
         $this->inTenant($tenantA, fn () => app(IndicatorSnapshotService::class)->buildPeriod(now()->format('Y-m')));

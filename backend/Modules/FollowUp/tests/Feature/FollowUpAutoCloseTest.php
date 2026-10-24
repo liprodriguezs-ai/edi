@@ -36,14 +36,14 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
 
-        $reassessmentId = $this->inTenant($tenant, fn () => FollowUp::where('child_id', $fx['child']->id)
+        $reassessmentId = $this->inTenant($tenant, fn () => FollowUp::where('patient_id', $fx['patient']->id)
             ->where('follow_up_type_id', FollowUpType::REASSESS_3_MONTHS)
             ->firstOrFail()->id);
 
-        $visit2 = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['child'], now()->addDays(10)->toDateString()));
+        $visit2 = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['patient'], now()->addDays(10)->toDateString()));
         $screening2Id = $this->applyAndComplete($token, $tenant, $visit2, $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () use ($reassessmentId, $screening2Id): void {
@@ -62,16 +62,16 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
-        $originVisit = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['child'], now()->addDays(40)->toDateString()));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $originVisit = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['patient'], now()->addDays(40)->toDateString()));
         $this->applyAndComplete($token, $tenant, $originVisit, $this->g10YellowAnswers($version));
 
-        $reassessmentId = $this->inTenant($tenant, fn () => FollowUp::where('child_id', $fx['child']->id)
+        $reassessmentId = $this->inTenant($tenant, fn () => FollowUp::where('patient_id', $fx['patient']->id)
             ->where('follow_up_type_id', FollowUpType::REASSESS_3_MONTHS)
             ->firstOrFail()->id);
 
         // Backfilled: visit_date is BEFORE the reassessment's origin visit.
-        $backfilledVisit = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['child'], now()->addDays(10)->toDateString()));
+        $backfilledVisit = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['patient'], now()->addDays(10)->toDateString()));
         $this->applyAndComplete($token, $tenant, $backfilledVisit, $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () use ($reassessmentId): void {
@@ -89,14 +89,14 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
-        $referralId = $this->inTenant($tenant, fn () => FollowUp::where('child_id', $fx['child']->id)
+        $referralId = $this->inTenant($tenant, fn () => FollowUp::where('patient_id', $fx['patient']->id)
             ->where('follow_up_type_id', FollowUpType::SPECIALIST_REFERRAL)
             ->firstOrFail()->id);
 
-        $visit2 = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['child'], now()->addDays(10)->toDateString()));
+        $visit2 = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['patient'], now()->addDays(10)->toDateString()));
         $this->applyAndComplete($token, $tenant, $visit2, $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () use ($referralId): void {
@@ -106,7 +106,7 @@ final class FollowUpAutoCloseTest extends TestCase
         });
     }
 
-    public function test_other_types_and_children_are_untouched(): void
+    public function test_other_types_and_patients_are_untouched(): void
     {
         $this->seedPlatformRegistry();
         $tenant = $this->makeTenant();
@@ -114,13 +114,13 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fxA = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fxA = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fxA['visit'], $this->g10YellowAnswers($version));
-        $reassessmentAId = $this->inTenant($tenant, fn () => FollowUp::where('child_id', $fxA['child']->id)->firstOrFail()->id);
+        $reassessmentAId = $this->inTenant($tenant, fn () => FollowUp::where('patient_id', $fxA['patient']->id)->firstOrFail()->id);
 
-        // Child B: completing a screening for a DIFFERENT child must never
-        // touch child A's open reassessment.
-        $fxB = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        // Patient B: completing a screening for a DIFFERENT patient must never
+        // touch patient A's open reassessment.
+        $fxB = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fxB['visit'], $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () use ($reassessmentAId): void {

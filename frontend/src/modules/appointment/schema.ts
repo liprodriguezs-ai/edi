@@ -7,7 +7,7 @@ import { z } from 'zod'
  * Estado y sellos de tiempo los deriva SIEMPRE el servidor.
  */
 export const appointmentFormSchema = z.object({
-  child_id: z.string().min(1, 'Selecciona al niño'),
+  patient_id: z.string().min(1, 'Selecciona al paciente'),
   practitioner_id: z.string().min(1, 'Selecciona al profesional'),
   appointment_type_id: z.string().min(1, 'Selecciona el tipo de cita'),
   /** Hora de pared del tenant (`YYYY-MM-DDTHH:mm`); se convierte a UTC al enviar. */
@@ -40,7 +40,7 @@ export type AppointmentStatusKey = 'scheduled' | 'confirmed' | 'arrived' | 'fulf
 export type AppointmentTypeKey = 'screening' | 'stimulation' | 'check_up'
 
 export interface IAppointment extends IEntity {
-  child_id: string
+  patient_id: string
   health_center_id: string
   practitioner_id: string
   appointment_type_id: string
@@ -58,7 +58,7 @@ export interface IAppointment extends IEntity {
   visit_id?: string | null
   follow_up_id?: string | null
   notes?: string | null
-  child?: {
+  patient?: {
     id: string
     first_name: string
     last_name_paternal: string
@@ -73,7 +73,7 @@ export interface IAppointment extends IEntity {
 
 /** Payload de POST /appointment (instante ya convertido a UTC). */
 export interface AppointmentCreatePayload extends Record<string, unknown> {
-  child_id: string
+  patient_id: string
   practitioner_id: string
   appointment_type_id: string
   starts_at: string
@@ -88,7 +88,7 @@ export interface AppointmentReschedulePayload {
   duration_minutes?: number
 }
 
-export type AppointmentSuggestionReason = 'reassessment' | 'referral' | 'well_child'
+export type AppointmentSuggestionReason = 'reassessment' | 'referral' | 'well_patient'
 
 /** GET /appointment/suggestion — sólo propone, nunca agenda. */
 export interface IAppointmentSuggestion {

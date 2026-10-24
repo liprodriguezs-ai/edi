@@ -8,11 +8,11 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Stimulation\Models\BodyZone;
 use Modules\Stimulation\Models\MassageMovement;
 use Modules\Stimulation\Models\StimulationDynamic;
@@ -55,9 +55,9 @@ final class StimulationSessionApiTest extends TestCase
         return PractitionerProfile::factory()->create(['health_center_id' => $healthCenter->id]);
     }
 
-    private function makeChild(): Child
+    private function makePatient(): Patient
     {
-        return Child::factory()->create();
+        return Patient::factory()->create();
     }
 
     private function adminToken(Tenant $tenant): string
@@ -75,17 +75,17 @@ final class StimulationSessionApiTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
 
-        [$child, $practitioner] = $this->inTenant($tenant, fn () => [$this->makeChild(), $this->makePractitioner()]);
+        [$patient, $practitioner] = $this->inTenant($tenant, fn () => [$this->makePatient(), $this->makePractitioner()]);
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
             ])
             ->assertCreated();
 
-        $response->assertJsonPath('data.child_id', $child->id);
+        $response->assertJsonPath('data.patient_id', $patient->id);
         $response->assertJsonPath('data.integration_material', null);
 
         $tenant->run(function () use ($tenant): void {
@@ -96,12 +96,12 @@ final class StimulationSessionApiTest extends TestCase
     public function test_catalog_reference_from_another_tenant_is_rejected(): void
     {
         [$tenantA, $tokenA, $tenantB] = $this->twoTenants();
-        [$child, $practitioner] = $this->inTenant($tenantA, fn () => [$this->makeChild(), $this->makePractitioner()]);
+        [$patient, $practitioner] = $this->inTenant($tenantA, fn () => [$this->makePatient(), $this->makePractitioner()]);
         $otherDynamic = $this->inTenant($tenantB, fn () => StimulationDynamic::factory()->create());
 
         $this->tenantRequest($tokenA, $tenantA)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
                 'integration_dynamic_id' => $otherDynamic->id,
@@ -114,11 +114,11 @@ final class StimulationSessionApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
-        [$child, $practitioner] = $this->inTenant($tenant, fn () => [$this->makeChild(), $this->makePractitioner()]);
+        [$patient, $practitioner] = $this->inTenant($tenant, fn () => [$this->makePatient(), $this->makePractitioner()]);
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'session_date' => now()->addDay()->toDateString(),
                 'practitioner_id' => $practitioner->id,
             ])
@@ -132,7 +132,7 @@ final class StimulationSessionApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
-        [$child, $practitioner] = $this->inTenant($tenant, fn () => [$this->makeChild(), $this->makePractitioner()]);
+        [$patient, $practitioner] = $this->inTenant($tenant, fn () => [$this->makePatient(), $this->makePractitioner()]);
         $group = $this->inTenant($tenant, fn () => StimulationGroup::factory()->create());
 
         $this->tenantRequest($token, $tenant)
@@ -144,7 +144,7 @@ final class StimulationSessionApiTest extends TestCase
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'stimulation_group_id' => $group->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
@@ -158,33 +158,33 @@ final class StimulationSessionApiTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
 
-        [$child, $otherChild, $practitioner, $healthCenter] = $this->inTenant($tenant, function () {
+        [$patient, $otherPatient, $practitioner, $healthCenter] = $this->inTenant($tenant, function () {
             $municipality = HealthCenterFactory::defaultMunicipality();
             $healthCenter = HealthCenter::factory()->create(['municipality_id' => $municipality->id]);
             $practitioner = PractitionerProfile::factory()->create(['health_center_id' => $healthCenter->id]);
 
-            return [$this->makeChild(), $this->makeChild(), $practitioner, $healthCenter];
+            return [$this->makePatient(), $this->makePatient(), $practitioner, $healthCenter];
         });
 
-        $otherChildVisit = $this->inTenant($tenant, fn () => Visit::factory()->create([
-            'child_id' => $otherChild->id,
+        $otherPatientVisit = $this->inTenant($tenant, fn () => Visit::factory()->create([
+            'patient_id' => $otherPatient->id,
             'health_center_id' => $healthCenter->id,
             'practitioner_id' => $practitioner->id,
         ]));
 
-        // visit belongs to a different child
+        // visit belongs to a different patient
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
-                'visit_id' => $otherChildVisit->id,
+                'patient_id' => $patient->id,
+                'visit_id' => $otherPatientVisit->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
             ])
             ->assertStatus(422);
 
         $group = $this->inTenant($tenant, fn () => StimulationGroup::factory()->create());
-        $childVisit = $this->inTenant($tenant, fn () => Visit::factory()->create([
-            'child_id' => $child->id,
+        $patientVisit = $this->inTenant($tenant, fn () => Visit::factory()->create([
+            'patient_id' => $patient->id,
             'health_center_id' => $healthCenter->id,
             'practitioner_id' => $practitioner->id,
         ]));
@@ -193,7 +193,7 @@ final class StimulationSessionApiTest extends TestCase
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_session', [
                 'stimulation_group_id' => $group->id,
-                'visit_id' => $childVisit->id,
+                'visit_id' => $patientVisit->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
             ])
@@ -224,12 +224,10 @@ final class StimulationSessionApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
-        [$child, $practitioner] = $this->inTenant($tenant, fn () => [$this->makeChild(), $this->makePractitioner()]);
+        [$patient, $practitioner] = $this->inTenant($tenant, fn () => [$this->makePatient(), $this->makePractitioner()]);
 
-        [$zoneA, $zoneB, $zoneC, $movementA, $movementB, $movementC] = $this->inTenant($tenant, fn () => [
-            BodyZone::factory()->create(),
-            BodyZone::factory()->create(),
-            BodyZone::factory()->create(),
+        [$zoneA, $zoneB, $zoneC] = [BodyZone::find(BodyZone::NECK), BodyZone::find(BodyZone::HAND), BodyZone::find(BodyZone::BACK)];
+        [$movementA, $movementB, $movementC] = $this->inTenant($tenant, fn () => [
             MassageMovement::factory()->create(),
             MassageMovement::factory()->create(),
             MassageMovement::factory()->create(),
@@ -237,7 +235,7 @@ final class StimulationSessionApiTest extends TestCase
 
         $create = $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
                 'movements' => [
@@ -320,12 +318,13 @@ final class StimulationSessionApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->adminToken($tenant);
-        [$child, $practitioner] = $this->inTenant($tenant, fn () => [$this->makeChild(), $this->makePractitioner()]);
-        [$zone, $movement] = $this->inTenant($tenant, fn () => [BodyZone::factory()->create(), MassageMovement::factory()->create()]);
+        [$patient, $practitioner] = $this->inTenant($tenant, fn () => [$this->makePatient(), $this->makePractitioner()]);
+        $zone = BodyZone::find(BodyZone::NECK);
+        $movement = $this->inTenant($tenant, fn () => MassageMovement::factory()->create());
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
                 'movements' => [
@@ -336,23 +335,24 @@ final class StimulationSessionApiTest extends TestCase
             ->assertStatus(422);
     }
 
-    public function test_cross_tenant_body_zone_rejected(): void
+    public function test_cross_tenant_massage_movement_rejected(): void
     {
         [$tenantA, $tokenA, $tenantB] = $this->twoTenants();
-        [$child, $practitioner] = $this->inTenant($tenantA, fn () => [$this->makeChild(), $this->makePractitioner()]);
-        $otherZone = $this->inTenant($tenantB, fn () => BodyZone::factory()->create());
-        $movement = $this->inTenant($tenantA, fn () => MassageMovement::factory()->create());
+        [$patient, $practitioner] = $this->inTenant($tenantA, fn () => [$this->makePatient(), $this->makePractitioner()]);
+        $otherMovement = $this->inTenant($tenantB, fn () => MassageMovement::factory()->create());
 
         $this->tenantRequest($tokenA, $tenantA)
             ->postJson('/api/stimulation_session', [
-                'child_id' => $child->id,
+                'patient_id' => $patient->id,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,
                 'movements' => [
-                    ['body_zone_id' => $otherZone->id, 'massage_movement_id' => $movement->id],
+                    ['body_zone_id' => BodyZone::NECK, 'massage_movement_id' => $otherMovement->id],
                 ],
             ])
-            ->assertStatus(422);
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['movements.0.massage_movement_id'])
+            ->assertJsonMissingValidationErrors(['movements.0.body_zone_id']);
     }
 
     public function test_db_check_backstop_rejects_row_without_subject(): void
@@ -367,7 +367,7 @@ final class StimulationSessionApiTest extends TestCase
             DB::table('stimulation_session')->insert([
                 'id' => (string) Str::uuid7(),
                 'tenant_id' => $tenant->id,
-                'child_id' => null,
+                'patient_id' => null,
                 'stimulation_group_id' => null,
                 'session_date' => $this->tenantToday(),
                 'practitioner_id' => $practitioner->id,

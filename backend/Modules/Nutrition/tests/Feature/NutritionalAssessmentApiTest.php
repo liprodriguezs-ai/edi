@@ -34,11 +34,11 @@ final class NutritionalAssessmentApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/nutritional_assessment', [
-                'child_id' => $fx['child']->id,
+                'patient_id' => $fx['patient']->id,
                 'measured_on' => '2025-01-10',
                 'weight_grams' => 9700,
                 'height_mm' => 810,
@@ -51,6 +51,7 @@ final class NutritionalAssessmentApiTest extends TestCase
             ->assertCreated();
 
         $response->assertJsonPath('data.age_months', 24)
+            ->assertJsonPath('data.age_label', '2 año(s), 0 mes(es) y 0 día(s)')
             ->assertJsonPath('data.weight_for_height_status.key', 'mild_malnutrition')
             ->assertJsonPath('data.weight_for_age_status.key', 'moderate_malnutrition')
             ->assertJsonPath('data.height_for_age_status.key', 'short_stature');
@@ -70,11 +71,11 @@ final class NutritionalAssessmentApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
         $id = $this->tenantRequest($token, $tenant)
             ->postJson('/api/nutritional_assessment', [
-                'child_id' => $fx['child']->id,
+                'patient_id' => $fx['patient']->id,
                 'measured_on' => '2025-01-10',
                 'weight_grams' => 9700,
                 'height_mm' => 810,
@@ -96,31 +97,31 @@ final class NutritionalAssessmentApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
-        $childId = $fx['child']->id;
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
+        $patientId = $fx['patient']->id;
 
         $this->tenantRequest($token, $tenant)
-            ->postJson('/api/nutritional_assessment', ['child_id' => $childId, 'measured_on' => '2025-01-10'])
+            ->postJson('/api/nutritional_assessment', ['patient_id' => $patientId, 'measured_on' => '2025-01-10'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['weight_grams', 'height_mm']);
 
         $this->tenantRequest($token, $tenant)
-            ->postJson('/api/nutritional_assessment', ['child_id' => $childId, 'measured_on' => '2025-01-10', 'weight_grams' => 499])
+            ->postJson('/api/nutritional_assessment', ['patient_id' => $patientId, 'measured_on' => '2025-01-10', 'weight_grams' => 499])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['weight_grams']);
 
         $this->tenantRequest($token, $tenant)
-            ->postJson('/api/nutritional_assessment', ['child_id' => $childId, 'measured_on' => '2025-01-10', 'height_mm' => 1401])
+            ->postJson('/api/nutritional_assessment', ['patient_id' => $patientId, 'measured_on' => '2025-01-10', 'height_mm' => 1401])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['height_mm']);
 
         $this->tenantRequest($token, $tenant)
-            ->postJson('/api/nutritional_assessment', ['child_id' => $childId, 'measured_on' => '2022-12-31', 'weight_grams' => 3000])
+            ->postJson('/api/nutritional_assessment', ['patient_id' => $patientId, 'measured_on' => '2022-12-31', 'weight_grams' => 3000])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['measured_on']);
 
         $this->tenantRequest($token, $tenant)
-            ->postJson('/api/nutritional_assessment', ['child_id' => $childId, 'measured_on' => now()->addDays(3)->toDateString(), 'weight_grams' => 3000])
+            ->postJson('/api/nutritional_assessment', ['patient_id' => $patientId, 'measured_on' => now()->addDays(3)->toDateString(), 'weight_grams' => 3000])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['measured_on']);
 
@@ -136,11 +137,11 @@ final class NutritionalAssessmentApiTest extends TestCase
         $this->seedTenant($tenantB);
         $tokenA = $this->administratorToken($tenantA);
         $tokenB = $this->administratorToken($tenantB);
-        $fx = $this->inTenant($tenantA, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenantA, fn () => $this->makeMalePatientAt24Months());
 
         $id = $this->tenantRequest($tokenA, $tenantA)
             ->postJson('/api/nutritional_assessment', [
-                'child_id' => $fx['child']->id,
+                'patient_id' => $fx['patient']->id,
                 'measured_on' => '2025-01-10',
                 'weight_grams' => 9700,
             ])
@@ -156,19 +157,19 @@ final class NutritionalAssessmentApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(0, 'data');
 
-        // B cannot create an assessment for A's child.
+        // B cannot create an assessment for A's patient.
         $this->tenantRequest($tokenB, $tenantB)
             ->postJson('/api/nutritional_assessment', [
-                'child_id' => $fx['child']->id,
+                'patient_id' => $fx['patient']->id,
                 'measured_on' => '2025-01-10',
                 'weight_grams' => 9700,
             ])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['child_id']);
+            ->assertJsonValidationErrors(['patient_id']);
 
         $this->tenantRequest($tokenB, $tenantB)
             ->getJson('/api/nutritional_assessment/classify?'.http_build_query([
-                'child_id' => $fx['child']->id, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
+                'patient_id' => $fx['patient']->id, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
             ]))
             ->assertStatus(422);
     }
@@ -180,7 +181,7 @@ final class NutritionalAssessmentApiTest extends TestCase
         $this->seedTenant($tenant);
         $user = $this->makeUser($tenant);
         $token = $user->createToken('none', [])->plainTextToken;
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/nutritional_assessment/search', [])
@@ -188,13 +189,13 @@ final class NutritionalAssessmentApiTest extends TestCase
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/nutritional_assessment', [
-                'child_id' => $fx['child']->id, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
+                'patient_id' => $fx['patient']->id, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
             ])
             ->assertForbidden();
 
         $this->tenantRequest($token, $tenant)
             ->getJson('/api/nutritional_assessment/classify?'.http_build_query([
-                'child_id' => $fx['child']->id, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
+                'patient_id' => $fx['patient']->id, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
             ]))
             ->assertForbidden();
     }
@@ -205,17 +206,18 @@ final class NutritionalAssessmentApiTest extends TestCase
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
         $this->tenantRequest($token, $tenant)
             ->getJson('/api/nutritional_assessment/classify?'.http_build_query([
-                'child_id' => $fx['child']->id,
+                'patient_id' => $fx['patient']->id,
                 'measured_on' => '2025-01-10',
                 'weight_grams' => 9700,
                 'height_mm' => 810,
             ]))
             ->assertOk()
             ->assertJsonPath('data.age_months', 24)
+            ->assertJsonPath('data.age_label', '2 año(s), 0 mes(es) y 0 día(s)')
             ->assertJsonPath('data.weight_for_height_status.key', 'mild_malnutrition')
             ->assertJsonPath('data.weight_for_height_status.name', 'Desnutrición leve')
             ->assertJsonPath('data.weight_for_age_status.key', 'moderate_malnutrition')
@@ -224,30 +226,54 @@ final class NutritionalAssessmentApiTest extends TestCase
         $this->assertSame(0, $this->inTenant($tenant, fn () => NutritionalAssessment::count()));
     }
 
-    public function test_search_filters_by_child(): void
+    public function test_search_filters_by_patient(): void
     {
         $this->seedNutritionPlatform();
         $tenant = $this->makeTenant();
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
-        $other = $this->inTenant($tenant, fn () => $this->makeMaleChildAt24Months());
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
+        $other = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
 
-        foreach ([$fx['child']->id, $other['child']->id] as $childId) {
+        foreach ([$fx['patient']->id, $other['patient']->id] as $patientId) {
             $this->tenantRequest($token, $tenant)
                 ->postJson('/api/nutritional_assessment', [
-                    'child_id' => $childId, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
+                    'patient_id' => $patientId, 'measured_on' => '2025-01-10', 'weight_grams' => 9700,
                 ])
                 ->assertCreated();
         }
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/nutritional_assessment/search', [
-                'filters' => [['field' => 'child_id', 'operator' => '=', 'value' => $fx['child']->id]],
+                'filters' => [['field' => 'patient_id', 'operator' => '=', 'value' => $fx['patient']->id]],
                 'sort' => [['field' => 'measured_on', 'direction' => 'desc']],
             ])
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.child_id', $fx['child']->id);
+            ->assertJsonPath('data.0.patient_id', $fx['patient']->id);
+    }
+
+    public function test_list_returns_the_age_label_in_years_months_and_days(): void
+    {
+        $this->seedNutritionPlatform();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+        $fx = $this->inTenant($tenant, fn () => $this->makeMalePatientAt24Months());
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/nutritional_assessment', [
+                'patient_id' => $fx['patient']->id,
+                'measured_on' => '2025-03-25',
+                'weight_grams' => 9700,
+            ])
+            ->assertCreated();
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/nutritional_assessment/search', [
+                'filters' => [['field' => 'patient_id', 'value' => $fx['patient']->id]],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.0.age_label', '2 año(s), 2 mes(es) y 15 día(s)');
     }
 }

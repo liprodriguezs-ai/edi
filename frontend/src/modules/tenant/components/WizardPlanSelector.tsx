@@ -9,13 +9,11 @@ import { Skeleton } from 'boneyard-js/react'
 import { useEffect } from 'react'
 
 export interface IWizardPlanSelection {
-  /** Plan elegido (basico..premium / a_medida), o null mientras carga el catálogo. */
+  /** Plan elegido (hoy sólo `basico`), o null mientras carga el catálogo. */
   planKey: string | null
   interval: BillingInterval
   /** Total en minor units (centavos) que cobrará el backend, o null si aún no cotiza. */
   total: number | null
-  /** true cuando el plan elegido es de venta consultiva: no se puede cobrar. */
-  isContactSales: boolean
 }
 
 interface WizardPlanSelectorProps {
@@ -30,8 +28,7 @@ interface WizardPlanSelectorProps {
  * cuando el modo lo necesita (cortesía / pago manual), así el catálogo carga tarde.
  * Reporta la selección {plan_key, interval} al form padre; NO hace checkout.
  *
- * Ya no hay selección de módulos (todo va incluido en el plan) ni captura de
- * unidades: la banda vive en la propia tarjeta del plan.
+ * Ya no hay selección de módulos: todo va incluido en el plan.
  */
 export function WizardPlanSelector({ showPrice, onChange }: WizardPlanSelectorProps) {
   const {
@@ -44,7 +41,6 @@ export function WizardPlanSelector({ showPrice, onChange }: WizardPlanSelectorPr
     selectedPlanKey,
     selectedPlan,
     selectPlan,
-    isContactSales,
     isQuoting,
     quoteError,
     retryQuote,
@@ -58,18 +54,13 @@ export function WizardPlanSelector({ showPrice, onChange }: WizardPlanSelectorPr
       planKey: selectedPlanKey,
       interval: billingInterval,
       total,
-      isContactSales,
     })
-  }, [selectedPlanKey, billingInterval, total, isContactSales, onChange])
+  }, [selectedPlanKey, billingInterval, total, onChange])
 
   if (isLoadingCatalog) {
     return (
       <Skeleton name='wizard-plan' loading>
-        <div
-          className='space-y-4'
-          aria-busy='true'
-          aria-label='Cargando catálogo'
-        >
+        <div className='space-y-4' aria-busy='true' aria-label='Cargando catálogo'>
           <div className='h-10 w-24 rounded-none bg-muted/40' />
           <div className='h-2 w-full rounded-none bg-muted/40' />
           <div className='h-11 w-full rounded-none bg-muted/30' />
@@ -91,16 +82,12 @@ export function WizardPlanSelector({ showPrice, onChange }: WizardPlanSelectorPr
 
   return (
     <div className='space-y-5'>
-      {/* Plan: único control. Cada tarjeta muestra su banda de unidades. */}
+      {/* Plan: único control (con un solo plan en el catálogo, viene preseleccionado). */}
       <div>
         <p className='text-sm font-medium text-foreground'>Plan</p>
-        <p className='mt-0.5 text-xs text-muted-foreground'>
-          Elige el plan según cuántas unidades tiene la organización.
-        </p>
         <div className='mt-2 grid gap-2 sm:grid-cols-2'>
           {plans.map((plan) => {
             const isActive = selectedPlanKey === plan.key
-            const band = bandLabel(plan.suggested_unit_min, plan.suggested_unit_max)
             return (
               <SelectableCard
                 key={plan.key}
@@ -109,38 +96,30 @@ export function WizardPlanSelector({ showPrice, onChange }: WizardPlanSelectorPr
                 className='px-3 py-2.5'
               >
                 <p className='text-sm font-semibold text-foreground'>{plan.name}</p>
-                {band && <p className='mt-0.5 text-xs text-muted-foreground'>{band}</p>}
+                {plan.description && (
+                  <p className='mt-0.5 text-xs text-muted-foreground'>{plan.description}</p>
+                )}
               </SelectableCard>
             )
           })}
         </div>
       </div>
 
-      {/* Intervalo: sin precio de lista el intervalo no aplica */}
-      {!isContactSales && (
-        <fieldset>
-          <legend className='text-sm font-medium text-foreground'>Facturación</legend>
-          <SegmentedControl
-            value={billingInterval}
-            onValueChange={setBillingInterval}
-            options={BILLING_INTERVAL_OPTIONS}
-            aria-label='Intervalo de facturación'
-            size='sm'
-            className='mt-2'
-          />
-        </fieldset>
-      )}
+      <fieldset>
+        <legend className='text-sm font-medium text-foreground'>Facturación</legend>
+        <SegmentedControl
+          value={billingInterval}
+          onValueChange={setBillingInterval}
+          options={BILLING_INTERVAL_OPTIONS}
+          aria-label='Intervalo de facturación'
+          size='sm'
+          className='mt-2'
+        />
+      </fieldset>
 
-      {/* Precio en vivo / aviso de plan a medida */}
+      {/* Precio en vivo */}
       <div className='rounded-none border bg-background p-3'>
-        {isContactSales ? (
-          <p className='text-sm text-muted-foreground'>
-            El plan{' '}
-            <span className='font-medium text-foreground'>{selectedPlan?.name ?? 'A medida'}</span>{' '}
-            no tiene precio de lista: se cotiza con el equipo comercial. Solo puedes darlo de alta
-            como cortesía.
-          </p>
-        ) : showPrice ? (
+        {showPrice ? (
           quoteError ? (
             <div className='flex items-center justify-between gap-3' role='alert'>
               <span className='text-sm text-destructive'>No pudimos calcular el monto.</span>
@@ -181,11 +160,4 @@ export function WizardPlanSelector({ showPrice, onChange }: WizardPlanSelectorPr
       </div>
     </div>
   )
-}
-
-/** Texto de la banda de unidades del plan (el plan a medida no tiene tope). */
-function bandLabel(min: number | null, max: number | null): string | null {
-  if (min === null) return null
-  if (max === null) return `Desde ${min} unidades`
-  return `Ideal para ${min}–${max} unidades`
 }

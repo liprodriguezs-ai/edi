@@ -9,16 +9,16 @@ use QCH\Core\Models\BaseModel;
 return new class extends Migration
 {
     /**
-     * TENANT table (S5): one somatometry measurement of a child with its
+     * TENANT table (S5): one somatometry measurement of a patient with its
      * server-computed nutritional status. Either captured on its own from the
-     * child record, or synced from a Prueba EDI (screening_id set).
+     * patient record, or synced from a Prueba EDI (screening_id set).
      */
     public function up(): void
     {
         Schema::create('nutritional_assessment', function (Blueprint $table) {
-            $table->comment('Child somatometry measurement with server-computed WHO nutritional status');
+            $table->comment('Patient somatometry measurement with server-computed WHO nutritional status');
             BaseModel::columns($table, true);
-            $table->uuid('child_id')->index()->comment('FK to child');
+            $table->uuid('patient_id')->index()->comment('FK to patient');
             $table->uuid('screening_id')->nullable()->comment('FK to the screening (Prueba EDI) this measurement was synced from; NULL = captured on its own');
             $table->date('measured_on')->comment('Civil date of the measurement (visit date when synced from a screening)');
             $table->smallInteger('age_months')->comment('Completed months between birth_date and measured_on; server-computed');
@@ -36,14 +36,14 @@ return new class extends Migration
         );
 
         DB::statement(
-            'CREATE INDEX nutritional_assessment_tenant_child_date_idx ON nutritional_assessment (tenant_id, child_id, measured_on DESC)'
+            'CREATE INDEX nutritional_assessment_tenant_patient_date_idx ON nutritional_assessment (tenant_id, patient_id, measured_on DESC)'
         );
     }
 
     public function down(): void
     {
         DB::statement('DROP INDEX IF EXISTS nutritional_assessment_screening_unique');
-        DB::statement('DROP INDEX IF EXISTS nutritional_assessment_tenant_child_date_idx');
+        DB::statement('DROP INDEX IF EXISTS nutritional_assessment_tenant_patient_date_idx');
         Schema::dropIfExists('nutritional_assessment');
     }
 };

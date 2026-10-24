@@ -28,11 +28,6 @@ class StimulationGroupUpdateRequest extends FormRequest
                 'uuid',
                 Rule::exists('stimulation_group_type', 'id')->where('tenant_id', tenant('id')),
             ],
-            'health_center_id' => [
-                'sometimes',
-                'uuid',
-                Rule::exists('health_center', 'id')->where('tenant_id', tenant('id')),
-            ],
             'promoter_user_id' => [
                 'sometimes',
                 'uuid',

@@ -1,0 +1,31 @@
+# Patient record navigation (stay inside the expediente)
+
+Objective: no create/edit action inside the patient record takes the user out of it; the record menu mechanics scale to new sections, panels and full-page flows.
+Branch: `main` working tree, NO commits (666 unrelated uncommitted changes touch the same files). Test runners: frontend `tsc` + `vitest` + `pnpm build`.
+
+## Specs
+
+- **S1 — Edit patient in a Sheet.** "Editar" in the record opens the patient form in a side Sheet (`shared/components/Modal`) without leaving the record; saving refreshes the record and keeps the current section. The patient list keeps `/patient/:id/edit` and `/patient/new` as pages (out of scope).
+- **S2 — Follow-up detail in a Sheet.** From the record (Seguimientos tab and Resumen card) a follow-up opens in a Sheet with its actions (Iniciar, Completar, Cancelar, Registrar referencia). The global `/follow-up/:id` page stays for the global list.
+- **S3 — Screening screens keep the record context.** `/screening/:id`, `/screening/:id/apply`, `/screening/apply/:visitId` show the record menu in the sidebar with "Prueba EDI" active.
+- **S4 — Scalable mechanics.** User: "reanizala la mecanica de este nuevo menu para que quede perfecto, por si agregamos mas cosas despues no lo quiero dejar bien por que puede escalar". (a) one registry of routes that belong to the record and their active section; (b) record panels (Sheets) addressed by URL (`panel`, `ref`), browser Back closes them; (c) section content map typed exhaustively over `RecordSection`.
+
+## Tasks
+
+| ID | Specs | Route | Status | Evidence |
+|---|---|---|---|---|
+| T1 | S3, S4a | inline | done (no commit) | RED→GREEN: recordContext.test (8), PatientRecordNav.test (+2), ScreeningDetail.test publish (+1). |
+| T2 | S1, S2, S4b, S4c | inline | done (no commit) | RED→GREEN: recordPanels.test (8), FollowUpDetailSheet.test (3), PatientFollowUpsPanel/PatientSummaryCards link tests updated. Full vitest 100 files / 535 tests, tsc, eslint (touched files), pnpm build OK. Browser QA (Playwright, 8/8 PASS) + independent verify (S1–S4 met) done. |
+
+## Log
+
+- L1 (2026-10-23) user: "necesito que revices toda la navegacion cuando ya estas en expediente, por que se esta saliendo en ciertas opciones, se sale del expeidente, analicemos cual es la mejor opcion si pasar mejor a una sheet, en vez de una pantalla depender de las dimensiones de la pantalla ojo esto para dar de alta o edicion, si me exlpico?"
+- L2 analysis: sidebar shows the record menu only on exact `/patient/:id` (app-sidebar.tsx:33). Leaving actions: Editar → `/patient/:id/edit`; follow-up → `/follow-up/:id` (back goes to global list); screening apply/detail (back OK, menu lost). Recommendation: Sheet for edit patient and follow-up; screening capture stays full page with record context.
+- L3 (2026-10-23) user: "dale con los tres puntos, pero por fa reanizala la mecanica de este nuevo menu para que quede perfecto, por si agregamos mas cosas despues no lo quiero dejar bien por que puede escalar"
+- L4 implementation: `recordContext.ts` (RECORD_SCREENS registry + `useRecordRoute` + `usePublishRecordPatient`, store `recordContextStore`), `recordPanels.ts` (panel registry with ref/permission, `useRecordPanel`: open pushes history, close goes back or replaces), PatientDetailPage maps typed over RecordSection and RecordPanelKind; PatientFormSheet + shared `usePatientForm`/`PatientFormFields`; FollowUpDetailSheet + shared `FollowUpDetailParts`/`useFollowUpActions`; follow-up `invalidate` also refreshes `['follow-up']` lists; Sheet close sr-only label "Close" → "Cerrar". Visitas now load only when that section is open (was on every record mount).
+- L5 independent verify: S1–S4 met, no regressions (global follow-up page identical to HEAD apart from extraction; hook order OK; exhaustive maps proven with TS2741 in scratch). Borderline: invalid `/screening/<id>` left the sidebar on an endless skeleton. Advisories: double close could step back twice; empty footer without `update.follow_up`.
+- L6 correction batch (one): `usePublishRecordPatient(id, { unavailable })` → sidebar falls back to the app menu when the screen fails (ScreeningDetail error, ScreeningApplyPage not_applicable); `useRecordPanel.close` ignores a second close on the same history entry; follow-up sheet footer only with `update.follow_up`. RED→GREEN: recordContext.test (+1), recordPanels.test (+1). patient/followUp/screening vitest 202/202, tsc, eslint OK.
+- L7 browser QA (Playwright on http://192.168.100.237:5190, user nav.qa@salud.mx, tenant 01a166ba-7873-…): edit sheet, follow-up sheet, Resumen link, screening record menu, /agenda app menu, shared links, phone 390×844 all PASS. One hook-order error in AppSidebar seen once at HMR time (hooks are unconditional; did not reproduce after reload). Side findings out of scope: no-op patient update overwrites `user_created_id` (backend audit stamping); mobile sidebar sr-only texts in English; QA user + user_tenant + model_has_roles rows left in dev DB.
+- L8 (2026-10-23) user: "corrige el bug, corrige el del texto, corrige lo de boton cerrar"
+- L9 fixes: (a) `backend/core/src/Models/GlobalObserver.php`: `saving` no longer stamps audit columns (it fired on updates too, overwriting `user_created_id` and dirtying clean models); `creating` stamps creator+updater, `updating` the updater. RED→GREEN `tests/Feature/Core/AuditStampTest.php` (3). (b) Mobile sidebar sr-only texts → "Menú", "Menú de navegación de la aplicación.", trigger "Abrir o cerrar el menú". (c) Sheet and Dialog close buttons → 44×44 tap target (`size-11`), icon unchanged, fixed open-state background removed. RED→GREEN `components/ui/overlayAccessibility.test.tsx` (3). Frontend vitest 101/539, tsc OK.
+- L10 checks: backend full suite (parallel) 1059 tests, 3 failures; ImmutabilityTest passes in serial; PatientAuditTest fails deterministically when run with the whole Modules/PatientRecord/tests dir in serial and passes alone — same failure at HEAD GlobalObserver (pre-existing, non-transactional test with unordered `first()`). Independent verify of GlobalObserver fix: PASS, no blockers; also removes a hidden InstrumentVersionObserver immutability false-positive when another user toggles `is_default`. Pint OK on changed files.

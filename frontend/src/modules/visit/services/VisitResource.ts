@@ -8,7 +8,7 @@ export const VisitResource = createCrudApi<
   Record<string, unknown>,
   {
     // edi-screening-ui — remote SearchSelect for the "Aplicar tamizaje" visit
-    // picker (design D8). Searches by folio (receipt_number); child/health
+    // picker (design D8). Searches by folio (receipt_number); patient/health
     // center relations are included so the option label can show identity.
     searchByTerm: (_term: string) => Promise<IVisit[]>
   }
@@ -18,7 +18,7 @@ export const VisitResource = createCrudApi<
     searchByTerm: async (term) => {
       const { data } = await apiClient.post<{ data: IVisit[] }>(`${basePath}/search?limit=8`, {
         search: { value: term },
-        includes: [{ relation: 'child' }, { relation: 'health_center' }],
+        includes: [{ relation: 'patient' }],
         sort: [{ field: 'visit_date', direction: 'desc' }],
       })
       return data.data

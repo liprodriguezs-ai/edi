@@ -159,7 +159,7 @@ Context data automatically propagates to queued jobs and is included in log entr
 
 ## Use `Concurrency::run()` for Parallel Execution
 
-Run independent operations in parallel using child processes — no async libraries needed.
+Run independent operations in parallel using patient processes — no async libraries needed.
 
 ```php
 use Illuminate\Support\Facades\Concurrency;

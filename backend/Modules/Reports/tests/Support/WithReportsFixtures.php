@@ -7,8 +7,6 @@ namespace Modules\Reports\Tests\Support;
 use App\Models\Role;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
@@ -17,13 +15,15 @@ use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\ResultColor;
 use Modules\Instrument\Models\ScreeningItem;
 use Modules\Instrument\Models\ScreeningItemOption;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Screening\Tests\Support\WithScreeningFixtures;
 use Modules\Tenant\Models\Tenant;
 use Tests\Support\WithTenantSetup;
 
 /**
  * Shared fixtures for edi-reports-and-indicators feature tests: reuses the
- * Screening module's fixtures (platform seeding, child/visit builders, G10
+ * Screening module's fixtures (platform seeding, patient/visit builders, G10
  * answer sets) and adds the full apply-answer-score-complete API flow so
  * snapshot/indicator tests can build REAL scored screenings, not hand-forged
  * rows.
@@ -75,22 +75,22 @@ trait WithReportsFixtures
     }
 
     /**
-     * Creates a Visit for an EXISTING child at a given visit_date (unlike
-     * WithScreeningFixtures::makeChildVisit, which always dates today).
+     * Creates a Visit for an EXISTING patient at a given visit_date (unlike
+     * WithScreeningFixtures::makePatientVisit, which always dates today).
      *
-     * NOTE: the child's birth_date must already be set relative to
+     * NOTE: the patient's birth_date must already be set relative to
      * $visitDate for the applied age group to match what the caller
-     * expects (see makeChildVisitAt for a same-group-guaranteed builder).
+     * expects (see makePatientVisitAt for a same-group-guaranteed builder).
      */
-    protected function makeVisitFor(Child $child, string $visitDate): Visit
+    protected function makeVisitFor(Patient $patient, string $visitDate): Visit
     {
-        $healthCenter = $child->health_center;
+        $healthCenter = $patient->health_center;
         $practitioner = PractitionerProfile::factory()->create([
             'health_center_id' => $healthCenter->id,
         ]);
 
         return Visit::factory()->create([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'health_center_id' => $healthCenter->id,
             'practitioner_id' => $practitioner->id,
             'visit_date' => $visitDate,
@@ -98,15 +98,15 @@ trait WithReportsFixtures
     }
 
     /**
-     * Builds a Child + Visit whose chronological age at $visitDate is
-     * exactly $ageDays -- unlike WithScreeningFixtures::makeChildVisit
+     * Builds a Patient + Visit whose chronological age at $visitDate is
+     * exactly $ageDays -- unlike WithScreeningFixtures::makePatientVisit
      * (always ages relative to TODAY, then dating the visit elsewhere would
      * silently shift the resolved age group and break "reactivos no
      * pertenecen al grupo").
      *
-     * @return array{child: Child, visit: Visit, healthCenter: HealthCenter}
+     * @return array{patient: Patient, visit: Visit, healthCenter: HealthCenter}
      */
-    protected function makeChildVisitAt(int $ageDays, string $visitDate): array
+    protected function makePatientVisitAt(int $ageDays, string $visitDate): array
     {
         $healthCenter = HealthCenter::factory()->create([
             'municipality_id' => HealthCenterFactory::defaultMunicipality()->id,
@@ -114,14 +114,14 @@ trait WithReportsFixtures
 
         $birthDate = Carbon::parse($visitDate)->subDays($ageDays)->startOfDay();
 
-        $child = Child::factory()->create([
+        $patient = Patient::factory()->create([
             'health_center_id' => $healthCenter->id,
             'birth_date' => $birthDate->format('Y-m-d'),
         ]);
 
-        $visit = $this->makeVisitFor($child, $visitDate);
+        $visit = $this->makeVisitFor($patient, $visitDate);
 
-        return ['child' => $child, 'visit' => $visit, 'healthCenter' => $healthCenter];
+        return ['patient' => $patient, 'visit' => $visit, 'healthCenter' => $healthCenter];
     }
 
     /**

@@ -9,10 +9,10 @@ const TZ = 'America/Mexico_City'
 function appointment(id: string, startsAt: string, status: string, name: string): IAppointment {
   return {
     id,
-    child_id: `c-${id}`,
+    patient_id: `c-${id}`,
     starts_at: startsAt,
     ends_at: startsAt,
-    child: { id: `c-${id}`, first_name: name, last_name_paternal: 'Cruz', last_name_maternal: null },
+    patient: { id: `c-${id}`, first_name: name, last_name_paternal: 'Cruz', last_name_maternal: null },
     practitioner: { id: 'p-1', user: { name: 'Dra. Ana López' } },
     appointment_status: { id: `st-${status}`, key: status, name: status === 'arrived' ? 'En espera' : 'Agendada' },
     appointment_type: { id: 'ty-1', key: 'screening', name: 'Prueba EDI', default_duration_minutes: 30 },
@@ -42,13 +42,13 @@ function renderList(overrides: Partial<Parameters<typeof AgendaListView>[0]> = {
 }
 
 describe('AgendaListView', () => {
-  it('groups appointments by day with their time, child, type and status', () => {
+  it('groups appointments by day with their time, patient, type and status', () => {
     renderList()
 
     expect(screen.getByText('Hoy · miércoles 21 de octubre')).toBeInTheDocument()
     expect(screen.getByText('Mañana · jueves 22 de octubre')).toBeInTheDocument()
     expect(screen.getByText('09:00')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Valentina Cruz' })).toHaveAttribute('href', '/child/c-a')
+    expect(screen.getByRole('link', { name: 'Valentina Cruz' })).toHaveAttribute('href', '/patient/c-a')
     expect(screen.getAllByText('Prueba EDI · Dra. Ana López')).toHaveLength(2)
     expect(screen.getByText('En espera')).toBeInTheDocument()
   })

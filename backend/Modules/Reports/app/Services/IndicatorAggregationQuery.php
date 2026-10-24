@@ -34,7 +34,7 @@ class IndicatorAggregationQuery
      *   health_center_id: ?string,
      *   screenings_applied: int,
      *   screenings_completed: int,
-     *   children_screened: int,
+     *   patients_screened: int,
      *   result_green_count: int,
      *   result_yellow_count: int,
      *   result_red_count: int,
@@ -64,7 +64,7 @@ class IndicatorAggregationQuery
                 'health_center_id' => $grain === '' ? null : $grain,
                 'screenings_applied' => $totalsRow['screenings_applied'],
                 'screenings_completed' => $totalsRow['screenings_completed'],
-                'children_screened' => $totalsRow['children_screened'],
+                'patients_screened' => $totalsRow['patients_screened'],
                 'result_green_count' => $totalsRow['green'],
                 'result_yellow_count' => $totalsRow['yellow'],
                 'result_red_count' => $totalsRow['red'],
@@ -96,7 +96,7 @@ class IndicatorAggregationQuery
 
     /**
      * @return array<string, array{
-     *   screenings_applied: int, screenings_completed: int, children_screened: int,
+     *   screenings_applied: int, screenings_completed: int, patients_screened: int,
      *   green: int, yellow: int, red: int,
      *   alert_sign_screening_count: int, risk_factor_screening_count: int,
      * }>
@@ -107,7 +107,7 @@ class IndicatorAggregationQuery
             ->selectRaw('visit.health_center_id as grain_health_center_id')
             ->selectRaw('COUNT(*) as screenings_applied')
             ->selectRaw('SUM(CASE WHEN screening.screening_status_id = ? THEN 1 ELSE 0 END) as screenings_completed', [ScreeningStatus::COMPLETED])
-            ->selectRaw('COUNT(DISTINCT screening.child_id) as children_screened')
+            ->selectRaw('COUNT(DISTINCT screening.patient_id) as patients_screened')
             ->selectRaw('SUM(CASE WHEN screening.result_color_id = ? THEN 1 ELSE 0 END) as green', [ResultColor::GREEN])
             ->selectRaw('SUM(CASE WHEN screening.result_color_id = ? THEN 1 ELSE 0 END) as yellow', [ResultColor::YELLOW])
             ->selectRaw('SUM(CASE WHEN screening.result_color_id = ? THEN 1 ELSE 0 END) as red', [ResultColor::RED])
@@ -122,7 +122,7 @@ class IndicatorAggregationQuery
             $result[$grain] = [
                 'screenings_applied' => (int) $row->screenings_applied,
                 'screenings_completed' => (int) $row->screenings_completed,
-                'children_screened' => (int) $row->children_screened,
+                'patients_screened' => (int) $row->patients_screened,
                 'green' => (int) $row->green,
                 'yellow' => (int) $row->yellow,
                 'red' => (int) $row->red,

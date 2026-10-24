@@ -13,7 +13,7 @@ return new class extends Migration
             $table->comment('A saved report the nightly runner regenerates on a cadence and delivers in-app to one recipient');
             BaseModel::columns($table, true);
             $table->string('name')->comment('Label the recipient sees in the notification (Spanish).');
-            $table->string('report_model_key')->comment('Key of the mapped report model to generate (REPORT_MODEL_MAP: Screening/Child/ScreeningIndicator).');
+            $table->string('report_model_key')->comment('Key of the mapped report model to generate (REPORT_MODEL_MAP: Screening/Patient/ScreeningIndicator).');
             $table->jsonb('params')->nullable()->comment('Saved filter/sort query params replayed on each run; null = unfiltered.');
             $table->uuid('report_frequency_id')->comment('FK to report_frequency — the cadence the runner branches on.');
             $table->uuid('recipient_user_id')->comment('FK to user who receives the in-app notification with the download link.');

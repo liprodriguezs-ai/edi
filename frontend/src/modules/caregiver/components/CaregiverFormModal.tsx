@@ -1,5 +1,14 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Modal } from '@/shared/components/Modal'
@@ -81,8 +90,8 @@ function CaregiverFormSheet({ mode, caregiver, onClose, onSaved }: CaregiverForm
   }, [reset, defaultValues])
 
   const { catalogs, isLoading: isLoadingCatalogs } = useCatalogs({
-    [CatalogType.EDUCATION_LEVEL]: { _sort: 'name' },
-    [CatalogType.OCCUPATION]: { _sort: 'name' },
+    [CatalogType.EDUCATION_LEVEL]: { _sort: 'sort_order' },
+    [CatalogType.OCCUPATION]: { _sort: 'sort_order' },
     [CatalogType.POPULATION_TYPE]: { _sort: 'name' },
   })
 
@@ -99,13 +108,24 @@ function CaregiverFormSheet({ mode, caregiver, onClose, onSaved }: CaregiverForm
       isOpen
       onClose={onClose}
       title={mode === CrudMode.EDIT ? 'Editar cuidador' : 'Nuevo cuidador'}
-      size="lg"
+      size='lg'
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="min-w-[80px]">
+          <Button
+            type='button'
+            variant='outline'
+            onClick={onClose}
+            disabled={isSaving}
+            className='min-w-[80px]'
+          >
             Cancelar
           </Button>
-          <Button type="button" onClick={() => void doSubmit()} loading={isSaving} className="min-w-[100px]">
+          <Button
+            type='button'
+            onClick={() => void doSubmit()}
+            loading={isSaving}
+            className='min-w-[100px]'
+          >
             {isSaving ? 'Guardando…' : mode === CrudMode.EDIT ? 'Actualizar' : 'Crear'}
           </Button>
         </>
@@ -117,136 +137,177 @@ function CaregiverFormSheet({ mode, caregiver, onClose, onSaved }: CaregiverForm
           void doSubmit(e)
         }}
       >
-        <RequiredFieldsLegend />
         <FieldGroup>
-          <div className="grid grid-cols-12 gap-4">
-            <Field className="col-span-12 md:col-span-6">
-              <FieldLabel htmlFor="caregiver-first_name" required>
-                Nombre(s)
-              </FieldLabel>
-              <Input id="caregiver-first_name" disabled={isSaving} {...register('first_name')} />
-              <FieldError>{errors.first_name?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-6">
-              <FieldLabel htmlFor="caregiver-phone" required>
-                Teléfono
-              </FieldLabel>
-              <Input id="caregiver-phone" disabled={isSaving} {...register('phone')} />
-              <FieldError>{errors.phone?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-6">
-              <FieldLabel htmlFor="caregiver-last_name_paternal" required>
-                Apellido paterno
-              </FieldLabel>
-              <Input
-                id="caregiver-last_name_paternal"
-                disabled={isSaving}
-                {...register('last_name_paternal')}
-              />
-              <FieldError>{errors.last_name_paternal?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-6">
-              <FieldLabel htmlFor="caregiver-last_name_maternal">Apellido materno</FieldLabel>
-              <Input
-                id="caregiver-last_name_maternal"
-                placeholder="Opcional"
-                disabled={isSaving}
-                {...register('last_name_maternal')}
-              />
-              <FieldError>{errors.last_name_maternal?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-6">
-              <FieldLabel htmlFor="caregiver-birth_date">Fecha de nacimiento</FieldLabel>
-              <Input id="caregiver-birth_date" type="date" disabled={isSaving} {...register('birth_date')} />
-              <FieldError>{errors.birth_date?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-6">
-              <FieldLabel htmlFor="caregiver-email">Correo</FieldLabel>
-              <Input id="caregiver-email" type="email" disabled={isSaving} {...register('email')} />
-              <FieldError>{errors.email?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-4">
-              <FieldLabel htmlFor="caregiver-education_level_id" required>
-                Escolaridad
-              </FieldLabel>
-              <Controller
-                name="education_level_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="caregiver-education_level_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.EDUCATION_LEVEL] ?? []}
-                    isDisabled={isSaving}
-                    isLoading={isLoadingCatalogs}
-                    invalid={Boolean(errors.education_level_id)}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-              <FieldError>{errors.education_level_id?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-4">
-              <FieldLabel htmlFor="caregiver-occupation_id" required>
-                Ocupación
-              </FieldLabel>
-              <Controller
-                name="occupation_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="caregiver-occupation_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.OCCUPATION] ?? []}
-                    isDisabled={isSaving}
-                    isLoading={isLoadingCatalogs}
-                    invalid={Boolean(errors.occupation_id)}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-              <FieldError>{errors.occupation_id?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-4">
-              <FieldLabel htmlFor="caregiver-population_type_id" required>
-                Tipo de población
-              </FieldLabel>
-              <Controller
-                name="population_type_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="caregiver-population_type_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.POPULATION_TYPE] ?? []}
-                    isDisabled={isSaving}
-                    isLoading={isLoadingCatalogs}
-                    invalid={Boolean(errors.population_type_id)}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-              <FieldError>{errors.population_type_id?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12 md:col-span-6">
-              <FieldLabel htmlFor="caregiver-has_social_program">Recibe programa social</FieldLabel>
-              <Controller
-                name="has_social_program"
-                control={control}
-                render={({ field }) => (
-                  <Switch
-                    id="caregiver-has_social_program"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
+          <RequiredFieldsLegend />
+          <FieldSet>
+            <FieldLegend>Datos personales</FieldLegend>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor='caregiver-first_name' required>
+                  Nombre(s)
+                </FieldLabel>
+                <Input id='caregiver-first_name' disabled={isSaving} {...register('first_name')} />
+                <FieldError>{errors.first_name?.message}</FieldError>
+              </Field>
+              <FieldGrid columns={2}>
+                <Field>
+                  <FieldLabel htmlFor='caregiver-last_name_paternal' required>
+                    Primer apellido
+                  </FieldLabel>
+                  <Input
+                    id='caregiver-last_name_paternal'
                     disabled={isSaving}
+                    {...register('last_name_paternal')}
                   />
-                )}
-              />
-            </Field>
-          </div>
+                  <FieldError>{errors.last_name_paternal?.message}</FieldError>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor='caregiver-last_name_maternal'>Segundo apellido</FieldLabel>
+                  <Input
+                    id='caregiver-last_name_maternal'
+                    placeholder='Opcional'
+                    disabled={isSaving}
+                    {...register('last_name_maternal')}
+                  />
+                  <FieldError>{errors.last_name_maternal?.message}</FieldError>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor='caregiver-birth_date'>Fecha de nacimiento</FieldLabel>
+                  <Input
+                    id='caregiver-birth_date'
+                    type='date'
+                    disabled={isSaving}
+                    {...register('birth_date')}
+                  />
+                  <FieldError>{errors.birth_date?.message}</FieldError>
+                </Field>
+              </FieldGrid>
+            </FieldGroup>
+          </FieldSet>
+
+          <FieldSeparator />
+
+          <FieldSet>
+            <FieldLegend>Contacto</FieldLegend>
+            <FieldGrid columns={2}>
+              <Field>
+                <FieldLabel htmlFor='caregiver-phone' required>
+                  Teléfono
+                </FieldLabel>
+                <Input id='caregiver-phone' type='tel' disabled={isSaving} {...register('phone')} />
+                <FieldError>{errors.phone?.message}</FieldError>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor='caregiver-email'>Correo</FieldLabel>
+                <Input
+                  id='caregiver-email'
+                  type='email'
+                  placeholder='Opcional'
+                  disabled={isSaving}
+                  {...register('email')}
+                />
+                <FieldError>{errors.email?.message}</FieldError>
+              </Field>
+            </FieldGrid>
+          </FieldSet>
+
+          <FieldSeparator />
+
+          <FieldSet>
+            <FieldLegend>Perfil sociodemográfico</FieldLegend>
+            <FieldGroup>
+              <FieldGrid columns={2}>
+                <Field>
+                  <FieldLabel htmlFor='caregiver-education_level_id' required>
+                    Escolaridad
+                  </FieldLabel>
+                  <Controller
+                    name='education_level_id'
+                    control={control}
+                    render={({ field }) => (
+                      <SearchSelect<ICatalogItem>
+                        id='caregiver-education_level_id'
+                        value={field.value || null}
+                        onChange={(v) => field.onChange((v as string | null) ?? '')}
+                        options={catalogs[CatalogType.EDUCATION_LEVEL] ?? []}
+                        isDisabled={isSaving}
+                        isLoading={isLoadingCatalogs}
+                        invalid={Boolean(errors.education_level_id)}
+                        placeholder='Seleccionar…'
+                      />
+                    )}
+                  />
+                  <FieldError>{errors.education_level_id?.message}</FieldError>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor='caregiver-occupation_id' required>
+                    Ocupación
+                  </FieldLabel>
+                  <Controller
+                    name='occupation_id'
+                    control={control}
+                    render={({ field }) => (
+                      <SearchSelect<ICatalogItem>
+                        id='caregiver-occupation_id'
+                        value={field.value || null}
+                        onChange={(v) => field.onChange((v as string | null) ?? '')}
+                        options={catalogs[CatalogType.OCCUPATION] ?? []}
+                        isDisabled={isSaving}
+                        isLoading={isLoadingCatalogs}
+                        invalid={Boolean(errors.occupation_id)}
+                        placeholder='Seleccionar…'
+                      />
+                    )}
+                  />
+                  <FieldError>{errors.occupation_id?.message}</FieldError>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor='caregiver-population_type_id' required>
+                    Tipo de población
+                  </FieldLabel>
+                  <Controller
+                    name='population_type_id'
+                    control={control}
+                    render={({ field }) => (
+                      <SearchSelect<ICatalogItem>
+                        id='caregiver-population_type_id'
+                        value={field.value || null}
+                        onChange={(v) => field.onChange((v as string | null) ?? '')}
+                        options={catalogs[CatalogType.POPULATION_TYPE] ?? []}
+                        isDisabled={isSaving}
+                        isLoading={isLoadingCatalogs}
+                        invalid={Boolean(errors.population_type_id)}
+                        placeholder='Seleccionar…'
+                      />
+                    )}
+                  />
+                  <FieldError>{errors.population_type_id?.message}</FieldError>
+                </Field>
+              </FieldGrid>
+              <Field orientation='horizontal' className='rounded-lg border border-border p-4'>
+                <FieldContent>
+                  <FieldLabel htmlFor='caregiver-has_social_program'>
+                    Recibe programa social
+                  </FieldLabel>
+                  <FieldDescription>
+                    La familia es beneficiaria de algún programa social.
+                  </FieldDescription>
+                </FieldContent>
+                <Controller
+                  name='has_social_program'
+                  control={control}
+                  render={({ field }) => (
+                    <Switch
+                      id='caregiver-has_social_program'
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isSaving}
+                    />
+                  )}
+                />
+              </Field>
+            </FieldGroup>
+          </FieldSet>
         </FieldGroup>
       </form>
     </Modal>

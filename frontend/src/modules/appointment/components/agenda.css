@@ -10,6 +10,21 @@
   font-size: 0.8125rem;
 }
 
+/* Desktop: the page gives the calendar the rest of the viewport (AgendaPage). */
+@media (min-width: 1024px) {
+  .agenda-calendar {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* The card already draws the frame: no second border around the grid. */
+.agenda-calendar .rbc-time-view,
+.agenda-calendar .rbc-month-view {
+  border: 0;
+}
+
 .agenda-calendar .rbc-toolbar {
   gap: 0.5rem;
   margin-bottom: 0.75rem;
@@ -125,12 +140,39 @@
 }
 
 .agenda-calendar .rbc-today {
-  background: color-mix(in oklab, var(--bbg) 45%, transparent);
+  background: transparent;
+}
+
+/* Week view: mark today's header and a faint column, not every column of the day view. */
+.agenda-calendar .rbc-time-view:not(.rbc-time-view-resources) .rbc-day-slot.rbc-today {
+  background: color-mix(in oklab, var(--bbg) 40%, transparent);
+}
+
+.agenda-calendar .rbc-time-view:not(.rbc-time-view-resources) .rbc-header.rbc-today {
+  color: var(--b);
+  box-shadow: inset 0 -2px 0 var(--b);
+}
+
+/* Hour lines solid, half-hour lines lighter so the grid reads by the hour. */
+.agenda-calendar .rbc-day-slot .rbc-timeslot-group .rbc-time-slot + .rbc-time-slot {
+  border-top: 1px dashed color-mix(in oklab, var(--line-2) 70%, transparent);
 }
 
 .agenda-calendar .rbc-current-time-indicator {
   background: var(--b);
   height: 2px;
+  z-index: 4;
+}
+
+.agenda-calendar .rbc-current-time-indicator::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--b);
 }
 
 .agenda-calendar .rbc-slot-selection {
@@ -147,9 +189,96 @@
   border-radius: 0;
   border: 1px solid var(--border);
   border-left-width: 3px;
-  padding: 2px 6px;
+  padding: 4px 8px;
   font-weight: 500;
   box-shadow: none;
+}
+
+.agenda-calendar .rbc-event.agenda-event:hover {
+  filter: brightness(0.97);
+}
+
+/* The event body shows the time itself (TimeGridEvent). */
+.agenda-calendar .rbc-time-view .rbc-event.agenda-event .rbc-event-label {
+  display: none;
+}
+
+.agenda-event__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.agenda-event__title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda-event__meta {
+  overflow: hidden;
+  font-size: 0.75rem;
+  opacity: 0.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda-event__month {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Practitioner column header (day view). */
+.agenda-calendar .rbc-time-view-resources .rbc-header {
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+}
+
+.agenda-calendar .rbc-header .agenda-resource {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.agenda-calendar .rbc-header .agenda-resource__avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--bbg);
+  color: var(--b);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.agenda-calendar .rbc-header .agenda-resource__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.agenda-calendar .rbc-header .agenda-resource__name {
+  overflow: hidden;
+  color: var(--foreground);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda-calendar .rbc-header .agenda-resource__count {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 
 .agenda-calendar .rbc-event.agenda-event--scheduled {

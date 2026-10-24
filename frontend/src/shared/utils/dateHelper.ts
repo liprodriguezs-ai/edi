@@ -89,7 +89,7 @@ export const parseLocalDateString = (dateStr: string): Date => {
 
 /**
  * Trunca un TIME de backend "HH:mm:ss" a "HH:mm" para mostrar en UI (evita
- * pintar segundos irrelevantes, ej. horarios de amenidades: "10:00:00" →
+ * pintar segundos irrelevantes, ej. horarios de citas: "10:00:00" →
  * "10:00"). Devuelve el valor tal cual si no matchea el patrón esperado.
  */
 export const formatTimeHHmm = (value: string | null | undefined): string => {

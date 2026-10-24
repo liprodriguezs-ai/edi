@@ -15,26 +15,26 @@ class StimulationSessionCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'child_id' => [
+            'patient_id' => [
                 'nullable',
                 'uuid',
-                Rule::exists('child', 'id')->where('tenant_id', tenant('id')),
+                Rule::exists('patient', 'id')->where('tenant_id', tenant('id')),
             ],
             'stimulation_group_id' => [
                 'nullable',
                 'uuid',
                 Rule::exists('stimulation_group', 'id')->where('tenant_id', tenant('id')),
             ],
-            // Rule::exists with a where on the SAME payload's child_id doubles as
-            // the "visit belongs to the same child" check (REQ-SS-002): a group
-            // session has no child_id, so no visit can ever match and the request
+            // Rule::exists with a where on the SAME payload's patient_id doubles as
+            // the "visit belongs to the same patient" check (REQ-SS-002): a group
+            // session has no patient_id, so no visit can ever match and the request
             // fails with 422, without a separate after() check.
             'visit_id' => [
                 'nullable',
                 'uuid',
                 Rule::exists('visit', 'id')
                     ->where('tenant_id', tenant('id'))
-                    ->where('child_id', $this->input('child_id')),
+                    ->where('patient_id', $this->input('patient_id')),
             ],
             'session_date' => ['required', 'date', 'before_or_equal:'.TenantTime::today()],
             'practitioner_id' => [
@@ -66,7 +66,7 @@ class StimulationSessionCreateRequest extends FormRequest
             'movements.*.body_zone_id' => [
                 'required',
                 'uuid',
-                Rule::exists('body_zone', 'id')->where('tenant_id', tenant('id')),
+                Rule::exists('body_zone', 'id'),
             ],
             'movements.*.massage_movement_id' => [
                 'required',
@@ -78,7 +78,7 @@ class StimulationSessionCreateRequest extends FormRequest
             'relaxation_zones.*.body_zone_id' => [
                 'required',
                 'uuid',
-                Rule::exists('body_zone', 'id')->where('tenant_id', tenant('id')),
+                Rule::exists('body_zone', 'id'),
             ],
         ];
     }
@@ -89,11 +89,11 @@ class StimulationSessionCreateRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $hasChild = filled($this->input('child_id'));
+            $hasPatient = filled($this->input('patient_id'));
             $hasGroup = filled($this->input('stimulation_group_id'));
 
-            if ($hasChild === $hasGroup) {
-                $validator->errors()->add('child_id', 'Debes indicar exactamente un sujeto: niño o grupo.');
+            if ($hasPatient === $hasGroup) {
+                $validator->errors()->add('patient_id', 'Debes indicar exactamente un sujeto: paciente o grupo.');
             }
 
             $this->rejectDuplicatePairs($validator, 'movements', ['body_zone_id', 'massage_movement_id']);

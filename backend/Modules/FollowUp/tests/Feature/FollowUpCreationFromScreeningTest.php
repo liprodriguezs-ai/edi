@@ -40,11 +40,11 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $this->inTenant($tenant, function () use ($fx) {
-            $followUps = FollowUp::where('child_id', $fx['child']->id)->get();
+            $followUps = FollowUp::where('patient_id', $fx['patient']->id)->get();
             $this->assertCount(2, $followUps);
 
             $types = $followUps->pluck('follow_up_type_id')->all();
@@ -65,11 +65,11 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
 
         $this->inTenant($tenant, function () use ($fx) {
-            $followUps = FollowUp::where('child_id', $fx['child']->id)->get();
+            $followUps = FollowUp::where('patient_id', $fx['patient']->id)->get();
             $this->assertCount(1, $followUps);
             $this->assertSame(FollowUpType::REASSESS_3_MONTHS, $followUps->first()->follow_up_type_id);
 
@@ -86,20 +86,20 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
 
-        $visit2 = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['child'], now()->addDays(10)->toDateString()));
+        $visit2 = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['patient'], now()->addDays(10)->toDateString()));
         $this->applyAndComplete($token, $tenant, $visit2, $this->g10YellowAnswers($version));
 
         $this->inTenant($tenant, function () use ($fx) {
-            $openReassess = FollowUp::where('child_id', $fx['child']->id)
+            $openReassess = FollowUp::where('patient_id', $fx['patient']->id)
                 ->where('follow_up_type_id', FollowUpType::REASSESS_3_MONTHS)
                 ->where('follow_up_status_id', FollowUpStatus::PENDING)
                 ->count();
             $this->assertSame(1, $openReassess, 'The second yellow closes the first reassessment and opens a new one.');
 
-            $referrals = FollowUp::where('child_id', $fx['child']->id)
+            $referrals = FollowUp::where('patient_id', $fx['patient']->id)
                 ->where('follow_up_type_id', FollowUpType::SPECIALIST_REFERRAL)
                 ->count();
             $this->assertSame(1, $referrals);
@@ -114,11 +114,11 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () use ($fx) {
-            $this->assertSame(0, FollowUp::where('child_id', $fx['child']->id)->count());
+            $this->assertSame(0, FollowUp::where('patient_id', $fx['patient']->id)->count());
         });
     }
 
@@ -134,7 +134,7 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
 
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

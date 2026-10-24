@@ -21,10 +21,10 @@ class AttendanceUpsertRequest extends FormRequest
         return [
             'session_date' => ['required', 'date', 'before_or_equal:'.TenantTime::today()],
             'entries' => ['required', 'array', 'min:1'],
-            'entries.*.child_id' => [
+            'entries.*.patient_id' => [
                 'required',
                 'uuid',
-                Rule::exists('child', 'id')->where('tenant_id', tenant('id')),
+                Rule::exists('patient', 'id')->where('tenant_id', tenant('id')),
             ],
             'entries.*.attended' => ['sometimes', 'boolean'],
             'entries.*.homework_done' => ['sometimes', 'boolean'],
@@ -37,7 +37,7 @@ class AttendanceUpsertRequest extends FormRequest
     }
 
     /**
-     * REQ-SA-002 — entries must carry distinct child_ids.
+     * REQ-SA-002 — entries must carry distinct patient_ids.
      */
     public function withValidator(Validator $validator): void
     {
@@ -47,13 +47,13 @@ class AttendanceUpsertRequest extends FormRequest
                 return;
             }
 
-            $childIds = array_filter(array_map(
-                fn ($entry) => is_array($entry) ? ($entry['child_id'] ?? null) : null,
+            $patientIds = array_filter(array_map(
+                fn ($entry) => is_array($entry) ? ($entry['patient_id'] ?? null) : null,
                 $entries
             ));
 
-            if (count($childIds) !== count(array_unique($childIds))) {
-                $validator->errors()->add('entries', 'No puedes repetir el mismo niño en la lista de asistencia.');
+            if (count($patientIds) !== count(array_unique($patientIds))) {
+                $validator->errors()->add('entries', 'No puedes repetir el mismo paciente en la lista de asistencia.');
             }
         });
     }

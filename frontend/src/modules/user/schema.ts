@@ -19,7 +19,7 @@ const passwordOptional = z
 
 export const userFormSchema = z.object({
   name: z.string().min(1, 'El nombre es requerido'),
-  last_name: z.string().min(1, 'El apellido paterno es requerido'),
+  last_name: z.string().min(1, 'El primer apellido es requerido'),
   second_last_name: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().email('El correo debe ser válido'),
@@ -50,6 +50,8 @@ export interface IUser extends IEntity {
   tenant_id?: string
   role_id?: string
   tenants?: ITenant[]
+  /** false = cuenta desactivada (no puede iniciar sesión). */
+  auth_active?: boolean
 }
 
 export type UserFormValues = z.infer<typeof userFormSchema>

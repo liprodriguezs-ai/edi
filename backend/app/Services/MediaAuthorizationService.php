@@ -88,7 +88,7 @@ class MediaAuthorizationService
      * Ownership fallback: own user/profile documents.
      *
      * Fails closed for any other owner type. Domain entities that need a
-     * subject-ownership rule (e.g. the caregiver downloading their child's
+     * subject-ownership rule (e.g. the caregiver downloading their patient's
      * screening report) add their branch here.
      */
     private function ownsMediaSubject(User $user, Model $owner): bool

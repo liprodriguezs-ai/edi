@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/shared/components/Modal'
 import { RequiredFieldsLegend } from '@/shared/components/RequiredFieldsLegend'
@@ -16,14 +16,14 @@ import { todayLocalDateString } from '@/shared/utils/dateHelper'
 
 interface VisitFormModalProps {
   isOpen: boolean
-  childId: string
+  patientId: string
   onClose: () => void
   onCreated: (_visit: IVisit) => void
 }
 
 /**
- * REQ-CH-008 — nueva visita, siempre desde el detalle del niño (child
- * pre-bound, D12: no se busca al niño vía /selects). receipt_number lo
+ * REQ-CH-008 — nueva visita, siempre desde el detalle del paciente (patient
+ * pre-bound, D12: no se busca al paciente vía /selects). receipt_number lo
  * asigna el servidor; nunca se muestra ni envía como campo editable acá.
  */
 export function VisitFormModal(props: VisitFormModalProps) {
@@ -31,7 +31,7 @@ export function VisitFormModal(props: VisitFormModalProps) {
   return <VisitFormSheet {...props} />
 }
 
-function VisitFormSheet({ childId, onClose, onCreated }: VisitFormModalProps) {
+function VisitFormSheet({ patientId, onClose, onCreated }: VisitFormModalProps) {
   const [isSaving, setIsSaving] = useState(false)
 
   const {
@@ -42,8 +42,7 @@ function VisitFormSheet({ childId, onClose, onCreated }: VisitFormModalProps) {
   } = useForm<VisitFormValues>({
     resolver: zodResolver(visitFormSchema),
     defaultValues: {
-      child_id: childId,
-      health_center_id: '',
+      patient_id: patientId,
       practitioner_id: '',
       physical_receipt_number: '',
       visit_date: todayLocalDateString(),
@@ -51,7 +50,6 @@ function VisitFormSheet({ childId, onClose, onCreated }: VisitFormModalProps) {
   })
 
   const { catalogs, isLoading: isLoadingCatalogs } = useCatalogs({
-    [CatalogType.HEALTH_CENTER]: { _sort: 'name' },
     [CatalogType.PRACTITIONER_PROFILE]: { _with: 'user' },
   })
 
@@ -99,35 +97,13 @@ function VisitFormSheet({ childId, onClose, onCreated }: VisitFormModalProps) {
       >
         <RequiredFieldsLegend />
         <FieldGroup>
-          <div className="grid grid-cols-12 gap-4">
+          <FieldGrid>
             <Field className="col-span-12">
               <FieldLabel htmlFor="visit-visit_date" required>
                 Fecha de la visita
               </FieldLabel>
               <Input id="visit-visit_date" type="date" disabled={isSaving} {...register('visit_date')} />
               <FieldError>{errors.visit_date?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="visit-health_center_id" required>
-                Centro de salud
-              </FieldLabel>
-              <Controller
-                name="health_center_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="visit-health_center_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.HEALTH_CENTER] ?? []}
-                    isDisabled={isSaving}
-                    isLoading={isLoadingCatalogs}
-                    invalid={Boolean(errors.health_center_id)}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-              <FieldError>{errors.health_center_id?.message}</FieldError>
             </Field>
             <Field className="col-span-12">
               <FieldLabel htmlFor="visit-practitioner_id" required>
@@ -164,7 +140,7 @@ function VisitFormSheet({ childId, onClose, onCreated }: VisitFormModalProps) {
               />
               <FieldError>{errors.physical_receipt_number?.message}</FieldError>
             </Field>
-          </div>
+          </FieldGrid>
         </FieldGroup>
       </form>
     </Modal>

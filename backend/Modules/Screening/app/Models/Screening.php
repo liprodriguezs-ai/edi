@@ -6,12 +6,12 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\GlobalResultMessage;
 use Modules\Instrument\Models\InstrumentVersion;
 use Modules\Instrument\Models\ResultColor;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
@@ -32,7 +32,7 @@ class Screening extends BaseModel
 
     protected $table = 'screening';
 
-    /** The applied group was resolved from the child's age (default). */
+    /** The applied group was resolved from the patient's age (default). */
     public const SELECTION_MODE_AGE = 'age';
 
     /** The evaluator picked the applied group ("Prueba EDI a elección"). */
@@ -72,9 +72,9 @@ class Screening extends BaseModel
         return $this->belongsTo(Visit::class, 'visit_id');
     }
 
-    public function child(): BelongsTo
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(Child::class, 'child_id');
+        return $this->belongsTo(Patient::class, 'patient_id');
     }
 
     public function instrument_version(): BelongsTo
@@ -170,9 +170,9 @@ class Screening extends BaseModel
     public function reportColumns(): array
     {
         return [
-            'Niño' => fn ($r) => trim(($r->child->first_name ?? '').' '.($r->child->last_name_paternal ?? '').' '.($r->child->last_name_maternal ?? '')),
-            'CURP' => fn ($r) => $r->child->curp ?? '',
-            'Sexo' => fn ($r) => $r->child->sex?->name ?? '',
+            'Paciente' => fn ($r) => trim(($r->patient->first_name ?? '').' '.($r->patient->last_name_paternal ?? '').' '.($r->patient->last_name_maternal ?? '')),
+            'CURP' => fn ($r) => $r->patient->curp ?? '',
+            'Sexo' => fn ($r) => $r->patient->sex?->name ?? '',
             'Edad cronológica (días)' => fn ($r) => $r->chronological_age_days,
             'Edad corregida (días)' => fn ($r) => $r->corrected_age_days,
             'Centro de salud' => fn ($r) => $r->visit->health_center?->name ?? '',

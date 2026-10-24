@@ -7,6 +7,7 @@
  * This shipped once already — past typecheck and the whole suite — because
  * nothing rendered this component through that transition.
  */
+import { useRecordContextStore } from '@/modules/patient/store/recordContextStore'
 import { ScreeningDetail } from '@/modules/screening/ScreeningDetail'
 import { apiClient } from '@/shared/api/apiClient'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -26,7 +27,7 @@ vi.mock('@/shared/auth/sessionStore', () => ({
 const SCREENING = {
   id: 's-1',
   visit_id: 'v-1',
-  child_id: 'c-1',
+  patient_id: 'c-1',
   chronological_age_days: 570,
   screening_status: { id: 'st-2', key: 'completed', name: 'Completado' },
   result_color: { id: 'rc-1', key: 'green', name: 'Verde' },
@@ -63,5 +64,21 @@ describe('ScreeningDetail — hook order across the loading transition', () => {
     await waitFor(() => {
       expect(screen.getByText('Descargar documento')).toBeInTheDocument()
     })
+  })
+
+  it('publishes its patient so the sidebar keeps that record menu, and releases it on close', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
+    const { unmount } = render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <ScreeningDetail screeningId="s-1" />
+        </MemoryRouter>
+      </QueryClientProvider>
+    )
+
+    await waitFor(() => expect(useRecordContextStore.getState().patientId).toBe('c-1'))
+    unmount()
+    expect(useRecordContextStore.getState().patientId).toBeNull()
   })
 })

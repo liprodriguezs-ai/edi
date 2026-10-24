@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Appointment\Casts\UtcInstant;
 use Modules\Appointment\Database\Factories\AppointmentFactory;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
 use Modules\FollowUp\Models\FollowUp;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
@@ -31,7 +31,7 @@ class Appointment extends BaseModel
     protected $table = 'appointment';
 
     protected $fillable = [
-        'child_id',
+        'patient_id',
         'health_center_id',
         'practitioner_id',
         'appointment_type_id',
@@ -53,9 +53,9 @@ class Appointment extends BaseModel
         ];
     }
 
-    public function child(): BelongsTo
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(Child::class, 'child_id');
+        return $this->belongsTo(Patient::class, 'patient_id');
     }
 
     public function health_center(): BelongsTo

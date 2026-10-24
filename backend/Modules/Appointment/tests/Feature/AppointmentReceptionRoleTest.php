@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Appointment\Models\AppointmentStatus;
 use Modules\Appointment\Models\AppointmentType;
 use Modules\Appointment\Tests\Support\WithAppointmentFixtures;
-use Modules\ChildRecord\Models\BirthRecord;
+use Modules\PatientRecord\Models\BirthRecord;
 use Modules\Tenant\Models\Tenant;
 use QCH\Core\Models\Role;
 use Tests\TestCase;
@@ -35,11 +35,11 @@ final class AppointmentReceptionRoleTest extends TestCase
     {
         ['tenant' => $tenant] = $this->bootTenant();
         $token = $this->receptionToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
         $api = fn () => $this->tenantRequest($token, $tenant);
 
         $id = $api()->postJson('/api/appointment', [
-            'child_id' => $fx['child']->id,
+            'patient_id' => $fx['patient']->id,
             'practitioner_id' => $fx['practitioner']->id,
             'appointment_type_id' => AppointmentType::SCREENING,
             'starts_at' => $this->clinicTime(1, 10),
@@ -48,13 +48,13 @@ final class AppointmentReceptionRoleTest extends TestCase
         $api()->postJson("/api/appointment/{$id}/confirm")->assertOk();
         $api()->postJson("/api/appointment/{$id}/reschedule", ['starts_at' => $this->clinicTime(2, 11)])->assertOk();
 
-        $today = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['child'], $fx['practitioner'], $this->clinicTime(0, 23, 30)));
+        $today = $this->inTenant($tenant, fn () => $this->makeAppointment($fx['patient'], $fx['practitioner'], $this->clinicTime(0, 23, 30)));
         $api()->postJson("/api/appointment/{$today->id}/arrive")->assertOk()
             ->assertJsonPath('data.appointment_status_id', AppointmentStatus::ARRIVED);
 
         $api()->postJson("/api/appointment/{$today->id}/start")->assertForbidden();
         $api()->getJson('/api/screening')->assertForbidden();
-        $api()->getJson('/api/child')->assertOk();
+        $api()->getJson('/api/patient')->assertOk();
     }
 
     public function test_administrator_can_hand_out_the_reception_role(): void
@@ -75,13 +75,13 @@ final class AppointmentReceptionRoleTest extends TestCase
     {
         ['tenant' => $tenant] = $this->bootTenant();
         $token = $this->receptionToken($tenant);
-        $fx = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner());
-        $other = $this->inTenant($tenant, fn () => $this->makeChildAndPractitioner()['child']);
-        $record = $this->inTenant($tenant, fn () => BirthRecord::factory()->create(['child_id' => $fx['child']->id]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner());
+        $other = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner()['patient']);
+        $record = $this->inTenant($tenant, fn () => BirthRecord::factory()->create(['patient_id' => $fx['patient']->id]));
         $api = fn () => $this->tenantRequest($token, $tenant);
 
         $api()->getJson("/api/birth_record/{$record->id}")->assertOk();
-        $api()->postJson('/api/birth_record', ['child_id' => $other->id, 'gestational_age_weeks' => 38])->assertForbidden();
+        $api()->postJson('/api/birth_record', ['patient_id' => $other->id, 'gestational_age_weeks' => 38])->assertForbidden();
         $api()->putJson("/api/birth_record/{$record->id}", ['gestational_age_weeks' => 30])->assertForbidden();
 
         $this->assertNotSame(30, $this->inTenant($tenant, fn () => BirthRecord::findOrFail($record->id)->gestational_age_weeks));
@@ -103,7 +103,7 @@ final class AppointmentReceptionRoleTest extends TestCase
             ->all();
 
         $this->assertContains('Agenda', $names);
-        $this->assertContains('Niños', $names);
+        $this->assertContains('Pacientes', $names);
         $this->assertNotContains('Dashboard', $names);
         $this->assertNotContains('Centros de Salud', $names);
         $this->assertNotContains('Profesionales de Salud', $names);

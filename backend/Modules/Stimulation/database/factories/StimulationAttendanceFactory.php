@@ -3,7 +3,7 @@
 namespace Modules\Stimulation\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\ChildRecord\Models\Child;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Stimulation\Models\AttendancePaymentStatus;
 use Modules\Stimulation\Models\StimulationAttendance;
 use Modules\Stimulation\Models\StimulationGroup;
@@ -21,7 +21,7 @@ class StimulationAttendanceFactory extends Factory
     {
         return [
             'stimulation_group_id' => StimulationGroup::factory(),
-            'child_id' => Child::factory(),
+            'patient_id' => Patient::factory(),
             'session_date' => TenantTime::today(Tenant::DEFAULT_TIMEZONE),
             'attended' => false,
             'homework_done' => false,

@@ -1,8 +1,8 @@
-# EDI / Residia — Backend (API)
+# EDI — Backend (API)
 
-API multi-tenant de **EDI** (Residia): plataforma SaaS para administrar
-organizaciónes residenciales (fraccionamientos y organizaciones) en México — cobranza,
-tesorería, mesa directiva, accesos, proyectos comunitarios y más.
+API multi-tenant de **EDI** (Evaluación del Desarrollo Infantil): plataforma SaaS
+para centros de salud en México — pacientes, prueba EDI con semáforo, agenda,
+sesiones de estimulación temprana, seguimientos, referencias y reportes.
 
 ## Stack
 

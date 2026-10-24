@@ -3,17 +3,18 @@
 namespace Modules\Nutrition\Services;
 
 use Illuminate\Validation\ValidationException;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Sex;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Nutrition\Models\NutritionalAssessment;
 use Modules\Nutrition\Models\NutritionalStatus;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Sex;
+use Modules\PatientRecord\Models\Visit;
+use Modules\PatientRecord\Support\AgeLabel;
 use Modules\Screening\Models\Screening;
 use Stancl\Tenancy\Database\TenantScope;
 
 /**
  * S5 -- business rules of nutritional_assessment. The age and the three
- * statuses are derived here from the child's birth date and sex and the
+ * statuses are derived here from the patient's birth date and sex and the
  * measures; nothing status-like is ever taken from the client.
  */
 class NutritionalAssessmentService
@@ -28,12 +29,12 @@ class NutritionalAssessmentService
     /**
      * Server-computed classification without persisting anything.
      *
-     * @return array{age_months: int, weight_for_height_status: ?NutritionalStatus, weight_for_age_status: ?NutritionalStatus, height_for_age_status: ?NutritionalStatus}
+     * @return array{age_months: int, age_label: string, weight_for_height_status: ?NutritionalStatus, weight_for_age_status: ?NutritionalStatus, height_for_age_status: ?NutritionalStatus}
      */
-    public function preview(Child $child, string $measuredOn, ?int $weightGrams, ?int $heightMm): array
+    public function preview(Patient $patient, string $measuredOn, ?int $weightGrams, ?int $heightMm): array
     {
-        $this->assertMeasuredAfterBirth($child, $measuredOn);
-        [$ageMonths, $keys] = $this->evaluate($child, $measuredOn, $weightGrams, $heightMm);
+        $this->assertMeasuredAfterBirth($patient, $measuredOn);
+        [$ageMonths, $keys] = $this->evaluate($patient, $measuredOn, $weightGrams, $heightMm);
 
         $statuses = NutritionalStatus::query()
             ->whereIn('id', array_filter(array_map(NutritionalStatus::idForKey(...), $keys)))
@@ -42,6 +43,7 @@ class NutritionalAssessmentService
 
         return [
             'age_months' => $ageMonths,
+            'age_label' => AgeLabel::between($patient->birth_date->toDateString(), $measuredOn),
             'weight_for_height_status' => $keys['weight_for_height'] === null ? null : $statuses->get($keys['weight_for_height']),
             'weight_for_age_status' => $keys['weight_for_age'] === null ? null : $statuses->get($keys['weight_for_age']),
             'height_for_age_status' => $keys['height_for_age'] === null ? null : $statuses->get($keys['height_for_age']),
@@ -53,7 +55,7 @@ class NutritionalAssessmentService
      * (not saved). Throws a 422 when the measurement predates the birth or
      * carries no measure at all.
      */
-    public function fill(NutritionalAssessment $assessment, Child $child, string $measuredOn, ?int $weightGrams, ?int $heightMm): void
+    public function fill(NutritionalAssessment $assessment, Patient $patient, string $measuredOn, ?int $weightGrams, ?int $heightMm): void
     {
         if ($weightGrams === null && $heightMm === null) {
             throw ValidationException::withMessages([
@@ -61,8 +63,8 @@ class NutritionalAssessmentService
             ]);
         }
 
-        $this->assertMeasuredAfterBirth($child, $measuredOn);
-        $this->apply($assessment, $child, $measuredOn, $weightGrams, $heightMm);
+        $this->assertMeasuredAfterBirth($patient, $measuredOn);
+        $this->apply($assessment, $patient, $measuredOn, $weightGrams, $heightMm);
     }
 
     /**
@@ -83,16 +85,16 @@ class NutritionalAssessmentService
             return;
         }
 
-        $child = Child::withoutGlobalScope(TenantScope::class)
+        $patient = Patient::withoutGlobalScope(TenantScope::class)
             ->where('tenant_id', $screening->tenant_id)
-            ->find($screening->child_id);
+            ->find($screening->patient_id);
 
         $visitDate = Visit::withoutGlobalScope(TenantScope::class)
             ->where('tenant_id', $screening->tenant_id)
             ->whereKey($screening->visit_id)
             ->value('visit_date');
 
-        if ($child === null || $visitDate === null) {
+        if ($patient === null || $visitDate === null) {
             return;
         }
 
@@ -101,7 +103,7 @@ class NutritionalAssessmentService
             'tenant_id' => $screening->tenant_id,
             'screening_id' => $screening->id,
         ]);
-        $this->apply($assessment, $child, substr((string) $visitDate, 0, 10), $screening->weight_grams, $screening->height_mm);
+        $this->apply($assessment, $patient, substr((string) $visitDate, 0, 10), $screening->weight_grams, $screening->height_mm);
         $assessment->save();
     }
 
@@ -114,12 +116,12 @@ class NutritionalAssessmentService
             ->each->delete();
     }
 
-    private function apply(NutritionalAssessment $assessment, Child $child, string $measuredOn, ?int $weightGrams, ?int $heightMm): void
+    private function apply(NutritionalAssessment $assessment, Patient $patient, string $measuredOn, ?int $weightGrams, ?int $heightMm): void
     {
-        [$ageMonths, $keys] = $this->evaluate($child, $measuredOn, $weightGrams, $heightMm);
+        [$ageMonths, $keys] = $this->evaluate($patient, $measuredOn, $weightGrams, $heightMm);
 
         $assessment->forceFill([
-            'child_id' => $child->id,
+            'patient_id' => $patient->id,
             'measured_on' => $measuredOn,
             'age_months' => $ageMonths,
             'weight_grams' => $weightGrams,
@@ -133,17 +135,17 @@ class NutritionalAssessmentService
     /**
      * @return array{0: int, 1: array{weight_for_height: ?string, weight_for_age: ?string, height_for_age: ?string}}
      */
-    private function evaluate(Child $child, string $measuredOn, ?int $weightGrams, ?int $heightMm): array
+    private function evaluate(Patient $patient, string $measuredOn, ?int $weightGrams, ?int $heightMm): array
     {
-        $ageMonths = max(0, NutritionalStatusClassifier::completedMonths($child->birth_date->toDateString(), $measuredOn));
-        $sexKey = self::SEX_KEYS[$child->sex_id] ?? '';
+        $ageMonths = max(0, NutritionalStatusClassifier::completedMonths($patient->birth_date->toDateString(), $measuredOn));
+        $sexKey = self::SEX_KEYS[$patient->sex_id] ?? '';
 
         return [$ageMonths, $this->classifier->classify($sexKey, $ageMonths, $weightGrams, $heightMm)];
     }
 
-    private function assertMeasuredAfterBirth(Child $child, string $measuredOn): void
+    private function assertMeasuredAfterBirth(Patient $patient, string $measuredOn): void
     {
-        if ($measuredOn < $child->birth_date->toDateString()) {
+        if ($measuredOn < $patient->birth_date->toDateString()) {
             throw ValidationException::withMessages([
                 'measured_on' => 'La fecha de medición no puede ser anterior a la fecha de nacimiento.',
             ]);

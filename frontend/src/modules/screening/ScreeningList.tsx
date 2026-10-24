@@ -21,7 +21,6 @@ import { useNavigate } from 'react-router-dom'
 
 const STATUS_REQUEST = { [CatalogType.SCREENING_STATUS]: { _sort: 'name' } }
 const COLOR_REQUEST = { [CatalogType.RESULT_COLOR]: { _sort: 'sort_order' } }
-const HEALTH_CENTER_REQUEST = { [CatalogType.HEALTH_CENTER]: { _sort: 'name' } }
 
 /**
  * REQ-SUI-002 — server-paginated list; filters load lazily (no `POST
@@ -35,27 +34,23 @@ export function ScreeningList() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [statusFilter, setStatusFilter] = useState<string[]>([])
   const [colorFilter, setColorFilter] = useState<string[]>([])
-  const [centerFilter, setCenterFilter] = useState<string[]>([])
 
   const statusCatalog = useLazyCatalogs(useMemo(() => STATUS_REQUEST, []))
   const colorCatalog = useLazyCatalogs(useMemo(() => COLOR_REQUEST, []))
-  const centerCatalog = useLazyCatalogs(useMemo(() => HEALTH_CENTER_REQUEST, []))
 
   const applyFilters = useCallback(
-    (next: { status?: string[]; color?: string[]; center?: string[] }) => {
+    (next: { status?: string[]; color?: string[] }) => {
       const status = next.status ?? statusFilter
       const color = next.color ?? colorFilter
-      const center = next.center ?? centerFilter
 
       const filters: Array<{ field: string; operator: 'in'; value: string[] }> = [
         status.length > 0 ? { field: 'screening_status_id', operator: 'in', value: status } : null,
         color.length > 0 ? { field: 'result_color_id', operator: 'in', value: color } : null,
-        center.length > 0 ? { field: 'visit.health_center_id', operator: 'in', value: center } : null,
       ].filter((f): f is { field: string; operator: 'in'; value: string[] } => f !== null)
 
       onSearch({ filters })
     },
-    [statusFilter, colorFilter, centerFilter, onSearch]
+    [statusFilter, colorFilter, onSearch]
   )
 
   const handleContinue = useCallback(
@@ -107,20 +102,6 @@ export function ScreeningList() {
               isLoading={colorCatalog.isLoading}
               onFirstOpen={colorCatalog.enable}
             />
-            <MultiSelectFilter
-              label="Centro de salud"
-              options={(centerCatalog.catalogs[CatalogType.HEALTH_CENTER] ?? []).map((item) => ({
-                value: item.id,
-                label: item.name,
-              }))}
-              value={centerFilter}
-              onChange={(next) => {
-                setCenterFilter(next)
-                applyFilters({ center: next })
-              }}
-              isLoading={centerCatalog.isLoading}
-              onFirstOpen={centerCatalog.enable}
-            />
           </div>
         </SearchList>
 
@@ -137,11 +118,8 @@ export function ScreeningList() {
               header={
                 <TableHeader>
                   <TableRow>
-                    <TableHead scope="col">Niño</TableHead>
+                    <TableHead scope="col">Paciente</TableHead>
                     <TableHead scope="col">Visita</TableHead>
-                    <TableHead scope="col" className="hidden md:table-cell">
-                      Centro de salud
-                    </TableHead>
                     <TableHead scope="col">Estado</TableHead>
                     <TableHead scope="col">Color global</TableHead>
                     <TableHead scope="col" className="hidden lg:table-cell">
@@ -159,7 +137,7 @@ export function ScreeningList() {
                   onDetail={handleDetail}
                 />
               )}
-              renderCardTitle={(entity) => (entity.child ? entity.child.first_name : '—')}
+              renderCardTitle={(entity) => (entity.patient ? entity.patient.first_name : '—')}
               renderCardFields={(entity) => [
                 { label: 'Estado', value: screeningStatusLabel(entity.screening_status?.key) },
                 { label: 'Color global', value: entity.result_color?.name ?? 'Sin calificar' },

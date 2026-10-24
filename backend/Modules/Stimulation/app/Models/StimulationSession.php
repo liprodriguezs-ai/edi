@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\ChildRecord\Models\Child;
-use Modules\ChildRecord\Models\Visit;
 use Modules\Clinic\Models\PractitionerProfile;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Models\Visit;
 use Modules\Stimulation\Database\Factories\StimulationSessionFactory;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
@@ -18,7 +18,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
  * Early stimulation session (interacción oportuna): concrete record with the
  * four official sections as column groups (design D1) — the system does NOT
  * model this as a generic document/section/question form engine. Subject:
- * exactly one of child()/stimulation_group() (D5).
+ * exactly one of patient()/stimulation_group() (D5).
  */
 #[ObservedBy([GlobalObserver::class])]
 class StimulationSession extends BaseModel
@@ -29,7 +29,7 @@ class StimulationSession extends BaseModel
     protected $table = 'stimulation_session';
 
     protected $fillable = [
-        'child_id',
+        'patient_id',
         'stimulation_group_id',
         'visit_id',
         'session_date',
@@ -54,9 +54,9 @@ class StimulationSession extends BaseModel
         ];
     }
 
-    public function child(): BelongsTo
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(Child::class, 'child_id');
+        return $this->belongsTo(Patient::class, 'patient_id');
     }
 
     public function stimulation_group(): BelongsTo

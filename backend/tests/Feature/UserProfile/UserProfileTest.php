@@ -52,7 +52,7 @@ final class UserProfileTest extends TestCase
     private function makeUser(?string $email = null): User
     {
         return User::create([
-            'name' => 'Test Resident',
+            'name' => 'Test Usuario',
             'email' => $email ?? fake()->unique()->safeEmail(),
             'password' => Hash::make('secret'),
         ]);
@@ -69,7 +69,7 @@ final class UserProfileTest extends TestCase
         $user = $this->makeUser();
 
         $tenantA->run(function () use ($user): void {
-            UserProfile::create(['user_id' => $user->id, 'notes' => 'Tenant A resident']);
+            UserProfile::create(['user_id' => $user->id, 'notes' => 'Tenant A user']);
         });
 
         $tenantB->run(function (): void {
@@ -128,7 +128,7 @@ final class UserProfileTest extends TestCase
                 'address' => 'Calle Falsa 123',
                 'emergency_contact_name' => 'María',
                 'emergency_contact_phone' => '5551234567',
-                'notes' => 'Notas del residente',
+                'notes' => 'Notas del usuario',
             ]);
 
             $this->assertNotNull($profile->id);

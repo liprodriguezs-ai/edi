@@ -66,7 +66,7 @@ export function ScreeningNutritionalStatus({
       </div>
       <p className='font-mono text-xs tabular-nums text-muted-foreground'>
         {formatWeightKg(assessment.weight_grams)} · {formatHeightCm(assessment.height_mm)} ·{' '}
-        {assessment.age_months} meses
+        {assessment.age_label}
       </p>
     </div>
   )

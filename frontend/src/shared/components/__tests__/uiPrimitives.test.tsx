@@ -175,9 +175,9 @@ describe('SelectableCard', () => {
 
 describe('PageHeader', () => {
   it('keeps title and description', () => {
-    render(<PageHeader title='Niños' description='Registro de niños' />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Niños' })).toBeInTheDocument()
-    expect(screen.getByText('Registro de niños')).toBeInTheDocument()
+    render(<PageHeader title='Pacientes' description='Registro de pacientes' />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Pacientes' })).toBeInTheDocument()
+    expect(screen.getByText('Registro de pacientes')).toBeInTheDocument()
   })
 
   it('renders back link and meta', () => {

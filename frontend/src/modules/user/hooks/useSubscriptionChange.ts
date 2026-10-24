@@ -1,5 +1,8 @@
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
-import { CheckoutSubscriptionResource, type IMultiItemMutationResult } from '@/modules/checkoutSubscription/services/CheckoutSubscriptionResource'
+import {
+  CheckoutSubscriptionResource,
+  type IMultiItemMutationResult,
+} from '@/modules/checkoutSubscription/services/CheckoutSubscriptionResource'
 import type {
   ISubscriptionChangePreview,
   ISubscriptionPreviewRequest,
@@ -14,7 +17,7 @@ interface UseSubscriptionChangeOptions {
 
 /**
  * Encapsula el flujo PREVIEW → CONFIRMAR de UN cambio de la suscripción multi-item.
- * Cada modal de gestión (agregar/quitar complemento, unidades, intervalo) instancia
+ * Cada modal de gestión (cambio de plan, intervalo) instancia
  * este hook: `runPreview` calcula el prorrateo real (una llamada deliberada al
  * backend, nunca por tecleo, para no disparar `previewInvoice` de Stripe de más) y
  * `apply` confirma usando el `proration_date` de la vista previa. Los errores 422
@@ -37,7 +40,7 @@ export function useSubscriptionChange({ onApplied }: UseSubscriptionChangeOption
       setPreviewError(
         err instanceof ApiError
           ? formatApiErrorMessage(err).title
-          : 'No se pudo calcular la vista previa del cambio.',
+          : 'No se pudo calcular la vista previa del cambio.'
       )
     } finally {
       setIsPreviewing(false)
@@ -73,7 +76,7 @@ export function useSubscriptionChange({ onApplied }: UseSubscriptionChangeOption
         setIsApplying(false)
       }
     },
-    [onApplied],
+    [onApplied]
   )
 
   return { preview, isPreviewing, previewError, runPreview, clearPreview, apply, isApplying }

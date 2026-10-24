@@ -5,8 +5,7 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
-  FieldSet,
-} from '@/components/ui/field'
+  FieldSet, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { userFormSchema, type IUser, type UserFormValues } from '@/modules/user/schema'
@@ -128,7 +127,7 @@ const PasswordFields = ({
       : 'Contraseña'
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <FieldGrid columns={2}>
       <div className="space-y-2">
         <UserPasswordInputRow
           id="user-password"
@@ -166,7 +165,7 @@ const PasswordFields = ({
         name="password_confirmation"
         register={register}
       />
-    </div>
+    </FieldGrid>
   )
 }
 
@@ -262,7 +261,7 @@ export const UserForm = ({ mode, entity, onSuccess, onCancel, formId, hideRole, 
         <FieldSet>
           <FieldLegend>Información personal</FieldLegend>
           <FieldGroup>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <FieldGrid columns={3}>
               <Field>
                 <FieldLabel htmlFor="user-name" required>
                   Nombre
@@ -287,17 +286,17 @@ export const UserForm = ({ mode, entity, onSuccess, onCancel, formId, hideRole, 
               </Field>
 
               <Field>
-                <FieldLabel htmlFor="user-second-last-name">Segundo Apellido</FieldLabel>
+                <FieldLabel htmlFor="user-second-last-name">Segundo apellido</FieldLabel>
                 <Input
                   id="user-second-last-name"
-                  placeholder="Segundo Apellido"
+                  placeholder="Segundo apellido"
                   {...register('second_last_name')}
                   disabled={isSaving}
                 />
               </Field>
-            </div>
+            </FieldGrid>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FieldGrid columns={2}>
               <Field>
                 <FieldLabel htmlFor="user-email" required>
                   Correo electrónico
@@ -322,10 +321,10 @@ export const UserForm = ({ mode, entity, onSuccess, onCancel, formId, hideRole, 
                   disabled={isSaving}
                 />
               </Field>
-            </div>
+            </FieldGrid>
 
             {!hideRole && (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FieldGrid columns={2}>
                 <Field>
                   <FieldLabel htmlFor="user-role" required>
                     Rol
@@ -349,7 +348,7 @@ export const UserForm = ({ mode, entity, onSuccess, onCancel, formId, hideRole, 
                   />
                   <FieldError>{errors.role_id?.message}</FieldError>
                 </Field>
-              </div>
+              </FieldGrid>
             )}
 
             <PasswordFields

@@ -1,0 +1,11 @@
+{
+    "name": "PatientRecord",
+    "alias": "patientrecord",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PatientRecord\\Providers\\PatientRecordServiceProvider"
+    ],
+    "files": []
+}

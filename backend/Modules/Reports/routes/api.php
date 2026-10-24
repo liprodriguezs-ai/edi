@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Reports\Http\Controllers\ChildReportController;
 use Modules\Reports\Http\Controllers\IndicatorController;
 use Modules\Reports\Http\Controllers\NominalReportController;
+use Modules\Reports\Http\Controllers\PatientReportController;
 use Modules\Reports\Http\Controllers\ScheduledReportController;
 use Orion\Facades\Orion;
 
@@ -23,15 +23,15 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'rejectRefreshToken', 'authAc
         Route::get('concentrate', [IndicatorController::class, 'concentrate']);
     });
 
-    // Per-child reports (legacy "Concentrado EDI" and "Reporte general").
+    // Per-patient reports (legacy "Concentrado EDI" and "Reporte general").
     // Reading needs read.<entity>; the Excel file needs report.<entity>.
-    Route::get('edi-concentrate', [ChildReportController::class, 'ediConcentrate'])
+    Route::get('edi-concentrate', [PatientReportController::class, 'ediConcentrate'])
         ->middleware('permission:read.edi_concentrate');
-    Route::get('edi-concentrate/export', [ChildReportController::class, 'ediConcentrateExport'])
+    Route::get('edi-concentrate/export', [PatientReportController::class, 'ediConcentrateExport'])
         ->middleware('permission:report.edi_concentrate');
-    Route::get('general', [ChildReportController::class, 'general'])
+    Route::get('general', [PatientReportController::class, 'general'])
         ->middleware('permission:read.general_report');
-    Route::get('general/export', [ChildReportController::class, 'generalExport'])
+    Route::get('general/export', [PatientReportController::class, 'generalExport'])
         ->middleware('permission:report.general_report');
 
     // Saved schedules the nightly runner replays. Its own permission tier, like

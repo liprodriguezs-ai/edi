@@ -44,7 +44,7 @@ final class AppointmentDomainException extends Exception implements ShouldntRepo
     public static function followUpMismatch(): self
     {
         return new self(
-            'El seguimiento indicado no pertenece a este niño.',
+            'El seguimiento indicado no pertenece a este paciente.',
             'FOLLOW_UP_MISMATCH',
             422,
         );

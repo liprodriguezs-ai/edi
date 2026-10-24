@@ -4,7 +4,7 @@ namespace Modules\Screening\Models;
 
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\ChildRecord\Models\Child;
+use Modules\PatientRecord\Models\Patient;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
 use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
@@ -22,7 +22,7 @@ class ConfirmatoryTest extends BaseModel
 
     protected $fillable = [
         'screening_id',
-        'child_id',
+        'patient_id',
         'test_name',
         'applied_at',
         'confirmatory_test_result_id',
@@ -41,9 +41,9 @@ class ConfirmatoryTest extends BaseModel
         return $this->belongsTo(Screening::class, 'screening_id');
     }
 
-    public function child(): BelongsTo
+    public function patient(): BelongsTo
     {
-        return $this->belongsTo(Child::class, 'child_id');
+        return $this->belongsTo(Patient::class, 'patient_id');
     }
 
     public function confirmatory_test_result(): BelongsTo
