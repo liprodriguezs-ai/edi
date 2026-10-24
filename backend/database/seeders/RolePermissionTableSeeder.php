@@ -21,31 +21,15 @@ class RolePermissionTableSeeder extends Seeder
 
         // Central fixed-enum catalogs (UUID-keyed, BaseModel::columns($table, false),
         // shared across ALL tenants). Mutating one row would hit every organization at
-        // once (e.g. soft-deleting ChargeStatus::OVERDUE breaks ChargeStatusService
-        // platform-wide), so write verbs are platform-exclusive and tenant roles
-        // keep read access only (findings global-02, housing-05, collections-06,
-        // providers-05, treasury-11, announcements-03, access-05).
+        // once (e.g. soft-deleting a screening status breaks scoring platform-wide),
+        // so write verbs are platform-exclusive and tenant roles keep read access only.
         //
-        // Los 12 catálogos AUTOADMINISTRABLES (unit_type, unit_status,
-        // employee_position, pay_frequency, employee_shift, bank_account_purpose,
-        // charge_concept_category, community_project_category, provider_type,
-        // provider_service_type, visitor_motive, announcement_type) son
-        // tenant-scoped (BelongsToTenant + TenantCatalogSeeder) y NO van aquí:
-        // sus writes fluyen a owner/company_admin/administrator vía whereNotIn,
-        // acotados a las filas del propio tenant por TenantScope.
+        // Tenant-scoped catalogs (BelongsToTenant + TenantCatalogSeeder) do NOT go
+        // here: their writes flow to owner/company_admin/administrator via whereNotIn,
+        // bounded to the tenant's own rows by TenantScope.
         $centralCatalogs = [
-            'unit_relationship',
-            'board_role', 'board_period_status',
-            'charge_status', 'payment_status', 'charge_batch_status',
-            'amount_mode', 'surcharge_mode', 'periodicity', 'payment_method',
-            'expense_status', 'beneficiary_type', 'bank_account_type',
-            'community_project_status', 'participation_type', 'project_contribution_status',
-            'announcement_priority', 'announcement_status',
-            'chat_channel_type',
-            'visitor_status', 'qr_type', 'access_entry_type', 'access_verification', 'blacklist_type',
-            'complaint_status',
-            // ChildRecord (EDI): sex/population_type are FSM-adjacent central catalogs
-            // (D4 in edi-clinic-and-child-registry design) — CURP cross-check and the
+            // PatientRecord (EDI): sex/population_type are FSM-adjacent central catalogs
+            // (D4 in edi-clinic-and-patient-registry design) — CURP cross-check and the
             // future Secretaría export branch on them, so writes stay super-admin only.
             'sex', 'population_type',
             // Screening application (edi-screening-application D1): the 4 new
@@ -102,98 +86,18 @@ class RolePermissionTableSeeder extends Seeder
             'read.audit', 'update.audit', 'delete.audit', 'create.audit', 'restore.audit', 'report.audit',
             'read.dashboard', 'update.dashboard', 'delete.dashboard', 'create.dashboard', 'restore.dashboard', 'report.dashboard',
             'read.company', 'update.company', 'delete.company', 'create.company', 'restore.company', 'report.company',
-            'read.tower', 'update.tower', 'delete.tower', 'create.tower', 'restore.tower', 'report.tower',
-            'read.section', 'update.section', 'delete.section', 'create.section', 'restore.section', 'report.section',
-            'read.unit_feature', 'update.unit_feature', 'delete.unit_feature', 'create.unit_feature', 'restore.unit_feature', 'report.unit_feature',
             'read.user_profile', 'update.user_profile', 'delete.user_profile', 'create.user_profile', 'restore.user_profile', 'report.user_profile',
-            'read.unit', 'update.unit', 'delete.unit', 'create.unit', 'restore.unit', 'report.unit',
-            'read.vehicle', 'update.vehicle', 'delete.vehicle', 'create.vehicle', 'restore.vehicle', 'report.vehicle',
-            'read.unit_type', 'update.unit_type', 'delete.unit_type', 'create.unit_type', 'restore.unit_type', 'report.unit_type',
-            'read.unit_status', 'update.unit_status', 'delete.unit_status', 'create.unit_status', 'restore.unit_status', 'report.unit_status',
-            'read.unit_relationship', 'update.unit_relationship', 'delete.unit_relationship', 'create.unit_relationship', 'restore.unit_relationship', 'report.unit_relationship',
-            'read.unit_user', 'update.unit_user', 'delete.unit_user', 'create.unit_user', 'restore.unit_user', 'report.unit_user',
-            // Board & Employee (Module 3)
-            'read.board_period', 'update.board_period', 'delete.board_period', 'create.board_period', 'restore.board_period', 'report.board_period',
-            'read.board_member', 'update.board_member', 'delete.board_member', 'create.board_member', 'restore.board_member', 'report.board_member',
-            'read.board_role', 'update.board_role', 'delete.board_role', 'create.board_role', 'restore.board_role', 'report.board_role',
-            'read.board_period_status', 'update.board_period_status', 'delete.board_period_status', 'create.board_period_status', 'restore.board_period_status', 'report.board_period_status',
-            'read.employee_position', 'update.employee_position', 'delete.employee_position', 'create.employee_position', 'restore.employee_position', 'report.employee_position',
-            'read.pay_frequency', 'update.pay_frequency', 'delete.pay_frequency', 'create.pay_frequency', 'restore.pay_frequency', 'report.pay_frequency',
-            'read.employee_shift', 'update.employee_shift', 'delete.employee_shift', 'create.employee_shift', 'restore.employee_shift', 'report.employee_shift',
-            // Treasury (Module 5 foundation)
-            'read.bank_account', 'update.bank_account', 'delete.bank_account', 'create.bank_account', 'restore.bank_account', 'report.bank_account',
-            'read.expense_category', 'update.expense_category', 'delete.expense_category', 'create.expense_category', 'restore.expense_category', 'report.expense_category',
-            'read.bank_account_type', 'update.bank_account_type', 'delete.bank_account_type', 'create.bank_account_type', 'restore.bank_account_type', 'report.bank_account_type',
-            'read.bank_account_purpose', 'update.bank_account_purpose', 'delete.bank_account_purpose', 'create.bank_account_purpose', 'restore.bank_account_purpose', 'report.bank_account_purpose',
-            // Collections (Module 4)
-            'read.charge_concept', 'update.charge_concept', 'delete.charge_concept', 'create.charge_concept', 'restore.charge_concept', 'report.charge_concept',
-            'read.charge_policy', 'update.charge_policy', 'delete.charge_policy', 'create.charge_policy', 'restore.charge_policy', 'report.charge_policy',
-            'read.charge_batch', 'update.charge_batch', 'delete.charge_batch', 'create.charge_batch', 'restore.charge_batch', 'report.charge_batch',
-            'read.charge', 'update.charge', 'delete.charge', 'create.charge', 'restore.charge', 'report.charge',
-            'read.payment', 'update.payment', 'delete.payment', 'create.payment', 'restore.payment', 'report.payment',
-            'read.payment_application', 'update.payment_application', 'delete.payment_application', 'create.payment_application', 'restore.payment_application', 'report.payment_application',
-            'read.credit_balance', 'update.credit_balance', 'delete.credit_balance', 'create.credit_balance', 'restore.credit_balance', 'report.credit_balance',
-            'read.charge_status', 'update.charge_status', 'delete.charge_status', 'create.charge_status', 'restore.charge_status', 'report.charge_status',
-            'read.payment_status', 'update.payment_status', 'delete.payment_status', 'create.payment_status', 'restore.payment_status', 'report.payment_status',
-            'read.charge_batch_status', 'update.charge_batch_status', 'delete.charge_batch_status', 'create.charge_batch_status', 'restore.charge_batch_status', 'report.charge_batch_status',
-            'read.charge_concept_category', 'update.charge_concept_category', 'delete.charge_concept_category', 'create.charge_concept_category', 'restore.charge_concept_category', 'report.charge_concept_category',
-            'read.amount_mode', 'update.amount_mode', 'delete.amount_mode', 'create.amount_mode', 'restore.amount_mode', 'report.amount_mode',
-            'read.surcharge_mode', 'update.surcharge_mode', 'delete.surcharge_mode', 'create.surcharge_mode', 'restore.surcharge_mode', 'report.surcharge_mode',
-            'read.periodicity', 'update.periodicity', 'delete.periodicity', 'create.periodicity', 'restore.periodicity', 'report.periodicity',
-            'read.payment_method', 'update.payment_method', 'delete.payment_method', 'create.payment_method', 'restore.payment_method', 'report.payment_method',
-            // Treasury expenses (Module 5-rest)
-            'read.expense', 'update.expense', 'delete.expense', 'create.expense', 'restore.expense', 'report.expense',
-            'read.expense_status', 'update.expense_status', 'delete.expense_status', 'create.expense_status', 'restore.expense_status', 'report.expense_status',
-            'read.beneficiary_type', 'update.beneficiary_type', 'delete.beneficiary_type', 'create.beneficiary_type', 'restore.beneficiary_type', 'report.beneficiary_type',
-            // Providers (Module 6)
-            'read.provider', 'update.provider', 'delete.provider', 'create.provider', 'restore.provider', 'report.provider',
-            'read.provider_type', 'update.provider_type', 'delete.provider_type', 'create.provider_type', 'restore.provider_type', 'report.provider_type',
-            'read.provider_service_type', 'update.provider_service_type', 'delete.provider_service_type', 'create.provider_service_type', 'restore.provider_service_type', 'report.provider_service_type',
-            // Projects (Module 7)
-            'read.community_project', 'update.community_project', 'delete.community_project', 'create.community_project', 'restore.community_project', 'report.community_project',
-            'read.community_project_status', 'update.community_project_status', 'delete.community_project_status', 'create.community_project_status', 'restore.community_project_status', 'report.community_project_status',
-            'read.community_project_category', 'update.community_project_category', 'delete.community_project_category', 'create.community_project_category', 'restore.community_project_category', 'report.community_project_category',
-            'read.participation_type', 'update.participation_type', 'delete.participation_type', 'create.participation_type', 'restore.participation_type', 'report.participation_type',
-            'read.project_contribution_status', 'update.project_contribution_status', 'delete.project_contribution_status', 'create.project_contribution_status', 'restore.project_contribution_status', 'report.project_contribution_status',
-            'read.project_contribution', 'update.project_contribution', 'delete.project_contribution', 'create.project_contribution', 'restore.project_contribution', 'report.project_contribution',
-            'read.project_comment', 'update.project_comment', 'delete.project_comment', 'create.project_comment', 'restore.project_comment', 'report.project_comment',
-            // Announcements (Module 8)
-            'read.announcement', 'update.announcement', 'delete.announcement', 'create.announcement', 'restore.announcement', 'report.announcement',
-            'read.announcement_type', 'update.announcement_type', 'delete.announcement_type', 'create.announcement_type', 'restore.announcement_type', 'report.announcement_type',
-            'read.announcement_priority', 'update.announcement_priority', 'delete.announcement_priority', 'create.announcement_priority', 'restore.announcement_priority', 'report.announcement_priority',
-            'read.announcement_status', 'update.announcement_status', 'delete.announcement_status', 'create.announcement_status', 'restore.announcement_status', 'report.announcement_status',
-            // Chat (Module 9)
-            'read.chat_channel', 'update.chat_channel', 'delete.chat_channel', 'create.chat_channel', 'restore.chat_channel', 'report.chat_channel',
-            'read.chat_channel_type', 'update.chat_channel_type', 'delete.chat_channel_type', 'create.chat_channel_type', 'restore.chat_channel_type', 'report.chat_channel_type',
-            'read.chat_message', 'update.chat_message', 'delete.chat_message', 'create.chat_message', 'restore.chat_message', 'report.chat_message',
-            'read.chat_channel_member', 'update.chat_channel_member', 'delete.chat_channel_member', 'create.chat_channel_member', 'restore.chat_channel_member', 'report.chat_channel_member',
-            // Access (Module 10)
-            'read.visitor', 'update.visitor', 'delete.visitor', 'create.visitor', 'restore.visitor', 'report.visitor',
-            'read.visitor_motive', 'update.visitor_motive', 'delete.visitor_motive', 'create.visitor_motive', 'restore.visitor_motive', 'report.visitor_motive',
-            'read.visitor_status', 'update.visitor_status', 'delete.visitor_status', 'create.visitor_status', 'restore.visitor_status', 'report.visitor_status',
-            'read.qr_type', 'update.qr_type', 'delete.qr_type', 'create.qr_type', 'restore.qr_type', 'report.qr_type',
-            'read.access_entry_type', 'update.access_entry_type', 'delete.access_entry_type', 'create.access_entry_type', 'restore.access_entry_type', 'report.access_entry_type',
-            'read.access_verification', 'update.access_verification', 'delete.access_verification', 'create.access_verification', 'restore.access_verification', 'report.access_verification',
-            'read.blacklist_type', 'update.blacklist_type', 'delete.blacklist_type', 'create.blacklist_type', 'restore.blacklist_type', 'report.blacklist_type',
-            'read.access_log', 'update.access_log', 'delete.access_log', 'create.access_log', 'restore.access_log', 'report.access_log',
-            'read.blacklist_entry', 'update.blacklist_entry', 'delete.blacklist_entry', 'create.blacklist_entry', 'restore.blacklist_entry', 'report.blacklist_entry',
             // Reports (Module 11)
             'read.report', 'update.report', 'delete.report', 'create.report', 'restore.report', 'report.report',
             'read.scheduled_report', 'update.scheduled_report', 'delete.scheduled_report', 'create.scheduled_report', 'restore.scheduled_report', 'report.scheduled_report',
-            // Configuration (Module 12)
-            'read.configuration', 'update.configuration', 'delete.configuration', 'create.configuration', 'restore.configuration', 'report.configuration',
-            // DataImport (Module 13)
-            'read.data_import', 'create.data_import', 'update.data_import', 'delete.data_import', 'restore.data_import', 'report.data_import',
             // Subscription self-management (spec §16.2 'Gestionar suscripción: Adm ✅').
             'manage.subscription',
-            // Dedicated financial-control abilities (spec §8.2 / §9.2): denied to the
-            // treasurer, granted to president/administrator (same pattern as
-            // discount.charge).
-            'cancel.charge', 'void.expense',
-            // ChildRecord / Clinic (edi-clinic-and-child-registry)
-            'read.health_center', 'update.health_center', 'delete.health_center', 'create.health_center', 'restore.health_center', 'report.health_center',
+            // PatientRecord / Clinic (edi-clinic-and-patient-registry)
+            // One health center per organization for now: it is provisioned
+            // automatically, so there are no create/delete/restore abilities.
+            'read.health_center', 'update.health_center', 'report.health_center',
             'read.practitioner_profile', 'update.practitioner_profile', 'delete.practitioner_profile', 'create.practitioner_profile', 'restore.practitioner_profile', 'report.practitioner_profile',
-            'read.child', 'update.child', 'delete.child', 'create.child', 'restore.child', 'report.child',
+            'read.patient', 'update.patient', 'delete.patient', 'create.patient', 'restore.patient', 'report.patient',
             // Perinatal history has its own permission (odd/tasks/edi-agenda.md S16).
             'read.birth_record', 'update.birth_record', 'delete.birth_record', 'create.birth_record', 'restore.birth_record', 'report.birth_record',
             'read.caregiver', 'update.caregiver', 'delete.caregiver', 'create.caregiver', 'restore.caregiver', 'report.caregiver',
@@ -201,8 +105,6 @@ class RolePermissionTableSeeder extends Seeder
             'read.sex', 'update.sex', 'delete.sex', 'create.sex', 'restore.sex', 'report.sex',
             'read.population_type', 'update.population_type', 'delete.population_type', 'create.population_type', 'restore.population_type', 'report.population_type',
             'read.caregiver_relationship', 'update.caregiver_relationship', 'delete.caregiver_relationship', 'create.caregiver_relationship', 'restore.caregiver_relationship', 'report.caregiver_relationship',
-            'read.education_level', 'update.education_level', 'delete.education_level', 'create.education_level', 'restore.education_level', 'report.education_level',
-            'read.occupation', 'update.occupation', 'delete.occupation', 'create.occupation', 'restore.occupation', 'report.occupation',
             // Screening application (edi-screening-application). rescore.screening
             // is a 13th standalone ability (D21/Q7) — common for now (tenant roles
             // receive it), tighten with product input in a later permissions pass.
@@ -217,7 +119,6 @@ class RolePermissionTableSeeder extends Seeder
             'read.stimulation_session', 'update.stimulation_session', 'delete.stimulation_session', 'create.stimulation_session', 'restore.stimulation_session', 'report.stimulation_session',
             'read.stimulation_group', 'update.stimulation_group', 'delete.stimulation_group', 'create.stimulation_group', 'restore.stimulation_group', 'report.stimulation_group',
             'read.stimulation_dynamic', 'update.stimulation_dynamic', 'delete.stimulation_dynamic', 'create.stimulation_dynamic', 'restore.stimulation_dynamic', 'report.stimulation_dynamic',
-            'read.body_zone', 'update.body_zone', 'delete.body_zone', 'create.body_zone', 'restore.body_zone', 'report.body_zone',
             'read.massage_movement', 'update.massage_movement', 'delete.massage_movement', 'create.massage_movement', 'restore.massage_movement', 'report.massage_movement',
             'read.didactic_material', 'update.didactic_material', 'delete.didactic_material', 'create.didactic_material', 'restore.didactic_material', 'report.didactic_material',
             'read.song', 'update.song', 'delete.song', 'create.song', 'restore.song', 'report.song',
@@ -307,8 +208,9 @@ class RolePermissionTableSeeder extends Seeder
             \DB::table('role_has_permissions')->insert($permissionsCompanyAdmin);
         }
 
-        // RH: RRHH operational — no billing, audit, roles, email, company, tenants, or users.
+        // Organization administrator: every permission except the platform exclusives.
         $this->seedEDIRolePermissions($permissionsOnlySuperAdmin);
+
         $this->seedAssistantPermissions();
     }
 
@@ -328,13 +230,12 @@ class RolePermissionTableSeeder extends Seeder
             'read.user_profile', 'update.user_profile',
             'read.appointment', 'create.appointment', 'update.appointment',
             'read.appointment_status', 'read.appointment_type',
-            'read.child', 'create.child', 'update.child',
+            'read.patient', 'create.patient', 'update.patient',
             'read.caregiver', 'create.caregiver', 'update.caregiver',
             // Perinatal history is clinical: read-only for the front desk (S16).
             'read.birth_record',
             'read.visit',
             'read.sex', 'read.population_type', 'read.caregiver_relationship',
-            'read.education_level', 'read.occupation',
         ];
 
         $rows = DB::table('permissions')
@@ -355,11 +256,8 @@ class RolePermissionTableSeeder extends Seeder
      * (AuthController::getPermissions derives token abilities from the role's
      * permissions), so every endpoint 403s.
      *
-     * The template shipped ten condominium roles (president, treasurer,
-     * secretary, vocal, oversight committee, security, operations staff,
-     * resident, renter) each with a hand-tuned permission list. Those roles are
-     * gone. EDI defines its own — applicator, supervisor, promoter, viewer — and
-     * each gets its array here as the screening modules land.
+     * EDI tenant roles are `administrator` (this full set) and `assistant`
+     * (seedAssistantPermissions); any further role gets its array here.
      *
      * @param  string[]  $superAdminExclusives  Permissions the platform reserves for the super admin.
      */

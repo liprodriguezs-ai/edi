@@ -144,10 +144,10 @@ final class NotificationDeliveryTest extends TestCase
         $spy = $this->spyChannel(ResendEmailChannel::class);
 
         app(NotificationDispatcher::class)->dispatch(
-            ['vecino@example.com'], 'Título', 'Cuerpo', [], ['resend_email'],
+            ['usuario@example.com'], 'Título', 'Cuerpo', [], ['resend_email'],
         );
 
-        $this->assertSame(['vecino@example.com'], $spy->recipients);
+        $this->assertSame(['usuario@example.com'], $spy->recipients);
     }
 
     public function test_log_channel_still_receives_user_ids(): void

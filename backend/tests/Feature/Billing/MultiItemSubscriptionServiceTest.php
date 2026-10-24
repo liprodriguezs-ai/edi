@@ -78,7 +78,7 @@ final class MultiItemSubscriptionServiceTest extends TestCase
             ->andReturn($builder);
 
         $url = app(MultiItemSubscriptionService::class)
-            ->buildCheckout($owner, $tenant, 'esencial', ['base', 'package'], 'month', 10);
+            ->buildCheckout($owner, $tenant, 'esencial', ['base', 'addon'], 'month');
 
         $this->assertSame('https://stripe.test/checkout/cs_123', $url);
     }
@@ -116,7 +116,7 @@ final class MultiItemSubscriptionServiceTest extends TestCase
         $owner->shouldReceive('newSubscription')->once()->andReturn($builder);
 
         app(MultiItemSubscriptionService::class)
-            ->buildCheckout($owner, $tenant, 'esencial', ['base'], 'month', 10);
+            ->buildCheckout($owner, $tenant, 'esencial', ['base'], 'month');
 
         $this->assertSame($tenant->getKey(), $captured['metadata']['tenant_id'] ?? null);
         $this->assertSame('esencial', $captured['metadata']['plan_key'] ?? null);
@@ -167,7 +167,7 @@ final class MultiItemSubscriptionServiceTest extends TestCase
             ->andReturn($builder);
 
         $url = app(MultiItemSubscriptionService::class)
-            ->buildCheckout($owner, $tenant, 'esencial', [], 'month', 10);
+            ->buildCheckout($owner, $tenant, 'esencial', [], 'month');
 
         $this->assertSame('https://stripe.test/checkout/cs_789', $url);
     }
@@ -192,9 +192,9 @@ final class MultiItemSubscriptionServiceTest extends TestCase
     public function test_build_checkout_skips_modules_without_a_synced_price(): void
     {
         $this->seedMatrix();
-        // amenities has an active (free) price row but no synced Stripe price.
-        $amenities = $this->makeBillableModule('amenities', 'Amenidades');
-        $this->makePlanModulePrice($this->plan, $amenities, 'month', 0, ['is_free' => true]);
+        // reports_addon has an active (free) price row but no synced Stripe price.
+        $reportsAddon = $this->makeBillableModule('reports_addon', 'Módulo extra');
+        $this->makePlanModulePrice($this->plan, $reportsAddon, 'month', 0, ['is_free' => true]);
 
         $tenant = $this->makeTenant();
 
@@ -217,7 +217,7 @@ final class MultiItemSubscriptionServiceTest extends TestCase
             ->andReturn($builder);
 
         $url = app(MultiItemSubscriptionService::class)
-            ->buildCheckout($owner, $tenant, 'esencial', ['base', 'amenities'], 'month', 5);
+            ->buildCheckout($owner, $tenant, 'esencial', ['base', 'reports_addon'], 'month');
 
         $this->assertSame('https://stripe.test/checkout/cs_456', $url);
     }
@@ -338,7 +338,7 @@ final class MultiItemSubscriptionServiceTest extends TestCase
         ])->andReturn($invoice);
 
         $result = app(MultiItemSubscriptionService::class)
-            ->previewChange($subscription, 'esencial', ['base', 'package'], 'month');
+            ->previewChange($subscription, 'esencial', ['base', 'addon'], 'month');
 
         // -5000 + 8000 = 3000 (signed proration, a net charge).
         $this->assertSame(3000, $result['proration_amount']);
@@ -357,7 +357,7 @@ final class MultiItemSubscriptionServiceTest extends TestCase
     {
         $this->plan = $this->makePlan('esencial');
         $this->baseModule = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $package = $this->makeBillableModule('package', 'Paquetería');
+        $package = $this->makeBillableModule('addon', 'Módulo adicional');
 
         $this->makePlanModulePrice($this->plan, $this->baseModule, 'month', 95000, [
             'stripe_price_id' => self::BASE_PRICE_ID,

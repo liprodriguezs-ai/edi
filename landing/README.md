@@ -1,16 +1,11 @@
-# Residia — Landing
+# EDI — Landing
 
-Landing page de **Residia**, el SaaS de administración de organizacións y
-organizaciones (cobranza, tesorería, morosidad, mesa directiva, transparencia).
+Landing page y manual público de **EDI** (Evaluación del Desarrollo Infantil):
+el tamiz de desarrollo infantil de la Secretaría de Salud de México, con
+expediente del paciente, seguimiento, estimulación temprana y agenda.
 
-Construida a partir del handoff de diseño de Claude Design (variante
-**"Residia — Landing Bento"**, dirección _A · Salvia_) y reproducida de forma
-fiel en Astro + Tailwind, componentizada por sección.
-
-> Nota de marca: el repositorio principal documenta el producto como _EDI_;
-> el diseño entregado para esta landing usa la marca **Residia**. La landing
-> respeta el diseño. Si la marca definitiva es otra, se cambia en
-> `src/data/site.ts` (un solo lugar).
+Construida en Astro + Tailwind, componentizada por sección. La marca y todos los
+copys se cambian en `src/data/site.ts` (un solo lugar).
 
 ## Stack
 
@@ -78,11 +73,10 @@ src/
 │   ├── Nav.astro          # nav flotante tipo píldora
 │   ├── Hero.astro         # hero centrado + product shot
 │   ├── AppWindow.astro    # mock del panel (role="img" — ilustrativo)
-│   ├── TrustStrip.astro   # organizaciónes que confían
+│   ├── TrustStrip.astro   # organizaciones que confían
 │   ├── SectionHead.astro  # encabezado de sección reutilizable
 │   ├── Bento.astro        # grid bento (6 columnas)
 │   ├── BentoArt.astro     # mini-UIs de cada tarjeta (unión discriminada tipada)
-│   ├── StatusPill.astro   # pill de estado financiero (color + texto, nunca solo color)
 │   ├── ResultsBand.astro  # banda oscura con contadores animados
 │   ├── Quote.astro        # testimonio (figure/blockquote)
 │   ├── CTA.astro          # tarjeta CTA con degradado verde
@@ -113,7 +107,7 @@ Auditado con **axe-core 4.10**: 0 violaciones. Incluye:
 - HTML semántico + landmarks (`header`/`nav`/`main`/`footer`), skip-link,
   jerarquía de encabezados (1×`h1`, secciones con `h2`, tarjetas con `h3`).
 - Foco visible (`:focus-visible`) on-brand; nunca se elimina el `outline`.
-- El estado financiero se comunica con **color + texto** (nunca solo color).
+- Los estados (como el semáforo de la Prueba EDI) se comunican con **color + texto** (nunca solo color).
 - Animaciones respetan `prefers-reduced-motion`; el contenido es legible sin JS.
 - El mock del panel se expone como una sola imagen (`role="img"` + `aria-label`).
 

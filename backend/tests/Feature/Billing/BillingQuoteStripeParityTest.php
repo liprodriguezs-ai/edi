@@ -58,10 +58,10 @@ final class BillingQuoteStripeParityTest extends TestCase
         app(BillingPackageStripeService::class)->syncToStripe();
 
         foreach (['month', 'year'] as $interval) {
-            $quote = app(PlanPricingService::class)->quoteByPlan('esencial', ['base', 'package'], $interval);
+            $quote = app(PlanPricingService::class)->quoteByPlan('esencial', ['base', 'addon'], $interval);
 
             $stripeTotal = ($this->createdPricePayloads["billing_esencial_base_{$interval}"]['unit_amount'] ?? 0)
-                + ($this->createdPricePayloads["billing_esencial_package_{$interval}"]['unit_amount'] ?? 0);
+                + ($this->createdPricePayloads["billing_esencial_addon_{$interval}"]['unit_amount'] ?? 0);
 
             $this->assertSame(
                 $quote['total'],
@@ -95,7 +95,7 @@ final class BillingQuoteStripeParityTest extends TestCase
     {
         $plan = $this->makePlan('esencial');
         $base = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $package = $this->makeBillableModule('package', 'Paquetería');
+        $package = $this->makeBillableModule('addon', 'Módulo adicional');
 
         $this->makePlanModulePrice($plan, $base, 'month', 95000);
         $this->makePlanModulePrice($plan, $base, 'year', (int) round(95000 * 12 * 0.95));

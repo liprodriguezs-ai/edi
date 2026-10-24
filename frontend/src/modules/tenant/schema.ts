@@ -47,8 +47,6 @@ export interface ITenant extends IEntity {
   payment_method?: BillingPaymentMethod
   timezone?: string
   currency?: string
-  type?: string | null
-  uses_ownership_share?: boolean
   payment_type?: { id: string; name: string }
   owners?: IUser[]
 }
@@ -89,13 +87,13 @@ export const PROVISION_MODE_CONFIG: Record<
   card: {
     label: 'Tarjeta (el dueño paga)',
     description:
-      'No se activa nada ahora. La organización queda bloqueado hasta que el dueño complete el pago con tarjeta (Stripe) desde su cuenta.',
+      'No se activa nada ahora. La organización queda bloqueada hasta que el dueño complete el pago con tarjeta (Stripe) desde su cuenta.',
   },
 }
 
 /**
  * Alta de tenant + facturación integrada (super-admin). Los datos del armador de
- * plan (unidades, intervalo, paquetes) se manejan aparte del RHF; sólo estos
+ * plan (plan, intervalo) se manejan aparte del RHF; sólo estos
  * campos base van en el schema. El backend es la ÚNICA autoridad de los montos.
  */
 export const tenantProvisionFormSchema = z
@@ -132,13 +130,12 @@ export type TenantProvisionFormValues = z.infer<typeof tenantProvisionFormSchema
 /**
  * Cuerpo de POST /tenant/provision (ya listo para enviar al backend).
  *
- * Modelo por PLAN: `plan_key` (basico..premium, opcional — el backend lo resuelve
- * si falta) e `interval`, requerido en pago manual (define el monto). El backend es
- * la ÚNICA autoridad de los montos.
+ * Modelo por PLAN: `plan_key` (opcional — el backend lo resuelve si falta) e
+ * `interval`, requerido en pago manual (define el monto). El backend es la ÚNICA
+ * autoridad de los montos.
  *
- * `modules` y `units` quedaron OPCIONALES en el contrato y el frontend YA NO los
- * envía: el backend provisiona el plan completo y la banda de unidades es un atributo
- * del plan elegido, no un dato que se capture aparte.
+ * `modules` quedó OPCIONAL en el contrato y el frontend YA NO lo envía: el backend
+ * provisiona el plan completo.
  */
 export interface IProvisionTenantRequest {
   name: string

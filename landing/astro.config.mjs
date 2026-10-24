@@ -36,7 +36,7 @@ export default defineConfig({
       title: 'Documentación',
       titleDelimiter: '·',
       description:
-        'Manual de uso de EDI: cobranza, tesorería, accesos, paquetería y todo lo que necesitas para administrar tu fraccionamiento.',
+        'Manual de uso de EDI: expediente del paciente, Prueba EDI, seguimiento, estimulación temprana y agenda para tu centro de salud.',
 
       // Una sola raíz en español: sin prefijo /es en las URLs y <html lang="es-MX">.
       defaultLocale: 'root',
@@ -77,24 +77,9 @@ export default defineConfig({
       // `autogenerate` va adentro. El orden dentro de cada grupo lo decide el
       // `sidebar.order` del frontmatter de cada página.
       sidebar: [
-        group('Primeros pasos', 'empezar', false),
-        group('Agenda', 'agenda'),
-        group('Expediente del niño', 'expediente'),
-        group('Estructura del organización', 'estructura'),
-        group('Cobranza', 'cobranza'),
-        group('Tesorería', 'tesoreria'),
-        group('Mesa directiva y personal', 'mesa-y-personal'),
-        group('Comunicación', 'comunicacion'),
-        group('Control de accesos', 'accesos'),
-        group('Paquetería', 'paqueteria'),
-        group('Amenidades y reservaciones', 'amenidades'),
-        group('Proyectos comunitarios', 'proyectos'),
-        group('Incidencias', 'incidencias'),
-        group('Reportes y tableros', 'reportes'),
-        group('Configuración del organización', 'configuracion'),
-        group('Tu cuenta y suscripción', 'cuenta'),
-        group('Roles y permisos', 'roles'),
-        group('Ayuda', 'ayuda'),
+        group('Agenda', 'agenda', false),
+        group('Expediente del paciente', 'expediente', false),
+        group('Cuenta', 'cuenta'),
       ],
     }),
 

@@ -6,24 +6,21 @@
  * NOTE: las cifras de `results` son datos DEL INSTRUMENTO (15 grupos, 8 áreas,
  * 451 reactivos), no promesas de resultado — verificables y por eso seguras.
  * Lo que sí falta reemplazar antes de publicar: `testimonials` y `trustNames`
- * son ficticios, y los precios de `pricing` están marcados `proposed` porque el
- * sujeto de cuota todavía no se define (ver la deuda conocida en AGENTS.md).
+ * son ficticios.
  *
- * TODO capturas: los 7 .webp de `bento` siguen siendo del producto anterior
- * (administración de condominios). Hay que recapturarlos desde la app EDI; los
+ * TODO capturas: los 7 .webp de `bento` siguen siendo del producto anterior.
+ * Hay que recapturarlos desde la app EDI; los
  * `imageAlt` ya describen la pantalla que debe ir en cada tarjeta.
  */
 
 import type { ImageMetadata } from 'astro';
-import capturaImg from '../assets/system/card-cobranza.webp';
-import resultadoImg from '../assets/system/card-tesoreria.webp';
-import alternaImg from '../assets/system/card-morosidad.webp';
-import seguimientoImg from '../assets/system/card-transparencia.webp';
-import estimulacionImg from '../assets/system/card-mesa.webp';
+import capturaImg from '../assets/system/card-captura.webp';
+import resultadoImg from '../assets/system/card-resultado.webp';
+import alternaImg from '../assets/system/card-alterna.webp';
+import seguimientoImg from '../assets/system/card-seguimiento.webp';
+import estimulacionImg from '../assets/system/card-estimulacion.webp';
 import reportesImg from '../assets/system/card-reportes.webp';
-import expedienteImg from '../assets/system/card-residentes.webp';
-
-export type FinancialStatus = 'ok' | 'warn' | 'bad';
+import expedienteImg from '../assets/system/card-expediente.webp';
 
 export interface SiteMeta {
   /** Brand name / wordmark. */
@@ -194,7 +191,7 @@ export const bento: BentoCard[] = [
     delay: 1,
     image: resultadoImg,
     imageAlt:
-      'Resultado de un tamiz en EDI: el semáforo por área y la clasificación global del niño.',
+      'Resultado de un tamiz en EDI: el semáforo por área y la clasificación global del paciente.',
   },
   {
     tag: 'Evaluación alterna',
@@ -208,23 +205,23 @@ export const bento: BentoCard[] = [
   {
     tag: 'Seguimiento',
     title: 'Ningún rezago se queda sin cita',
-    body: 'Los niños con rezago o riesgo quedan en una lista de trabajo, con lo que sigue en cada caso: sesión de estimulación o referencia a especialista.',
+    body: 'Los pacientes con rezago o riesgo quedan en una lista de trabajo, con lo que sigue en cada caso: sesión de estimulación o referencia a especialista.',
     span: 2,
     delay: 1,
     id: 'seguimiento',
     image: seguimientoImg,
     imageAlt:
-      'Lista de seguimiento en EDI: niños con rezago o riesgo y la acción pendiente de cada uno.',
+      'Lista de seguimiento en EDI: pacientes con rezago o riesgo y la acción pendiente de cada uno.',
   },
   {
     tag: 'Estimulación',
     title: 'De la detección a la sesión',
-    body: 'Armas los grupos y registras cada sesión contra el niño que la necesita.',
+    body: 'Armas los grupos y registras cada sesión contra el paciente que la necesita.',
     span: 2,
     delay: 2,
     image: estimulacionImg,
     imageAlt:
-      'Sesiones de estimulación temprana en EDI: grupos armados y asistencia de cada niño.',
+      'Sesiones de estimulación temprana en EDI: grupos armados y asistencia de cada paciente.',
   },
   {
     tag: 'Reportes',
@@ -237,13 +234,13 @@ export const bento: BentoCard[] = [
   },
   {
     tag: 'Expediente',
-    title: 'Cada niño, con su historia completa',
+    title: 'Cada paciente, con su historia completa',
     body: 'Todos sus tamizajes, sus factores de riesgo y sus sesiones, en orden y a la mano.',
     span: 2,
     delay: 1,
     image: expedienteImg,
     imageAlt:
-      'Expediente del niño en EDI: tamizajes aplicados, factores de riesgo biológico y sesiones registradas.',
+      'Expediente del paciente en EDI: tamizajes aplicados, factores de riesgo biológico y sesiones registradas.',
   },
 ];
 
@@ -283,7 +280,7 @@ export const testimonials: Testimonial[] = [
   },
   {
     quote:
-      'Lo que más cambió fue el seguimiento. Los niños con rezago quedan en una lista, no en una hoja que se traspapela.',
+      'Lo que más cambió fue el seguimiento. Los pacientes con rezago quedan en una lista, no en una hoja que se traspapela.',
     name: 'Lic. Norma Villaseñor',
     role: 'Trabajo social · CS Tláhuac',
   },
@@ -301,7 +298,7 @@ export const testimonials: Testimonial[] = [
   },
   {
     quote:
-      'Cargamos el padrón de niños una tarde y al día siguiente ya estábamos tamizando con folio.',
+      'Cargamos el padrón de pacientes una tarde y al día siguiente ya estábamos tamizando con folio.',
     name: 'Enf. Rocío Palma',
     role: 'Enfermería · Estancia Los Pinos',
   },
@@ -312,7 +309,7 @@ export const cta: Cta = {
   titleLead: 'Tu centro,',
   titleEm: 'tamizando bien.',
   bodyLead:
-    'Alta guiada: damos de alta tu centro, cargamos tu padrón de niños y capacitamos a quien aplica.',
+    'Alta guiada: damos de alta tu centro, cargamos tu padrón de pacientes y capacitamos a quien aplica.',
   bodyStrong: 'En una semana estás tamizando con el instrumento completo.',
   primary: { href: APP_URL, label: 'Pruébalo gratis 30 días' },
   proofs: [
@@ -356,7 +353,7 @@ export const comparison: {
     { before: 'Sumar los reactivos a mano al cerrar la consulta', after: 'El semáforo por área, calculado al guardar' },
     { before: 'Sacar la edad corregida con calculadora', after: 'La prematurez aplicada antes de elegir el grupo' },
     { before: 'Acordarte de la evaluación alterna', after: 'El grupo anterior se abre solo cuando toca' },
-    { before: 'Formatos que se traspapelan entre consultas', after: 'El expediente del niño, siempre completo' },
+    { before: 'Formatos que se traspapelan entre consultas', after: 'El expediente del paciente, siempre completo' },
   ],
 };
 
@@ -372,39 +369,33 @@ export const howItWorks: { eyebrow: string; title: string; lede: string; steps: 
   lede: 'Tres pasos. Sin migraciones eternas ni curva de aprendizaje.',
   steps: [
     { n: '01', title: 'Das de alta el centro', body: 'Alta guiada del centro y de quienes aplican el tamiz, en minutos.' },
-    { n: '02', title: 'Cargas a los niños', body: 'Fecha de nacimiento, semanas de gestación y factores de riesgo biológico. Con eso basta.' },
+    { n: '02', title: 'Cargas a tus pacientes', body: 'Fecha de nacimiento, semanas de gestación y factores de riesgo biológico. Con eso basta.' },
     { n: '03', title: 'Aplicas y el sistema resuelve', body: 'Capturas los reactivos; el semáforo por área, el resultado global y el seguimiento salen solos.' },
   ],
 };
 
 /**
- * Planes por banda de volumen. El precio depende SOLO del volumen de tamizajes:
- * todo el producto (incluidos seguimiento y estimulación) va dentro del plan base,
- * no hay módulos vendibles por separado. Esencial / Avanzado / Premium con
- * precios REALES del infográfico; Básico / Inicial (1–50 casas) con precios
- * PROPUESTOS (`proposed: true`) — confirmar antes del launch.
+ * Un solo plan por ahora: "Básico", con todo el producto incluido (seguimiento y
+ * estimulación van dentro del plan base, no hay módulos vendibles por separado).
+ * Debe coincidir con `PlanModuleMatrixSeeder` (key `basico`, 10000 centavos al mes).
  *
- * El último tier (`a_medida`) es venta consultiva: sin precio, con CTA de
- * contacto. Debe existir también en el camino interactivo que consume
- * `GET /billing/plan-catalog` (allí llega como `is_contact_sales: true`).
+ * `contactSales` sigue soportado por `Pricing.astro` para un futuro tier de venta
+ * consultiva (allí llega como `is_contact_sales: true` desde el catálogo).
  */
 export interface PricingTier {
   name: string;
   /** Key de plan v2 — se pasa como ?plan=<key> al CTA de registro. */
   key: string;
-  /** Rango de casas que cubre, ej. "51 a 100 casas". */
+  /** Subtítulo del plan, ej. "Todo el sistema EDI para tu centro". */
   range: string;
-  /** Precio mensual, ej. "$950". Ausente en el tier de venta consultiva. */
+  /** Precio mensual, ej. "$100". Ausente en el tier de venta consultiva. */
   price?: string;
   highlight: boolean;
   cta: string;
   href: string;
-  /** true cuando el monto es una propuesta a confirmar (planes 1–50). */
+  /** true cuando el monto es una propuesta a confirmar. */
   proposed?: boolean;
-  /**
-   * true = tier sin precio (más de 300 casas). Se renderiza como card
-   * "Contáctanos" con CTA mailto en lugar del CTA de registro.
-   */
+  /** true = tier sin precio. Se renderiza como card "Contáctanos" con CTA mailto. */
   contactSales?: boolean;
   /** Copy del cuerpo — sólo para el tier de venta consultiva. */
   blurb?: string;
@@ -424,7 +415,7 @@ export const pricing: {
   contactEmail: string;
 } = {
   eyebrow: 'Precios',
-  title: 'Elige el plan que le queda a tu centro.',
+  title: 'Un solo plan, todo incluido.',
   // El precio mostrado es el MENSUAL. El 5% de descuento del pago anual vivía sólo
   // en las notas al pie, donde nadie lo lee: se sube aquí porque es la palanca que
   // adelanta flujo de caja y reduce cancelaciones, y nadie elige lo que no ve.
@@ -433,70 +424,18 @@ export const pricing: {
     {
       name: 'Básico',
       key: 'basico',
-      range: 'Hasta 50 tamizajes al mes',
-      price: '$450',
-      highlight: false,
-      cta: 'Empezar gratis',
-      href: `${APP_URL}/register?plan=basico`,
-      proposed: true,
-    },
-    {
-      name: 'Inicial',
-      key: 'inicial',
-      range: '51 a 120 tamizajes al mes',
-      price: '$650',
-      highlight: false,
-      cta: 'Empezar gratis',
-      href: `${APP_URL}/register?plan=inicial`,
-      proposed: true,
-    },
-    {
-      name: 'Esencial',
-      key: 'esencial',
-      range: '121 a 300 tamizajes al mes',
-      price: '$950',
+      range: 'Todo el sistema EDI para tu centro',
+      price: '$100',
       highlight: true,
       cta: 'Empezar gratis',
-      href: `${APP_URL}/register?plan=esencial`,
-      proposed: true,
-    },
-    {
-      name: 'Avanzado',
-      key: 'avanzado',
-      range: '301 a 600 tamizajes al mes',
-      price: '$1,550',
-      highlight: false,
-      cta: 'Empezar gratis',
-      href: `${APP_URL}/register?plan=avanzado`,
-      proposed: true,
-    },
-    {
-      name: 'Premium',
-      key: 'premium',
-      range: '601 a 1,000 tamizajes al mes',
-      price: '$2,100',
-      highlight: false,
-      cta: 'Empezar gratis',
-      href: `${APP_URL}/register?plan=premium`,
-      proposed: true,
-    },
-    {
-      name: 'A medida',
-      key: 'a_medida',
-      range: 'Más de 1,000 tamizajes al mes',
-      highlight: false,
-      contactSales: true,
-      blurb:
-        'Armamos un plan a tu medida, con acompañamiento en la carga del padrón y un precio acorde al volumen de tu centro.',
-      cta: 'Contáctanos',
-      href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Plan a medida para más de 1,000 tamizajes al mes')}`,
+      href: `${APP_URL}/register?plan=basico`,
     },
   ],
-  includesTitle: 'Todo incluido en cualquier plan',
+  includesTitle: 'Todo incluido en el plan',
   includes: [
     'El instrumento completo: 15 grupos de edad y 451 reactivos',
     'Edad corregida por prematurez y evaluación alterna',
-    'Expediente del niño con sus factores de riesgo',
+    'Expediente del paciente con sus factores de riesgo',
     'Seguimiento de rezago y riesgo de retraso',
     'Sesiones de estimulación temprana',
     'Reportes del centro exportables',
@@ -505,7 +444,7 @@ export const pricing: {
   ],
   notes: [
     'Precios en MXN con IVA incluido.',
-    'Sin módulos extra: el precio depende sólo del volumen de tamizajes de tu centro.',
+    'Sin módulos extra: todo el sistema va incluido en el plan.',
     'Contrato anual con opción a pago mensual o anual (5% de descuento en el pago anual).',
     'Implementación y capacitación incluidas.',
   ],

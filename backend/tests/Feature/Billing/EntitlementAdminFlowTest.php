@@ -51,7 +51,7 @@ final class EntitlementAdminFlowTest extends TestCase
         $super = $this->makeUser();
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
         $this->makePlanModulePrice($plan, $base, 'month', 95000);
@@ -150,11 +150,11 @@ final class EntitlementAdminFlowTest extends TestCase
 
         $systemBase = System::factory()->create();
         $systemAddon = System::factory()->create();
-        $baseModuleRow = $this->makeModuleIn($systemBase, 'Cobros');
-        $addonModuleRow = $this->makeModuleIn($systemAddon, 'Paquetería');
+        $baseModuleRow = $this->makeModuleIn($systemBase, 'Pruebas EDI');
+        $addonModuleRow = $this->makeModuleIn($systemAddon, 'Módulo adicional');
 
         $base = $this->makeBillableModule('base', 'Plan Base', [$baseModuleRow], isBase: true);
-        $addon = $this->makeBillableModule('package', 'Paquetería', [$addonModuleRow]);
+        $addon = $this->makeBillableModule('addon', 'Módulo adicional', [$addonModuleRow]);
         $plan = $this->makePlan('esencial');
         $this->makePlanModulePrice($plan, $base, 'month', 95000);
         $this->makePlanModulePrice($plan, $addon, 'month', 30000);
@@ -165,14 +165,14 @@ final class EntitlementAdminFlowTest extends TestCase
             ->postJson("/api/tenant/{$tenant->id}/entitlement/grant-free", ['module_key' => 'base', 'plan_key' => 'esencial'])
             ->assertStatus(201);
         $this->request($token)
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/grant-free", ['module_key' => 'package', 'plan_key' => 'esencial'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/grant-free", ['module_key' => 'addon', 'plan_key' => 'esencial'])
             ->assertStatus(201);
 
         $this->assertTrue($this->moduleEnabled($tenant, $addonModuleRow));
 
         // Revoke the add-on module: its platform module is disabled, the base survives.
         $this->request($token)
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/revoke", ['module_key' => 'package'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/revoke", ['module_key' => 'addon'])
             ->assertStatus(200);
 
         $this->assertFalse($this->moduleEnabled($tenant, $addonModuleRow));
@@ -204,7 +204,7 @@ final class EntitlementAdminFlowTest extends TestCase
         $super = $this->makeUser();
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
         $this->makePlanModulePrice($plan, $base, 'month', 95000);
@@ -248,13 +248,11 @@ final class EntitlementAdminFlowTest extends TestCase
         $super = $this->makeUser();
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
 
         $this->makePlan('a_medida', [
             'sort_order' => 15,
-            'suggested_unit_min' => 301,
-            'suggested_unit_max' => null,
         ]);
 
         $this->request($this->superAdminToken($super))
@@ -275,8 +273,8 @@ final class EntitlementAdminFlowTest extends TestCase
         $super = $this->makeUser();
 
         $addonSystem = System::factory()->create();
-        $addonModuleRow = $this->makeModuleIn($addonSystem, 'Paquetería');
-        $addon = $this->makeBillableModule('package', 'Paquetería', [$addonModuleRow]);
+        $addonModuleRow = $this->makeModuleIn($addonSystem, 'Módulo adicional');
+        $addon = $this->makeBillableModule('addon', 'Módulo adicional', [$addonModuleRow]);
         $plan = $this->makePlan('esencial');
 
         TenantEntitlement::create([
@@ -291,7 +289,7 @@ final class EntitlementAdminFlowTest extends TestCase
         ]);
 
         $this->request($this->superAdminToken($super))
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/revoke", ['module_key' => 'package'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/revoke", ['module_key' => 'addon'])
             ->assertStatus(422);
 
         // The stripe entitlement survives: still active, link intact.

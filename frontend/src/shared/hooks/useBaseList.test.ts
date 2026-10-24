@@ -207,9 +207,9 @@ describe('useBaseList — characterization', () => {
   // ─────────────────────────────────────────────────────────────
   it('deduplicates includes by relation (keeps first occurrence)', async () => {
     const resource = makeResource()
-    const userInclude = { relation: 'unit' }
-    const overrideInclude = { relation: 'unit' } // same relation — should dedup
-    const extraOverrideInclude = { relation: 'tower' }
+    const userInclude = { relation: 'patient' }
+    const overrideInclude = { relation: 'patient' } // same relation — should dedup
+    const extraOverrideInclude = { relation: 'healthCenter' }
 
     const { result } = renderHook(() =>
       useBaseList<ITestEntity>({
@@ -232,8 +232,8 @@ describe('useBaseList — characterization', () => {
     })
 
     const [params] = resource.search.mock.calls[0]
-    // After dedup, only one 'unit' and one 'tower'
-    expect(params.includes).toEqual([{ relation: 'unit' }, { relation: 'tower' }])
+    // After dedup, only one 'patient' and one 'healthCenter'
+    expect(params.includes).toEqual([{ relation: 'patient' }, { relation: 'healthCenter' }])
     expect(params.includes).toHaveLength(2)
   })
 
@@ -402,7 +402,7 @@ describe('useBaseList — characterization', () => {
   it('onReset preserves sort and includes but clears filters, search, and aggregates', async () => {
     const resource = makeResource()
     const userSort = { field: 'name', direction: 'asc' as const }
-    const userInclude = { relation: 'unit' }
+    const userInclude = { relation: 'patient' }
 
     const { result } = renderHook(() =>
       useBaseList<ITestEntity>({

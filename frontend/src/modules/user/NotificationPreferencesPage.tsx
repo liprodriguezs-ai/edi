@@ -30,7 +30,7 @@ function SoundPreferenceCard() {
       <div>
         <p className="text-[14px] font-semibold">Sonido de notificaciones</p>
         <p className="mt-0.5 text-[12.5px] text-[var(--ink-3)]">
-          Reproduce un sonido al recibir un aviso mientras tenés la app abierta (preferencia de este dispositivo).
+          Reproduce un sonido al recibir un aviso mientras tienes la app abierta (preferencia de este dispositivo).
         </p>
       </div>
       <Switch

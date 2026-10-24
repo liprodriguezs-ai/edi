@@ -132,7 +132,6 @@ class User extends Authenticatable implements HasMedia
             'password' => 'hashed',
             'gps_latitude' => 'decimal:8',
             'gps_longitude' => 'decimal:8',
-            'is_blacklisted' => 'boolean',
             'auth_active' => 'boolean',
             // Cashier's Billable generic-trial column — normalized to app
             // timezone, same reasoning as Subscription::casts(); see AppTimezoneCast.

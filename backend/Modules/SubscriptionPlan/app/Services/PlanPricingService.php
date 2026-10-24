@@ -14,15 +14,10 @@ use Modules\SubscriptionPlan\Models\PlanModulePrice;
 /**
  * Server-side authority for the billing v2 plan×module pricing matrix.
  *
- * ADDITIVE (S2): this is a NEW engine that reads the plan_module_price matrix
- * seeded in S1. It does NOT replace PricingService (the legacy banded/per_unit
- * quoter for the landing) — both live side by side until a later slice migrates
- * consumers onto the matrix.
+ * Reads the plan_module_price matrix seeded by PlanModuleMatrixSeeder.
  *
- * Pricing model here is intentionally simpler than PricingService: the price of
- * a module inside a plan is a FIXED amount per (plan × module × interval). Units
- * NEVER multiply the price — the suggested unit range is metadata used only to
- * recommend a plan. All amounts are integer minor units (cents).
+ * Pricing model: the price of a module inside a plan is a FIXED amount per
+ * (plan × module × interval). All amounts are integer minor units (cents).
  *
  * is_active criterion (S2, documented on purpose):
  *  - `billing_package.is_active` is NOT gated by default. In S1 the five
@@ -56,7 +51,7 @@ class PlanPricingService
 
     /**
      * Recompute a quote for a plan from the stored matrix. Authoritative — no
-     * client-supplied amounts are trusted; units are irrelevant to the price.
+     * client-supplied amounts are trusted.
      *
      * The base module (billable_module.is_base) is MANDATORY: a quote missing it
      * is rejected. Each requested module must have an ACTIVE price row for the
@@ -216,37 +211,6 @@ class PlanPricingService
     }
 
     /**
-     * The active PLANS of the billing v2 matrix: billing_package rows that carry
-     * plan_module_price rows (this is what discriminates a plan — basico..premium —
-     * from the legacy module-as-package rows base/package/amenities which only carry
-     * billing_package_price). Ordered by sort_order.
-     *
-     * @return Collection<int, BillingPackage>
-     */
-    public function activePlans(): Collection
-    {
-        return BillingPackage::query()
-            ->where('is_active', true)
-            ->whereHas('plan_prices')
-            ->orderBy('sort_order')
-            ->get();
-    }
-
-    /**
-     * The consultative (contact-sales) plan: an ACTIVE billing_package that is
-     * deliberately price-less — it carries no active plan_module_price row, so it
-     * can never be quoted or purchased self-service. Null when none is configured.
-     */
-    public function contactSalesPlan(): ?BillingPackage
-    {
-        return BillingPackage::query()
-            ->where('is_active', true)
-            ->whereDoesntHave('plan_prices', fn ($query) => $query->where('is_active', true))
-            ->orderBy('sort_order')
-            ->first();
-    }
-
-    /**
      * True when the plan has no active price row — the marker of the consultative
      * tier. Deliberately derived from data (absence of a price) rather than a flag
      * column, so a plan becomes sellable the moment it gets a price.
@@ -260,57 +224,26 @@ class PlanPricingService
     }
 
     /**
-     * The highest unit count still covered by a PRICED plan band. Null when no
-     * priced plan publishes an upper bound. Frontends use it to decide when to
-     * swap the quoter for the "Contáctanos" card.
-     */
-    public function maxBillableUnits(): ?int
-    {
-        $max = $this->activePlans()
-            ->pluck('suggested_unit_max')
-            ->filter(fn (?int $value): bool => $value !== null)
-            ->max();
-
-        return $max === null ? null : (int) $max;
-    }
-
-    /**
-     * Resolve the plan whose suggested unit band contains $units. Above the largest
-     * priced band → the consultative plan (contact sales) when one exists, else the
-     * largest priced plan. Below the smallest / when $units is null → the smallest
-     * plan. Throws when no plan is configured.
+     * The default plan: the first ACTIVE, PUBLIC, priced plan by sort_order. Used
+     * wherever a plan must be chosen without the caller naming one (provisioning,
+     * courtesy grants). Throws when no plan is configured.
      *
      * @throws InvalidArgumentException
      */
-    public function planForUnits(?int $units): BillingPackage
+    public function defaultPlan(): BillingPackage
     {
-        $plans = $this->activePlans();
+        $plan = BillingPackage::query()
+            ->where('is_active', true)
+            ->where('is_public', true)
+            ->whereHas('plan_prices')
+            ->orderBy('sort_order')
+            ->first();
 
-        if ($plans->isEmpty()) {
+        if ($plan === null) {
             throw new InvalidArgumentException('No hay un plan de facturación configurado.');
         }
 
-        if ($units !== null) {
-            $match = $plans->first(fn (BillingPackage $plan): bool => $plan->suggested_unit_min !== null
-                && $plan->suggested_unit_max !== null
-                && $units >= $plan->suggested_unit_min
-                && $units <= $plan->suggested_unit_max);
-
-            if ($match !== null) {
-                return $match;
-            }
-
-            // Above the largest published band: the organization is out of the
-            // self-serve price list, so it belongs to consultative sales. Only
-            // when no such plan exists do we fall back to clamping.
-            $largest = $plans->sortByDesc('suggested_unit_max')->first();
-
-            if ($largest->suggested_unit_max !== null && $units > $largest->suggested_unit_max) {
-                return $this->contactSalesPlan() ?? $largest;
-            }
-        }
-
-        return $plans->first();
+        return $plan;
     }
 
     /**
@@ -374,7 +307,7 @@ class PlanPricingService
      * every write path rejects it), whether or not they carry prices: a price-less
      * ACTIVE plan is the consultative tier and must render as a "Contáctanos" card.
      *
-     * @return array{currency: string, max_billable_units: int|null, contact: array{email: string|null, whatsapp: string|null}, plans: array<int, array<string, mixed>>}
+     * @return array{currency: string, contact: array{email: string|null, whatsapp: string|null}, plans: array<int, array<string, mixed>>}
      */
     public function planCatalog(bool $includeHidden = false): array
     {
@@ -390,7 +323,7 @@ class PlanPricingService
     }
 
     /**
-     * @return array{currency: string, max_billable_units: int|null, contact: array{email: string|null, whatsapp: string|null}, plans: array<int, array<string, mixed>>}
+     * @return array{currency: string, contact: array{email: string|null, whatsapp: string|null}, plans: array<int, array<string, mixed>>}
      */
     private function buildPlanCatalog(bool $includeHidden): array
     {
@@ -432,8 +365,6 @@ class PlanPricingService
                 'key' => $plan->key,
                 'name' => $plan->name,
                 'description' => $plan->description,
-                'suggested_unit_min' => $plan->suggested_unit_min,
-                'suggested_unit_max' => $plan->suggested_unit_max,
                 // Exposed so the super-admin preferential-swap picker can list ONLY
                 // hidden variants (PreferentialSwapController requires is_public=false)
                 // instead of guessing from the key.
@@ -456,7 +387,6 @@ class PlanPricingService
 
         return [
             'currency' => self::DEFAULT_CURRENCY,
-            'max_billable_units' => $this->maxBillableUnits(),
             'contact' => [
                 'email' => config('billing.contact_email'),
                 'whatsapp' => config('billing.contact_whatsapp'),

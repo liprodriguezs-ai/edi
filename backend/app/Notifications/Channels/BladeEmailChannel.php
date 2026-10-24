@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Mail;
 /**
  * BladeEmailChannel — sends notification emails rendered from a Blade view.
  *
- * When $data['email_template'] (an event key such as 'payment_accepted' or a
- * dotted key such as 'amenity_reservation.created') is present, the channel
+ * When $data['email_template'] (an event key such as 'referral_created' or a
+ * dotted key such as 'appointment.arrived') is present, the channel
  * renders view('email::{slug-with-hyphens}', $context) where $context =
  * $data['email_context'] merged with $emailBaseUrl. The slug flattens BOTH
  * underscores and dots to hyphens because the compiled Blade files follow the
  * React Email naming convention and are always FLAT (e.g.
- * payment-accepted.blade.php, amenity-reservation-created.blade.php — never a
- * nested amenity-reservation/created.blade.php).
+ * referral-created.blade.php, appointment-arrived.blade.php — never a
+ * nested appointment/arrived.blade.php).
  *
  * Falls back to nl2br-escaped plain text when no template is specified,
  * preserving backward-compatibility with plain-text callers.
@@ -58,8 +58,8 @@ class BladeEmailChannel implements NotificationChannelInterface
      * Render the email body as HTML.
      *
      * Converts the underscore- and dot-keyed event slug to a FLAT hyphenated
-     * Blade view name: 'payment_accepted' → 'email::payment-accepted';
-     * 'amenity_reservation.created' → 'email::amenity-reservation-created'
+     * Blade view name: 'referral_created' → 'email::referral-created';
+     * 'appointment.arrived' → 'email::appointment-arrived'
      * (the dot is flattened too, so Laravel's view resolver never treats it
      * as a directory separator). Falls back to nl2br-escaped plain text when
      * the view does not exist or no template is specified.
@@ -71,8 +71,8 @@ class BladeEmailChannel implements NotificationChannelInterface
         $templateSlug = isset($data['email_template']) ? (string) $data['email_template'] : null;
 
         if ($templateSlug !== null && $templateSlug !== '') {
-            // 'payment_accepted' → 'email::payment-accepted'
-            // 'amenity_reservation.created' → 'email::amenity-reservation-created'
+            // 'referral_created' → 'email::referral-created'
+            // 'appointment.arrived' → 'email::appointment-arrived'
             $viewName = 'email::'.str_replace(['_', '.'], '-', $templateSlug);
 
             if (view()->exists($viewName)) {

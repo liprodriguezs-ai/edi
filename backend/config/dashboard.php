@@ -7,9 +7,9 @@ return [
     | Dashboard Report Cache
     |--------------------------------------------------------------------------
     |
-    | Controls server-side caching for the 5 heavy SQL aggregation endpoints
-    | used by the financial dashboards (P&L, cashflow, expenses, aging,
-    | funding-summary). Keys are tenant-scoped to prevent cross-tenant leaks.
+    | Controls server-side caching for the heavy SQL aggregation endpoints
+    | used by the dashboards. Keys are tenant-scoped to prevent cross-tenant
+    | leaks.
     |
     | DASHBOARD_REPORT_CACHE_ENABLED  — set to false to bypass cache and always
     |   re-run the aggregation queries (useful in development or debugging).

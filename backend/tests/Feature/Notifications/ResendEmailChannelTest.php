@@ -27,7 +27,7 @@ final class ResendEmailChannelTest extends TestCase
 
         $this->expectException(RuntimeException::class);
 
-        (new ResendEmailChannel)->send(['vecino@example.com'], 'Aviso', 'Cuerpo', []);
+        (new ResendEmailChannel)->send(['usuario@example.com'], 'Aviso', 'Cuerpo', []);
     }
 
     public function test_send_no_ops_without_credentials(): void
@@ -35,7 +35,7 @@ final class ResendEmailChannelTest extends TestCase
         config(['services.resend.key' => null]);
 
         // Must not throw and must not call Resend when the API key is absent.
-        (new ResendEmailChannel)->send(['vecino@example.com'], 'Aviso', 'Cuerpo', []);
+        (new ResendEmailChannel)->send(['usuario@example.com'], 'Aviso', 'Cuerpo', []);
 
         $this->assertTrue(true);
     }

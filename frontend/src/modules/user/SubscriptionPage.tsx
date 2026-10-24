@@ -98,16 +98,16 @@ function NonStripePlanCard({
 function ReadOnlyBillingNote() {
   return (
     <Callout icon={Info}>
-      Puedes consultar la suscripción de la organización, pero sólo el propietario de la cuenta puede
-      modificar la facturación (cambiar de plan o de intervalo, abrir el portal de pago y cancelar o
-      reactivar).
+      Puedes consultar la suscripción de la organización, pero sólo el propietario de la cuenta
+      puede modificar la facturación (cambiar de plan o de intervalo, abrir el portal de pago y
+      cancelar o reactivar).
     </Callout>
   )
 }
 
 export function SubscriptionPage() {
   // Modificar la facturación es exclusivo del dueño de la cuenta (gate del backend).
-  // VER la suscripción está abierto a quien tenga `manage.subscription` — un tesorero
+  // VER la suscripción está abierto a quien tenga `manage.subscription` — un administrador
   // debe poder consultar qué paga la organización sin poder tocarlo.
   const isOwner = useRoles(ERoleUserSlug.ACCOUNT_OWNER) === true
   const canViewBilling = usePermissions('manage.subscription')
@@ -144,8 +144,8 @@ export function SubscriptionPage() {
         </div>
         <h2 className='text-xl font-semibold'>Acceso restringido</h2>
         <p className='mt-2 max-w-md text-muted-foreground'>
-          No tienes permiso para consultar la suscripción de la organización. Contacta al administrador de
-          tu organización.
+          No tienes permiso para consultar la suscripción de la organización. Contacta al
+          administrador de tu organización.
         </p>
       </div>
     )
@@ -233,7 +233,6 @@ export function SubscriptionPage() {
         }}
         isResuming={isResuming}
         onApplied={refresh}
-        unitCount={details?.unitCount ?? 0}
         canManage={isOwner}
       />
 

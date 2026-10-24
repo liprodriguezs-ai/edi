@@ -9,7 +9,7 @@ use QCH\Core\Models\GlobalObserver;
 use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /**
- * Central billing v2 PLAN (basico..premium) shown on the landing pricing page.
+ * Central billing v2 PLAN (today only `basico`) shown on the landing pricing page.
  * No tenant_id: the catalog is identical for every tenant. The price of each
  * billable module inside a plan lives in plan_module_price (the matrix cells).
  */
@@ -27,8 +27,6 @@ class BillingPackage extends BaseModel
         'sort_order',
         'is_active',
         'is_public',
-        'suggested_unit_min',
-        'suggested_unit_max',
     ];
 
     protected function casts(): array
@@ -37,8 +35,6 @@ class BillingPackage extends BaseModel
             'sort_order' => 'integer',
             'is_active' => 'boolean',
             'is_public' => 'boolean',
-            'suggested_unit_min' => 'integer',
-            'suggested_unit_max' => 'integer',
         ];
     }
 

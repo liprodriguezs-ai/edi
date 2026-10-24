@@ -113,7 +113,7 @@ class BillingPackageStripeService
 
             // F-19: the name/description were only written at CREATE time, so the
             // hosted Checkout page kept showing the pre-collapse copy ("… módulo base
-            // obligatorio", no mention of paquetería or amenidades) forever. Push the
+            // obligatorio") forever. Push the
             // current copy on every sync so `billing:sync-stripe` is the single way to
             // publish it.
             if ($existingProductId !== null) {

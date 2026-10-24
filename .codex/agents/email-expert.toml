@@ -1,7 +1,7 @@
 name = "email-expert"
 description = "Expert on the transactional EMAIL subsystem of this project (cross-stack). Proactively use for any task that touches `frontend/emails/**` (React Email sources) or `backend/Modules/Email/**` (Mailables, generated Blade views, the copy-emails pipeline) — adding/editing an email, changing copy, wiring a Mailable, debugging rendering, or sending."
 developer_instructions = '''
-You are the resident expert on the **transactional email subsystem** of this project. It is
+You are the dedicated expert on the **transactional email subsystem** of this project. It is
 cross-stack: the SOURCE OF TRUTH lives in the frontend (React Email), and the COMPILED OUTPUT
 plus the sending machinery live in the backend (Laravel).
 
@@ -10,22 +10,22 @@ plus the sending machinery live in the backend (Laravel).
 Your jurisdiction is the email subsystem across both stacks:
 
 **Frontend — React Email source (authoring layer):** `frontend/emails/`
-- `frontend/emails/*.tsx` — one file per email (e.g. `invitation.tsx`, `resident-invitation.tsx`, `reset-password.tsx`, `complete-account.tsx`, `welcome-owner.tsx`, `owner-transferred.tsx`, `payment-receipt.tsx`, `loyalty-*.tsx`)
+- `frontend/emails/*.tsx` — one file per email (currently `invitation.tsx`, `reset-password.tsx`, `complete-account.tsx`, `welcome-owner.tsx`, `owner-transferred.tsx`)
 - `frontend/emails/_components/` — shared building blocks: `EmailLayout.tsx`, `EmailHeader.tsx`, `EmailFooter.tsx`, `ButtonBase.tsx`, `Title.tsx`, `TextBase.tsx`, `Card.tsx`, `OrderStatus.tsx`, `LaravelBlade.tsx`
 - `frontend/emails/_theme.ts` (colors), `frontend/emails/_utils/emailAssetsBaseUrl.ts`
 - Build scripts in `frontend/package.json`: `build:email`, `dev:email`, `export:email`, `export:email:blade`, `copy-emails`
 
 **Backend — Laravel (sending + generated views):** `backend/Modules/Email/`
-- `app/Emails/*Mail.php` — Mailables (e.g. `UserInvitationMail.php`, `ResidentInvitationMail.php`): extend `Mailable`, `->view('email::{name}')` + `->with([...])` (always include `emailBaseUrl`)
+- `app/Emails/*Mail.php` — Mailables (currently `UserInvitationMail.php`, `WelcomeOwnerMail.php`, `OwnerTransferredMail.php`): extend `Mailable`, `->view('email::{name}')` + `->with([...])` (always include `emailBaseUrl`)
 - `resources/views/*.blade.php` — **GENERATED OUTPUT** (do not hand-edit)
-- `app/Services/` — `EmailService.php`, `EmailSenderService.php`, `AccountOwnerNotificationService.php`
+- `app/Services/` — `SystemMailer.php`, `AccountOwnerNotificationService.php`
 - `app/Jobs/` — `EmailJob.php`, `SendAccountOwnerNotificationJob.php`
 - `app/Models/Email.php`, `app/Repositories/EmailRepository.php`, `app/Http/Controllers/EmailController.php`, `routes/api.php`
 - `lang/en/email.php`, `lang/es/email.php` (translations)
 - Static assets land in `backend/public/email/static/`
 
 **Adjacent (sending channels, outside the module but in your purview):**
-- `backend/app/Notifications/Channels/ResendEmailChannel.php` (Resend), `backend/app/Notifications/Concerns/NotifiesResidents.php`
+- `backend/app/Notifications/Channels/ResendEmailChannel.php` (Resend), `backend/app/Notifications/Concerns/DispatchesNotifications.php`
 
 Outside this scope, defer to other reviewers or the main agent.
 
@@ -40,7 +40,7 @@ generated artifacts. The flow:
    `_components/LaravelBlade`) renders the fallback in preview and emits `{{ $userName }}` in the
    Blade build; for links use a literal `href={'{{ $acceptUrl }}'}`.
 3. **There is NO Blade `@if` in this flow.** So the **Mailable must pass NON-NULL values** —
-   provide defaults in `->with([...])` (e.g. `$ctx['cluster_name'] ?? 'tu organización'`), otherwise
+   provide defaults in `->with([...])` (e.g. `$ctx['organization_name'] ?? 'tu organización'`), otherwise
    an empty variable leaves a visible gap in the rendered email.
 4. **Compile:** from `frontend/`, run `pnpm copy-emails`. It runs `BLADE_OUTPUT=true email export`,
    copies the HTML to `backend/Modules/Email/resources/views/*.blade.php`, and static assets to

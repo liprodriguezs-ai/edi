@@ -52,10 +52,10 @@ final class ModuleTrialAdminTest extends TestCase
         $super = $this->makeUser();
 
         $this->request($this->superAdminToken($super))
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'package'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'addon'])
             ->assertStatus(201)
             ->assertJsonPath('data.source', TenantEntitlement::SOURCE_TRIAL)
-            ->assertJsonPath('data.billable_module.key', 'package');
+            ->assertJsonPath('data.billable_module.key', 'addon');
 
         $trial = TenantEntitlement::query()
             ->where('tenant_id', $tenant->id)
@@ -75,7 +75,7 @@ final class ModuleTrialAdminTest extends TestCase
         $super = $this->makeUser();
 
         $this->request($this->superAdminToken($super))
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'package'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'addon'])
             ->assertStatus(422);
     }
 
@@ -98,7 +98,7 @@ final class ModuleTrialAdminTest extends TestCase
         ]);
 
         $this->request($this->superAdminToken($super))
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'package'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'addon'])
             ->assertStatus(422);
     }
 
@@ -108,18 +108,18 @@ final class ModuleTrialAdminTest extends TestCase
         $this->grantActiveBase($tenant, $base, $plan);
         $super = $this->makeUser();
 
-        // 'amenities' is an active billable module but has NO price row in the plan.
+        // 'reports_addon' is an active billable module but has NO price row in the plan.
         BillableModule::create([
-            'key' => 'amenities',
-            'name' => 'Amenidades',
-            'description' => 'Amenidades',
+            'key' => 'reports_addon',
+            'name' => 'Módulo extra',
+            'description' => 'Módulo extra',
             'sort_order' => 2,
             'is_active' => true,
             'is_base' => false,
         ]);
 
         $this->request($this->superAdminToken($super))
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'amenities'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'reports_addon'])
             ->assertStatus(422);
     }
 
@@ -130,7 +130,7 @@ final class ModuleTrialAdminTest extends TestCase
         $token = $user->createToken('limited', ['read.tenant'])->plainTextToken;
 
         $this->request($token)
-            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'package'])
+            ->postJson("/api/tenant/{$tenant->id}/entitlement/start-trial", ['module_key' => 'addon'])
             ->assertStatus(403);
     }
 
@@ -140,18 +140,18 @@ final class ModuleTrialAdminTest extends TestCase
 
     /**
      * A tenant on plan 'esencial' (billing_package_id set) + a base billable module
-     * + an add-on 'package' priced in the plan (package carries trial_days=7).
+     * + an add-on 'addon' priced in the plan (package carries trial_days=7).
      *
      * @return array{0: Tenant, 1: BillingPackage, 2: BillableModule, 3: BillableModule}
      */
     private function seedTenantWithPlan(): array
     {
         $system = System::factory()->create();
-        $baseModuleRow = $this->makeModuleIn($system, 'Cobros');
-        $addonModuleRow = $this->makeModuleIn($system, 'Paquetería');
+        $baseModuleRow = $this->makeModuleIn($system, 'Pruebas EDI');
+        $addonModuleRow = $this->makeModuleIn($system, 'Módulo adicional');
 
         $base = $this->makeBillableModule('base', 'Plan Base', [$baseModuleRow], isBase: true);
-        $addon = $this->makeBillableModule('package', 'Paquetería', [$addonModuleRow], sortOrder: 1);
+        $addon = $this->makeBillableModule('addon', 'Módulo adicional', [$addonModuleRow], sortOrder: 1);
 
         $plan = $this->makePlan('esencial');
         $this->makePlanModulePrice($plan, $base, 'month', 95000);

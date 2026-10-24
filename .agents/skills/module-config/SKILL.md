@@ -1,6 +1,6 @@
 ---
 name: module-config
-description: Use when creating a NEW module/feature for a multi-tenant application that needs per-tenant global configuration (feature toggles, notification flags, retention/grace days, required signature/QR/code, evidence, disclaimers, thresholds, mode selectors), or when the user asks to add/define/parametrize configuration for a system module. Drives an INTERACTIVE flow — confirm the target system module, analyze the requirement, PROPOSE config parameters, confirm each one, ask "¿algún otro?" — then hands the confirmed manifest to the `module-config-scaffolder` agent which writes the backend (Setting + Configuration endpoints + seeded defaults) and the tenant Configuration section registered into `configSections`. Invokable manually as /module-config.
+description: Use when creating a NEW module/feature for a multi-tenant application that needs per-tenant global configuration (feature toggles, notification flags, retention/grace days, required signature/code, evidence, disclaimers, thresholds, mode selectors), or when the user asks to add/define/parametrize configuration for a system module. Drives an INTERACTIVE flow — confirm the target system module, analyze the requirement, PROPOSE config parameters, confirm each one, ask "¿algún otro?" — then hands the confirmed manifest to the `module-config-scaffolder` agent which writes the backend (Setting + Configuration endpoints + seeded defaults) and the tenant Configuration section registered into `configSections`. Invokable manually as /module-config.
 tags: [config, tenant, settings, module, configuration, scaffolding]
 metadata:
   author: Rodriguez
@@ -10,7 +10,8 @@ metadata:
 # Module Config — configuración global por módulo de sistema
 
 Cada módulo funcional de la aplicación necesita su **configuración global por tenant** (como
-Deliveries: avisar al llegar, exigir QR/firma, días de retención, etc.). Este skill
+Agenda: avisar cuando llega el paciente, horas de anticipación del recordatorio,
+tolerancia antes de marcar inasistencia, etc.). Este skill
 NO escribe código: **conduce el diálogo** para definir QUÉ parámetros lleva el módulo
 y luego **delega** la escritura al agente `module-config-scaffolder`.
 
@@ -20,24 +21,29 @@ y luego **delega** la escritura al agente `module-config-scaffolder`.
 
 ## Cuándo se activa
 
-- Auto: al crear un módulo/feature nuevo (Inventory, Order Fulfillment, Finance, etc.) que
+- Auto: al crear un módulo/feature nuevo (Agenda, Seguimiento, Estimulación, etc.) que
   tenga toggles, avisos, tiempos, requisitos de entrega, textos legales o umbrales.
 - Manual: `/module-config` para agregar/ampliar la config de un módulo ya existente.
 
-## El patrón canónico (lo que YA existe — no se reinventa)
+## El patrón canónico (no se reinventa)
 
 La autoridad de cómo se escribe el código está en los skills `laravel-backend-architecture`,
-`react-frontend-architecture` y `stancl-tenancy`. El shape de la config sigue el ejemplo de Deliveries:
+`react-frontend-architecture` y `stancl-tenancy`.
+
+> **Estado en EDI:** la tabla `setting` y el modelo `Setting` existen; el módulo
+> `Configuration` (controller + pantalla + `configSections.tsx`) NO existe todavía: el
+> ejemplo trabajado de la plantilla se retiró. El primer módulo que use este patrón crea
+> esa pieza y pasa a ser la referencia. El shape esperado es:
 
 - **Storage** → tabla genérica tenant-scoped `setting` (`slug` + `value` + `type`).
-  Slugs namespaced por módulo: `package.auto_notify_on_arrival`. Lectura:
-  `Setting::getValue('package.x')`. NO se crean tablas por módulo.
+  Slugs namespaced por módulo: `appointment.auto_notify_on_arrival`. Lectura:
+  `Setting::getValue('appointment.x')`. NO se crean tablas por módulo.
 - **API** → un único `ConfigurationController` (módulo `Configuration`) con un par de
   métodos por módulo `getXSettings`/`updateXSettings` y rutas `GET/PUT config/x-settings`.
   Keys planas en la API ↔ slugs `module.*` internos. Permiso unificado
   `read/update.configuration`. Validación cruzada en el controller.
-- **Defaults** → se siembran con `Setting::firstOrCreate` en `TenantCreated` (módulo
-  `Billing` lo hace bien; **Deliveries no lo hacía** — el agente SIEMPRE cierra ese gap).
+- **Defaults** → se siembran con `Setting::firstOrCreate` en `TenantCreated` (el
+  agente SIEMPRE los siembra; un default sin sembrar es un bug).
 - **Frontend** → `frontend/src/modules/configuration/configSections.tsx` es el **registro
   único**: cada módulo aporta UNA entrada `{ key, label, icon, title, description, render }`
   y `ConfigurationPage` la pinta sola. La sección es un `XConfigSection` autocontenido
@@ -48,9 +54,9 @@ La autoridad de cómo se escribe el código está en los skills `laravel-backend
 Hacelo paso a paso. **Después de cada pregunta, PARÁ y esperá la respuesta del usuario.**
 
 ### 1. Confirmá el módulo de sistema destino
-Preguntá a qué módulo pertenece la config (Inventory, Billing, Order Fulfillment, …).
+Preguntá a qué módulo pertenece la config (Appointment, FollowUp, Stimulation, …).
 De ahí derivás el **namespace de slug** en minúscula sin espacios:
-`Order Fulfillment → orderfulfillment`, `Customer Support → customersupport`. Confirmalo.
+`Appointment → appointment`, `FollowUp → followup`. Confirmalo.
 
 ### 2. Analizá el requerimiento y PROPONÉ parámetros
 Leé lo que se está construyendo. Contra el **catálogo de arquetipos** (abajo), inferí
@@ -58,8 +64,8 @@ parámetros candidatos y presentalos en una tabla:
 
 | key | tipo | default | label (ES) | validación | UI |
 |---|---|---|---|---|---|
-| `require_qr` | boolean | `true` | Exigir QR en el acceso | — | checkbox |
-| `visitor_expiry_hours` | integer | `24` | Horas de validez del QR | `min:1\|max:168` | number |
+| `auto_notify_on_arrival` | boolean | `true` | Avisar cuando llega el paciente | — | checkbox |
+| `reminder_hours` | integer | `24` | Horas de anticipación del recordatorio | `min:1\|max:168` | number |
 
 Cada parámetro debe traer: `key` (snake_case, EN), `type` (boolean/integer/string/text/json),
 `default` (NO null — se siembra), `label` y ayuda en español, `validación` sugerida, y `ui`.
@@ -72,7 +78,7 @@ Loop hasta que el usuario diga "listo". Sugerí arquetipos que falten y peguen c
 
 ### 5. ¿Hace falta lectura accesible a roles no-admin?
 Si algún setting afecta el RUNTIME para roles que no entran a Configuración (ej. un rol
-operativo que necesita saber si se exige código, como `GET /package/pickup-policy`),
+operativo que necesita saber, en la pantalla de agenda, si se envía recordatorio),
 marcá `guard_read_endpoint: true`. Por default es `false`. **Preguntá, no asumas.**
 
 ### 6. Cerrá el manifiesto y delegá
@@ -84,7 +90,7 @@ implemente. Pasale el manifiesto completo en el prompt.
 | Arquetipo | Patrón de key | type | UI | Notas |
 |---|---|---|---|---|
 | 🔔 Notificación | `auto_notify_on_*` | boolean | checkbox | "avisar cuando…" |
-| ✍️ Verificación/entrega | `require_signature`, `require_qr`, `require_code`, `requires_evidence` | boolean | checkbox | como Deliveries |
+| ✍️ Verificación/entrega | `require_signature`, `require_code`, `requires_evidence` | boolean | checkbox | exigir algo antes de cerrar una acción |
 | ⏱️ Tiempos/retención | `*_after_days`, `grace_days`, `reminder_after_days` | integer | number | min/max + validación cruzada (ej. `reminder < return`) |
 | 🔢 Umbrales/límites | `max_*`, `min_*` | integer | number | min/max |
 | 🔘 Toggle de feature | `enabled`, `*_enabled` | boolean | checkbox | prende/apaga sub-feature |
@@ -94,19 +100,19 @@ implemente. Pasale el manifiesto completo en el prompt.
 ## El manifiesto (contrato skill → agente)
 
 ```yaml
-module: OrderFulfillment          # módulo de sistema (PascalCase, como en Modules/)
-slug_namespace: orderfulfillment  # prefijo de slug en `setting`
+module: Appointment               # módulo de sistema (PascalCase, como en Modules/)
+slug_namespace: appointment       # prefijo de slug en `setting`
 settings:
-  - key: require_qr
+  - key: auto_notify_on_arrival
     type: boolean
     default: true
-    label: "Exigir QR en el acceso"
+    label: "Avisar cuando llega el paciente"
     ui: checkbox
-  - key: visitor_expiry_hours
+  - key: reminder_hours
     type: integer
     default: 24
     validation: "min:1|max:168"
-    label: "Horas de validez del QR"
+    label: "Horas de anticipación del recordatorio"
     ui: number
 cross_field_validation:        # opcional; reglas que cruzan dos settings
   - "reminder_after_days < return_after_days"
@@ -136,7 +142,7 @@ Corré en paralelo: `@tenancy-reviewer` (la tabla `setting` es tenant-scoped),
   plano↔slug vive en el `ConfigurationController`.
 - **Gotcha de slug con punto**: en la validación del request, las keys con punto rompen
   la notación de Laravel — usá keys planas en las reglas y leé con `$request->all()`
-  (ver cómo lo resolvió Deliveries en `ConfigurationController`).
+  (el mapeo plano↔slug vive en el controller).
 - **Permiso unificado** `read/update.configuration` — no inventes un permiso por módulo
   para la pantalla de Configuración.
 - **UI en español** (labels, ayudas, toasts). Identificadores en inglés (keys, slugs).

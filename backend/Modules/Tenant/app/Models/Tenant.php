@@ -58,7 +58,7 @@ class Tenant extends BaseTenant implements AuditableContract, TenantWithDatabase
 
     protected $table = 'tenant';
 
-    protected $fillable = ['id', 'name', 'status', 'tenancy_db_name', 'tenant_payment_type_id', 'billing_package_id', 'payment_method', 'timezone', 'currency', 'type', 'uses_ownership_share'];
+    protected $fillable = ['id', 'name', 'status', 'tenancy_db_name', 'tenant_payment_type_id', 'billing_package_id', 'payment_method', 'timezone', 'currency'];
 
     protected $hidden = ['data'];
 
@@ -69,13 +69,6 @@ class Tenant extends BaseTenant implements AuditableContract, TenantWithDatabase
     protected $attributes = [
         'timezone' => self::DEFAULT_TIMEZONE,
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'uses_ownership_share' => 'boolean',
-        ];
-    }
 
     public function getIncrementing(): bool
     {
@@ -99,8 +92,6 @@ class Tenant extends BaseTenant implements AuditableContract, TenantWithDatabase
             'payment_method',
             'timezone',
             'currency',
-            'type',
-            'uses_ownership_share',
             'data',
             'tenant_id',
             'created_at',

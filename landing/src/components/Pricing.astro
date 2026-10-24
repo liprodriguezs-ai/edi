@@ -28,9 +28,11 @@ const defaultIndex = Math.max(
      * ============================================================= */}
     <div data-pricing-static>
       <div data-pricing class="reveal mx-auto max-w-[860px]">
-        {/* Selector de tamaño */}
+        {/* Selector de plan — sólo cuando hay más de uno */}
+        {pricing.tiers.length > 1 && (
+          <>
         <p class="mb-4 text-center text-[13px] font-medium text-ink-soft">
-          ¿Cuántos tamizajes aplica tu centro al mes?
+          Elige tu plan
         </p>
         <div
           role="group"
@@ -48,11 +50,13 @@ const defaultIndex = Math.max(
                   i === defaultIndex ? 'bg-ink text-paper' : 'text-ink-soft hover:text-ink',
                 ]}
               >
-                {tier.range.replace(' casas', '')}
+                {tier.name}
               </button>
             ))
           }
         </div>
+          </>
+        )}
 
         {/* Escenario: el plan elegido, en tinta con el precio gigante */}
         <div
@@ -89,7 +93,7 @@ const defaultIndex = Math.max(
                   {tier.contactSales ? (
                     <>
                       <p class="mt-4 font-bold tracking-[-0.035em] text-[clamp(30px,4.2vw,42px)] leading-[1.05]">
-                        ¿Más de 1,000 tamizajes al mes?
+                        ¿Necesitas un plan a tu medida?
                       </p>
                       <p class="mt-3 max-w-[38ch] text-[13.5px] leading-relaxed text-[#c9ccd2]">
                         {tier.blurb}
@@ -186,8 +190,8 @@ const defaultIndex = Math.max(
      * El plan `is_contact_sales` cambia la card a modo Contáctanos.  *
      * ============================================================= */}
     <div data-pricing-interactive data-default-index={defaultIndex} hidden class="mx-auto max-w-[640px]">
-      <p class="mb-4 text-center text-[13px] font-medium text-ink-soft">
-        ¿Cuántos tamizajes aplica tu centro al mes?
+      <p data-plan-tabs-label class="mb-4 text-center text-[13px] font-medium text-ink-soft">
+        Elige tu plan
       </p>
       <div
         data-plan-tabs
@@ -233,12 +237,12 @@ const defaultIndex = Math.max(
               </p>
             </div>
 
-            {/* Estado B: venta consultiva (más de 300 casas) */}
+            {/* Estado B: venta consultiva (plan sin precio) */}
             <div data-contact-view hidden>
               <p
                 class="mt-3 font-bold tracking-[-0.035em] text-[clamp(28px,4vw,38px)] leading-[1.05]"
               >
-                ¿Más de 1,000 tamizajes al mes?
+                ¿Necesitas un plan a tu medida?
               </p>
               <p class="mt-3 max-w-[38ch] text-[13px] leading-relaxed text-[#c9ccd2]">
                 Armamos un plan a tu medida, con acompañamiento en la carga del padrón y un
@@ -456,8 +460,7 @@ const defaultIndex = Math.max(
     interface CatalogPlan {
       key: string;
       name: string;
-      suggested_unit_min: number;
-      suggested_unit_max: number | null;
+      description?: string | null;
       is_contact_sales?: boolean;
       modules?: CatalogModule[];
       /** SIEMPRE objeto ({} cuando el plan no tiene precio). */
@@ -465,7 +468,6 @@ const defaultIndex = Math.max(
     }
     interface PlanCatalog {
       currency: string;
-      max_billable_units?: number;
       contact?: { email?: string | null; whatsapp?: string | null };
       plans: CatalogPlan[];
     }
@@ -499,7 +501,7 @@ const defaultIndex = Math.max(
 
       const contactEmail = catalog?.contact?.email || FALLBACK_CONTACT_EMAIL;
       const contactHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
-        'Plan a medida para más de 300 casas',
+        'Plan a medida',
       )}`;
 
       // --- Referencias del shell interactivo. ---
@@ -565,12 +567,7 @@ const defaultIndex = Math.max(
         return price && !price.is_free ? price.unit_amount : 0;
       };
 
-      const tabLabel = (plan: CatalogPlan): string => {
-        if (plan.suggested_unit_max === null || plan.suggested_unit_max === undefined) {
-          return `Más de ${Math.max(0, plan.suggested_unit_min - 1)}`;
-        }
-        return `${plan.suggested_unit_min}–${plan.suggested_unit_max}`;
-      };
+      const tabLabel = (plan: CatalogPlan): string => plan.name;
 
       const tabClass = (active: boolean): string =>
         [
@@ -621,8 +618,7 @@ const defaultIndex = Math.max(
           return;
         }
 
-        const max = plan.suggested_unit_max ?? plan.suggested_unit_min;
-        planRangeEl.textContent = `${plan.suggested_unit_min} a ${max} tamizajes al mes`;
+        planRangeEl.textContent = 'Todo el sistema EDI incluido';
         const registerHref = `${APP_URL}/register?plan=${encodeURIComponent(plan.key)}`;
         ctaEl.href = registerHref;
         ctaEl.textContent = 'Empezar gratis';
@@ -679,7 +675,11 @@ const defaultIndex = Math.max(
         updatePrice();
       };
 
-      // --- Pestañas de plan (etiquetadas por rango de tamizajes al mes). ---
+      // --- Pestañas de plan (por nombre); con un solo plan no hay nada que elegir. ---
+      if (plans.length <= 1) {
+        tabsEl.hidden = true;
+        interactiveEl.querySelector<HTMLElement>('[data-plan-tabs-label]')?.setAttribute('hidden', '');
+      }
       plans.forEach((plan, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';

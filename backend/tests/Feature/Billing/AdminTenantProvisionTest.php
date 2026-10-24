@@ -25,9 +25,9 @@ use Tests\TestCase;
 /**
  * Onboarding flow #2 (integrated) — super-admin ALTA of a organization WITH its billing
  * provisioned in ONE step via POST /api/tenant/provision. Billing v2: grants are
- * PER billable_module under a PLAN (billing_package: basico..premium); the body
- * carries `modules` (with 'base') and an optional `plan_key` (resolved from units
- * when absent). Sets tenant.billing_package_id.
+ * PER billable_module under a PLAN (billing_package); the body carries `modules`
+ * (with 'base') and an optional `plan_key` (the default public plan when
+ * absent). Sets tenant.billing_package_id.
  *
  * Network-free, central-connection writes only (no tenant scope), so transaction
  * wrapping is disabled and the touched central tables are reset in tearDown. The
@@ -150,7 +150,6 @@ final class AdminTenantProvisionTest extends TestCase
                 'name' => 'Organization Manual '.Str::random(5),
                 'payment_method' => Tenant::PAYMENT_METHOD_TRANSFER,
                 'provision_mode' => 'manual_paid',
-                'units' => 20,
                 'interval' => PlanModulePrice::INTERVAL_MONTH,
                 'modules' => ['base'],
                 'notes' => 'Transferencia SPEI 0001',
@@ -167,12 +166,12 @@ final class AdminTenantProvisionTest extends TestCase
         $this->assertSame(PlanModulePrice::INTERVAL_MONTH, $entitlement->interval);
         $this->assertEqualsWithDelta(now()->addMonth()->timestamp, $entitlement->expires_at->timestamp, 5);
 
-        // Server-authored amount: the plan×module base price (45000), never a client value.
+        // Server-authored amount: the plan×module base price (10000), never a client value.
         $this->assertDatabaseHas('subscription_payment', [
             'tenant_id' => $tenantId,
             'billable_module_id' => $base->id,
             'billing_package_id' => $plan->id,
-            'amount' => 45000,
+            'amount' => 10000,
             'method' => Tenant::PAYMENT_METHOD_TRANSFER,
         ]);
 
@@ -298,7 +297,6 @@ final class AdminTenantProvisionTest extends TestCase
                 'name' => 'Organization Bad '.Str::random(5),
                 'payment_method' => Tenant::PAYMENT_METHOD_CARD,
                 'provision_mode' => 'manual_paid',
-                'units' => 20,
                 'interval' => PlanModulePrice::INTERVAL_MONTH,
                 'modules' => ['base'],
             ])
@@ -319,7 +317,7 @@ final class AdminTenantProvisionTest extends TestCase
                 'name' => 'Organization NoBase '.Str::random(5),
                 'payment_method' => Tenant::PAYMENT_METHOD_TRANSFER,
                 'provision_mode' => 'courtesy',
-                'modules' => ['package'],
+                'modules' => ['addon'],
             ])
             ->assertStatus(422);
 
@@ -391,19 +389,19 @@ final class AdminTenantProvisionTest extends TestCase
     // =========================================================================
 
     /**
-     * Seed a single plan (basico, 1–25 units) + base & package billable modules +
+     * Seed a single plan (basico) + base & package billable modules +
      * their month/year prices. Returns [plan, baseModule, packageModule].
      *
      * @return array{0: BillingPackage, 1: BillableModule, 2: BillableModule}
      */
     private function seedPlanMatrix(): array
     {
-        $plan = $this->makePlan('basico', ['suggested_unit_min' => 1, 'suggested_unit_max' => 25]);
+        $plan = $this->makePlan('basico');
         $base = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $package = $this->makeBillableModule('package', 'Paquetería');
+        $package = $this->makeBillableModule('addon', 'Módulo adicional');
 
-        $this->makePlanModulePrice($plan, $base, 'month', 45000);
-        $this->makePlanModulePrice($plan, $base, 'year', (int) round(45000 * 12 * 0.95));
+        $this->makePlanModulePrice($plan, $base, 'month', 10000);
+        $this->makePlanModulePrice($plan, $base, 'year', (int) round(10000 * 12 * 0.95));
         $this->makePlanModulePrice($plan, $package, 'month', 8000);
         $this->makePlanModulePrice($plan, $package, 'year', (int) round(8000 * 12 * 0.95));
 
@@ -417,8 +415,6 @@ final class AdminTenantProvisionTest extends TestCase
     {
         return $this->makePlan('a_medida', [
             'sort_order' => 15,
-            'suggested_unit_min' => 301,
-            'suggested_unit_max' => null,
         ]);
     }
 

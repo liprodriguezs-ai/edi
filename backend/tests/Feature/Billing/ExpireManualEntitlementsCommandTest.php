@@ -49,7 +49,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_TRANSFER]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -76,7 +76,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_CASH]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -105,7 +105,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $lapsedModule = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $activeModule = $this->makeBillableModule('package', 'Paquetería');
+        $activeModule = $this->makeBillableModule('addon', 'Módulo adicional');
 
         TenantEntitlement::create([
             'tenant_id' => $tenant->id,
@@ -140,11 +140,11 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_CARD]);
 
         $system = System::factory()->create();
-        $baseModuleRow = $this->makeModuleIn($system, 'Cobros');
-        $addonModuleRow = $this->makeModuleIn($system, 'Paquetería');
+        $baseModuleRow = $this->makeModuleIn($system, 'Pruebas EDI');
+        $addonModuleRow = $this->makeModuleIn($system, 'Módulo adicional');
 
         $baseModule = $this->makeBillableModule('base', 'Plan Base', [$baseModuleRow], isBase: true);
-        $addonModule = $this->makeBillableModule('package', 'Paquetería', [$addonModuleRow]);
+        $addonModule = $this->makeBillableModule('addon', 'Módulo adicional', [$addonModuleRow]);
         $plan = $this->makePlan('esencial');
 
         $this->grantModule($tenant, $baseModule, $plan, TenantEntitlement::SOURCE_SUPER_ADMIN_FREE, [
@@ -175,7 +175,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_CARD]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -200,7 +200,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_CARD]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -248,7 +248,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $expiredModule = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $activeModule = $this->makeBillableModule('package', 'Paquetería');
+        $activeModule = $this->makeBillableModule('addon', 'Módulo adicional');
 
         TenantEntitlement::create([
             'tenant_id' => $tenant->id,
@@ -289,7 +289,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_CARD]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -342,7 +342,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $lapsed = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $covering = $this->makeBillableModule('package', 'Paquetería', []);
+        $covering = $this->makeBillableModule('addon', 'Módulo adicional', []);
 
         TenantEntitlement::create([
             'tenant_id' => $tenant->id,
@@ -377,7 +377,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $lapsedModule = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $activeModule = $this->makeBillableModule('package', 'Paquetería');
+        $activeModule = $this->makeBillableModule('addon', 'Módulo adicional');
 
         TenantEntitlement::create([
             'tenant_id' => $tenant->id,
@@ -416,7 +416,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_CARD]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -459,7 +459,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_TRANSFER]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -493,7 +493,7 @@ final class ExpireManualEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant(['payment_method' => Tenant::PAYMENT_METHOD_CARD]);
 
         $system = System::factory()->create();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI');
         $module = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan('esencial');
 

@@ -24,8 +24,8 @@ class BillableModule extends BaseModel
     protected $table = 'billable_module';
 
     /**
-     * The only sellable module since the 2026-07 collapse: `package` and
-     * `amenities` were folded into it and soft-deleted.
+     * The only sellable module since the 2026-07 collapse; every other
+     * module row was folded into it and soft-deleted.
      */
     public const KEY_BASE = 'base';
 

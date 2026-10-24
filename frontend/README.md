@@ -1,7 +1,8 @@
-# EDI / Residia — Frontend
+# EDI — Frontend
 
-SPA de **EDI** (Residia): plataforma SaaS multi-tenant para administrar
-organizaciónes residenciales en México. Consume la API Laravel del directorio
+SPA de **EDI**: plataforma SaaS multi-tenant para la Evaluación del Desarrollo
+Infantil (tamiz de la Secretaría de Salud de México) y la estimulación temprana
+en centros de salud. Consume la API Laravel del directorio
 `../backend`.
 
 ## Stack
@@ -28,11 +29,11 @@ Modos de dev disponibles: `pnpm dev:localhost`, `pnpm dev:development`,
 
 ### Variables de entorno (`.env`)
 
-| Variable | Default / Para qué |
-|---|---|
-| `VITE_API_BASE_URL` | URL base de la API (ej. `http://localhost:8000/api`) |
-| `VITE_PAGE_SIZE_DEFAULT` | Tamaño de página por defecto en listados (ej. `10`) |
-| `VITE_RECAPTCHA_SITE_KEY` | Site key de reCAPTCHA (registro/login) |
+| Variable                  | Default / Para qué                                   |
+| ------------------------- | ---------------------------------------------------- |
+| `VITE_API_BASE_URL`       | URL base de la API (ej. `http://localhost:8000/api`) |
+| `VITE_PAGE_SIZE_DEFAULT`  | Tamaño de página por defecto en listados (ej. `10`)  |
+| `VITE_RECAPTCHA_SITE_KEY` | Site key de reCAPTCHA (registro/login)               |
 
 > La configuración de Firebase web vive en `src/shared/firebase/firebaseConfig.ts`
 > (las claves de cliente web de Firebase son públicas por diseño; la seguridad

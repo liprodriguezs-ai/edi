@@ -22,8 +22,8 @@ use Modules\Tenant\Services\TenantProvisioningService;
  * `modules` is optional in every mode — when absent the service grants the plan's
  * full module set (today: just the base).
  *
- * `plan_key` (a billing_package plan: basico..premium) is optional — when absent
- * the service resolves the plan from the unit band.
+ * `plan_key` (a billing_package plan) is optional — when absent the service
+ * uses the default public plan (PlanPricingService::defaultPlan()).
  */
 class TenantProvisionRequest extends FormRequest
 {
@@ -47,13 +47,10 @@ class TenantProvisionRequest extends FormRequest
             // IANA identifier: it drives every civil "today" of the organization (TenantTime).
             'timezone' => ['nullable', 'string', 'timezone:all'],
             'currency' => ['nullable', 'string', 'size:3'],
-            'type' => ['nullable', 'string', Rule::in(['horizontal', 'vertical', 'mixed'])],
-            'uses_ownership_share' => ['sometimes', 'boolean'],
             'payment_method' => ['required', 'string', Rule::in(Tenant::PAYMENT_METHODS)],
             'provision_mode' => ['required', 'string', Rule::in(TenantProvisioningService::MODES)],
-            // Optional plan (basico..premium); the service resolves it from units when absent.
+            // Optional plan; the service falls back to the default public plan when absent.
             'plan_key' => ['nullable', 'string', 'exists:billing_package,key'],
-            'units' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'interval' => [$needsPricing ? 'required' : 'nullable', 'string', Rule::in(PlanModulePrice::INTERVALS)],
             // Optional everywhere: modules are no longer a user-facing choice, so an
             // absent array means "the whole plan" (resolved by the service).

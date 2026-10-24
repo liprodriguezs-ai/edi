@@ -136,7 +136,7 @@ final class BillingCrossTenantIsolationTest extends TestCase
     // =========================================================================
 
     /**
-     * Shared central catalog: one System → one Module ('Cobros') → one base
+     * Shared central catalog: one System → one Module ('Pruebas EDI') → one base
      * billable module mapping to it + a plan pricing it.
      *
      * @return array{0: Module, 1: BillableModule, 2: BillingPackage, 3: System}
@@ -144,7 +144,7 @@ final class BillingCrossTenantIsolationTest extends TestCase
     private function seedCatalog(): array
     {
         $system = $this->makeSystem();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeBillableModule('base', 'Plan Base', [$module], isBase: true);
         $plan = $this->makePlan('esencial');
         $this->makePlanModulePrice($plan, $base, PlanModulePrice::INTERVAL_MONTH, 150000);

@@ -63,8 +63,8 @@ interface SearchSelectProps<T extends SearchSelectItem> {
   collapseSelectedToCount?: boolean
   /**
    * Si `options` trae UNA sola opción y todavía no hay `value`, la selecciona sola.
-   * Para campos OBLIGATORIOS con una única respuesta posible (ej. el residente que
-   * tiene una sola unidad): elegir de una lista de uno no es una decisión, es un
+   * Para campos OBLIGATORIOS con una única respuesta posible (ej. un paciente con
+   * un solo tutor registrado): elegir de una lista de uno no es una decisión, es un
    * trámite. No aplica en `multiple` ni en modo remoto (`loadOptions` no conoce el
    * total), y NO se usa en filtros: ahí "Todos" sigue siendo lo correcto.
    */
@@ -138,7 +138,7 @@ function buildClassNames<T extends SearchSelectItem>(
  * @example
  * // catálogo (cliente):
  * <SearchSelect value={field.value} onChange={field.onChange}
- *   options={catalogs[CatalogType.UNIT]} placeholder="Buscar unidad…" />
+ *   options={catalogs[CatalogType.HEALTH_CENTER]} placeholder="Buscar centro de salud…" />
  * // remoto (typeahead):
  * <SearchSelect value={field.value} onChange={field.onChange}
  *   loadOptions={(t) => UserResource.searchByTerm(t)} selectedOptions={current} multiple />

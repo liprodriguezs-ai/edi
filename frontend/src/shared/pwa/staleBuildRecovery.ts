@@ -7,7 +7,7 @@
    HTML como si fuera JavaScript y truena con un error de MIME type.
 
    Verificado en producción (2026-08-05):
-     GET /assets/ChargeListPage-OLDHASH1.js → 200, content-type: text/html
+     GET /assets/PatientListPage-OLDHASH1.js → 200, content-type: text/html
 
    La cura es siempre la misma: recargar para tomar el index.html nuevo. Acá se
    detecta ese caso concreto y se recarga UNA sola vez, con enfriamiento, para

@@ -107,9 +107,8 @@ final class OnboardingSelfRegisterCheckoutTest extends TestCase
 
         $checkout = $this->authed($token, $tenantId)->postJson('/api/billing/checkout', [
             'plan_key' => $plan->key,
-            'modules' => ['base', 'package'],
+            'modules' => ['base', 'addon'],
             'interval' => 'month',
-            'units' => 10,
         ]);
 
         $checkout->assertStatus(200);
@@ -244,12 +243,12 @@ final class OnboardingSelfRegisterCheckoutTest extends TestCase
     {
         $baseSystem = System::factory()->create();
         $addonSystem = System::factory()->create();
-        $baseModuleRow = $this->makeModuleIn($baseSystem, 'Cobros');
-        $addonModuleRow = $this->makeModuleIn($addonSystem, 'Paquetería');
+        $baseModuleRow = $this->makeModuleIn($baseSystem, 'Pruebas EDI');
+        $addonModuleRow = $this->makeModuleIn($addonSystem, 'Módulo adicional');
 
         $plan = $this->makePlan('esencial');
         $base = $this->makeBillableModule('base', 'Plan Base', [$baseModuleRow], isBase: true);
-        $addon = $this->makeBillableModule('package', 'Paquetería', [$addonModuleRow]);
+        $addon = $this->makeBillableModule('addon', 'Módulo adicional', [$addonModuleRow]);
 
         $this->makePlanModulePrice($plan, $base, 'month', 95000, [
             'stripe_price_id' => self::BASE_PRICE_ID,

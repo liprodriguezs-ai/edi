@@ -30,13 +30,14 @@ class PlanQuota extends BaseModel
 
     public const SCOPES = [self::SCOPE_TRIAL, self::SCOPE_ACTIVE];
 
-    public const RESOURCE_UNIT = 'unit';
-
-    public const RESOURCE_AMENITY_RESERVATION = 'amenity_reservation';
-
-    public const RESOURCE_VISITOR = 'visitor';
-
-    public const RESOURCES = [self::RESOURCE_UNIT, self::RESOURCE_AMENITY_RESERVATION, self::RESOURCE_VISITOR];
+    /**
+     * The quota resource catalog. Empty on purpose: the machinery (QuotaService,
+     * tenant_quota_usage, PlanQuotaSeeder) is wired, and EDI resources such as
+     * tamizajes (screenings) will be added here as RESOURCE_* constants.
+     *
+     * @var list<string>
+     */
+    public const RESOURCES = [];
 
     /** `limit_value` sentinel for "no cap" — used ONLY by the seeder and QuotaService::resolveQuota() (D6). */
     public const UNLIMITED = -1;

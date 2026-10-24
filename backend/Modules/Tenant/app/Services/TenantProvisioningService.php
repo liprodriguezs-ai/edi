@@ -82,12 +82,11 @@ class TenantProvisioningService
 
         $this->assertMethodMatchesMode($mode, $paymentMethod);
 
-        $units = isset($data['units']) ? (int) $data['units'] : 1;
         $interval = $data['interval'] ?? PlanModulePrice::INTERVAL_MONTH;
 
         // Resolve every billing prerequisite BEFORE creating the tenant so invalid
         // input never leaves an orphan organization behind.
-        $plan = $this->resolvePlan($data['plan_key'] ?? null, $units);
+        $plan = $this->resolvePlan($data['plan_key'] ?? null);
         $baseModule = $this->planPricingService->baseModule();
 
         // A price-less (consultative) plan cannot be provisioned through a mode that
@@ -132,8 +131,8 @@ class TenantProvisioningService
     }
 
     /**
-     * Only the real, provided columns are set — timezone/currency/uses_ownership_share
-     * are omitted when absent so their DB defaults apply. subscription_plan_id is
+     * Only the real, provided columns are set — timezone/currency are
+     * omitted when absent so their DB defaults apply. subscription_plan_id is
      * deliberately NEVER set (access is by entitlements); billing_package_id records
      * the plan the organization is on.
      *
@@ -149,7 +148,7 @@ class TenantProvisioningService
             'billing_package_id' => $plan->id,
         ];
 
-        foreach (['timezone', 'currency', 'type', 'uses_ownership_share'] as $key) {
+        foreach (['timezone', 'currency'] as $key) {
             if (array_key_exists($key, $data) && $data[$key] !== null) {
                 $attributes[$key] = $data[$key];
             }
@@ -240,9 +239,9 @@ class TenantProvisioningService
     }
 
     /**
-     * Resolve the plan by explicit key, else by unit band.
+     * Resolve the plan by explicit key, else the default (first active public) plan.
      */
-    private function resolvePlan(?string $planKey, int $units): BillingPackage
+    private function resolvePlan(?string $planKey): BillingPackage
     {
         if ($planKey !== null && $planKey !== '') {
             // Contact-sales plans resolve here so a COURTESY provision can reference
@@ -256,7 +255,7 @@ class TenantProvisioningService
             return $plan;
         }
 
-        return $this->planPricingService->planForUnits($units);
+        return $this->planPricingService->defaultPlan();
     }
 
     /**

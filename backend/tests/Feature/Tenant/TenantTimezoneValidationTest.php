@@ -126,10 +126,10 @@ final class TenantTimezoneValidationTest extends TestCase
 
     private function seedPlanMatrix(): void
     {
-        $plan = $this->makePlan('basico', ['suggested_unit_min' => 1, 'suggested_unit_max' => 25]);
+        $plan = $this->makePlan('basico');
         $base = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $this->makePlanModulePrice($plan, $base, 'month', 45000);
-        $this->makePlanModulePrice($plan, $base, 'year', (int) round(45000 * 12 * 0.95));
+        $this->makePlanModulePrice($plan, $base, 'month', 10000);
+        $this->makePlanModulePrice($plan, $base, 'year', (int) round(10000 * 12 * 0.95));
     }
 
     private function superAdminToken(): string

@@ -44,8 +44,7 @@ final class SettingReencodeMigrationTest extends TestCase
     /**
      * Loads the anonymous migration instance directly from disk — the
      * standard technique for exercising a specific migration's up()/down()
-     * outside the normal migrate/rollback batch flow (mirrors
-     * Modules/Notification/tests/Feature/EnableAmenityReservationEmailsMigrationTest.php).
+     * outside the normal migrate/rollback batch flow.
      */
     private function migrationInstance(): object
     {
@@ -121,7 +120,7 @@ final class SettingReencodeMigrationTest extends TestCase
      * Skip-and-log was the original design, and it is not safe here: production
      * runs `php artisan migrate --force` on deploy, so nobody inspects the data
      * first, and a skipped `type=string` row decodes to null afterwards —
-     * `getDelinquencySettings()` then substitutes a hard-coded default that looks
+     * a module's settings getter then substitutes a hard-coded default that looks
      * like a saved value, and the next save persists it over the organization's real
      * customization. Failing the deploy is the safe outcome: nothing is written,
      * and the operator gets per-type counts instead of a warning nobody reads.

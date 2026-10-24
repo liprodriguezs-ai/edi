@@ -35,7 +35,6 @@ class UserInvitation extends Model implements Auditable
         'tenant_id',
         'inviteable_type',
         'inviteable_id',
-        'unit_relationship_id',
         'email',
         'invited_by_user_id',
         'expires_at',

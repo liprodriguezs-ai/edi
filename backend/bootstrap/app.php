@@ -49,7 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Subscription enforcement is applied ACROSS the whole API surface (zero
-        // per-route holes): a blocked cluster is denied everywhere except auth and
+        // per-route holes): a blocked organization is denied everywhere except auth and
         // the pay-flow (see EnsureSubscriptionActive's allowlist). The middleware
         // self-resolves the sanctum user, so it is safe running in the group phase
         // before the route's auth:sanctum, and it no-ops when the enforcement

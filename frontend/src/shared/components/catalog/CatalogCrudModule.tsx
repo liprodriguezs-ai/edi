@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -66,14 +66,14 @@ export interface CatalogResource<T extends IEntity, V extends FieldValues> {
 }
 
 export interface CatalogCrudModuleProps<T extends IEntity, V extends FieldValues> {
-  /** Título de la página, ej. "Torres" */
+  /** Título de la página, ej. "Puestos de Empleado" */
   title: string
   description: string
-  /** Etiqueta del botón crear, ej. "Nueva torre" */
+  /** Etiqueta del botón crear, ej. "Nuevo parentesco" */
   newLabel: string
   editLabel: string
   searchPlaceholder: string
-  /** Entidad de permisos (verb.entity), ej. 'tower' */
+  /** Entidad de permisos (verb.entity), ej. 'caregiver_relationship' */
   permissionEntity: string
   store: BoundEntityStore<T>
   resource: CatalogResource<T, V>
@@ -217,14 +217,12 @@ function CatalogFormSheet<T extends IEntity & { name?: string }, V extends Field
       >
         {hasRequired && <RequiredFieldsLegend />}
         <FieldGroup>
-          <div className='grid grid-cols-12 gap-4'>
+          <FieldGrid>
             {fields.map((field) => {
               const fieldName = field.name as Path<V>
-              const error = (errors as Record<string, { message?: string } | undefined>)[
-                field.name
-              ]
+              const error = (errors as Record<string, { message?: string } | undefined>)[field.name]
               const span = field.colSpan ?? 12
-              const spanClass = span === 4 ? 'md:col-span-4' : span === 6 ? 'md:col-span-6' : ''
+              const spanClass = span === 4 ? '@xl:col-span-4' : span === 6 ? '@md:col-span-6' : ''
               const inputId = `catalog-${field.name}`
 
               return (
@@ -305,7 +303,7 @@ function CatalogFormSheet<T extends IEntity & { name?: string }, V extends Field
                 </Field>
               )
             })}
-          </div>
+          </FieldGrid>
         </FieldGroup>
       </form>
     </Modal>

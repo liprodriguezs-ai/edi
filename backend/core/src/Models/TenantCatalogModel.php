@@ -17,7 +17,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
  *
  * INVALIDATION SCOPING: Without an explicit per-tenant prefix, genealabs bakes
  * the invalidation tag from the model class name only (e.g.
- * "genealabs:laravel-model-caching:modules-housing-models-unit-status").
+ * "genealabs:laravel-model-caching:modules-stimulation-models-song").
  * A write by Tenant A would flush that tag and evict Tenant B's cached results
  * too — unnecessary and counter-productive. Setting $cachePrefix to a
  * per-tenant string makes the tag become

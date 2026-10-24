@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
  * Estado visual. Canto vivo (no píldora) y colores por token del tema, no hex
  * hardcodeados. Los tonos g/y/r son el SEMÁFORO CLÍNICO y deben usarse SOLO para
  * resultados del tamiz (normal/rezago/riesgo). Para estados no clínicos
- * (activo/inactivo, sí/no) usá el tono `b` (índigo de marca) o `n` (neutro).
+ * (activo/inactivo, sí/no) usa el tono `b` (índigo de marca) o `n` (neutro).
  */
 type PillTone = 'g' | 'y' | 'r' | 'b' | 'n'
 

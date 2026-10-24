@@ -11,8 +11,7 @@ use Modules\SubscriptionPlan\Services\QuotaCheck;
 
 /**
  * Self-rendering 422 for the trial/active usage-quota guard (QuotaService).
- * Modeled directly on UnitLimitExceededException: a single named constructor
- * builds the full payload (message + numbers) so it never needs to be
+ * A single named constructor builds the full payload (message + numbers) so it never needs to be
  * duplicated across HTTP surfaces, and render() returns the response itself
  * instead of relying on a handler.
  *
@@ -23,13 +22,20 @@ use Modules\SubscriptionPlan\Services\QuotaCheck;
  * as an error and alerting Nightwatch on it.
  *
  * 422 (not 403): the request is well-formed but unprocessable given the
- * tenant's current resource state — matches UnitLimitExceededException and
- * the delinquency-restriction guard on these same choke points. This is not
+ * tenant's current resource state. This is not
  * an actor-authorization failure.
  */
 final class QuotaExceededException extends Exception implements ShouldntReport
 {
     private const CODE = 'QUOTA_EXCEEDED';
+
+    /**
+     * Spanish (UI) label per PlanQuota::RESOURCES key. Add one entry per new
+     * resource; an unknown key falls back to the key itself.
+     *
+     * @var array<string, string>
+     */
+    private const RESOURCE_LABELS = [];
 
     /** @var array<string, mixed>|null */
     private ?array $payload = null;
@@ -74,11 +80,6 @@ final class QuotaExceededException extends Exception implements ShouldntReport
 
     private static function resourceLabel(string $resource): string
     {
-        return match ($resource) {
-            'unit' => 'unidades',
-            'amenity_reservation' => 'reservaciones de amenidades',
-            'visitor' => 'registros de visitantes',
-            default => $resource,
-        };
+        return self::RESOURCE_LABELS[$resource] ?? $resource;
     }
 }

@@ -12,29 +12,19 @@ use Modules\SubscriptionPlan\Models\PlanModulePrice;
 use Modules\SubscriptionPlan\Services\PlanPricingService;
 
 /**
- * Seeds the billing catalog: ONE sellable module (`base`) priced across the
- * published unit bands, plus a price-less consultative plan (`a_medida`).
- *
- * 2026-07 refactor — there is no longer a notion of "sellable modules" facing the
- * user. Paquetería and Amenidades used to be separate billable modules; they are
- * now part of the base module (their platform `module` rows hang off the base
- * pivot), so the price of a organization depends ONLY on its unit band. The retired
- * rows are cleaned up by the collapse_billable_modules_into_base migration; this
- * seeder simply stops recreating them.
+ * Seeds the billing catalog: ONE sellable module (`base`) and ONE plan, `basico`
+ * ("Básico"), priced at $100 MXN per month.
  *
  * Structure:
- *  1. billable_module: `base` (is_base=true) mapped to every platform `module`
- *     row it grants, via the billable_module_system_module pivot.
- *     EntitlementService::recompute() derives the tenant's visible systems
- *     (system_tenant) from that pivot — a system with NO module anchored here
- *     never reaches the menu.
- *  2. Five priced plans (basico..premium) reusing billing_package, each with the
- *     base module priced for both intervals. Annual = round(monthly * 12 * 0.95)
- *     (5% annual discount).
- *  3. `a_medida`: a public, active plan with NO plan_module_price row. That
- *     absence is what marks it as contact-sales (PlanPricingService), so organizations
- *     above the highest band are routed to consultative sales instead of being
- *     clamped into premium.
+ *  1. billable_module: `base` (is_base=true), mapped via the
+ *     billable_module_system_module pivot to the platform `module` rows listed in
+ *     BASE_SYSTEM_MODULES (see its docblock for why it is empty).
+ *  2. One priced plan reusing billing_package, with the base module priced for
+ *     both intervals. Annual = round(monthly * 12 * 0.95) (5% annual discount).
+ *
+ * The plans retired from the catalog (inicial..premium, a_medida) are deactivated
+ * by the 2026_10_22_200000_retire_unit_band_billing_plans migration; this seeder
+ * simply stops recreating them.
  *
  * Idempotent: upsert by natural key everywhere; sync() for the module pivot.
  *
@@ -50,21 +40,17 @@ class PlanModuleMatrixSeeder extends Seeder
     /** Annual price factor: pay 95% of the year (5% annual discount). */
     private const ANNUAL_PRICE_FACTOR = 0.95;
 
-    /** The contact-sales plan key: public, active, and deliberately price-less. */
-    private const CONTACT_SALES_KEY = 'a_medida';
-
     /**
-     * The five priced plans, keyed by billing_package.key.
-     * [name, suggested_unit_min, suggested_unit_max, sort_order].
+     * The priced plans, keyed by billing_package.key.
      *
-     * @var array<string, array{name: string, min: int, max: int, sort: int}>
+     * @var array<string, array{name: string, description: string, sort: int}>
      */
     private const PLANS = [
-        'basico' => ['name' => 'Básico', 'min' => 1, 'max' => 25, 'sort' => 10],
-        'inicial' => ['name' => 'Inicial', 'min' => 26, 'max' => 50, 'sort' => 11],
-        'esencial' => ['name' => 'Esencial', 'min' => 51, 'max' => 100, 'sort' => 12],
-        'avanzado' => ['name' => 'Avanzado', 'min' => 101, 'max' => 200, 'sort' => 13],
-        'premium' => ['name' => 'Premium', 'min' => 201, 'max' => 300, 'sort' => 14],
+        'basico' => [
+            'name' => 'Básico',
+            'description' => 'Todo EDI para tu centro de salud: pacientes, Prueba EDI, agenda, estimulación temprana, seguimientos y reportes.',
+            'sort' => 10,
+        ],
     ];
 
     /**
@@ -73,32 +59,20 @@ class PlanModuleMatrixSeeder extends Seeder
      * @var array<string, int>
      */
     private const BASE_MONTH_PRICE = [
-        'basico' => 45000,
-        'inicial' => 65000,
-        'esencial' => 95000,
-        'avanzado' => 155000,
-        'premium' => 210000,
+        'basico' => 10000,
     ];
 
     /**
-     * The platform `module` rows the base billable module grants. Everything the
-     * product ships is here — including the former Paquetería add-on organization and
-     * (once it exists) Amenidades.
+     * The platform `module` rows the base billable module grants explicitly.
+     *
+     * Empty on purpose: a module outside the billing catalog (anchored to no
+     * billable module) is enabled by the opt-out default in
+     * EntitlementService::syncModuleTenant(), so every EDI module stays visible.
+     * List a module here only when it must be switched OFF on revocation.
      *
      * @var array<int, string>
      */
-    private const BASE_SYSTEM_MODULES = [
-        // 'Cargos' (not the stale 'Cobros') is the real Cobranza module row.
-        'Cargos', 'Avisos', 'Control de Accesos',
-        'Egresos', 'Proveedores', 'Cuentas Bancarias',
-        // Former `package` add-on: the feature plus its reports and catalogs.
-        'Paquetería', 'Paquetería (Reportes)', 'Transportistas', 'Tipos de Paquete', 'Estados de Paquete',
-        // Former `amenities` add-on. It was missing because the retired `amenities`
-        // billable module carried an EMPTY pivot, so the plan sold Amenidades (see
-        // BASE_FEATURES + the Stripe product description) without ever granting it —
-        // and, more to the point, without ever switching it OFF on revocation.
-        'Amenidades', 'Reservaciones',
-    ];
+    private const BASE_SYSTEM_MODULES = [];
 
     /**
      * User-facing feature bullets for the base module (Spanish), shown under the
@@ -107,14 +81,12 @@ class PlanModuleMatrixSeeder extends Seeder
      * @var array<int, string>
      */
     private const BASE_FEATURES = [
-        'Cobranza completa: cuotas, recargos y estado de cuenta por casa',
-        'Registro de pagos con folio y aplicación automática de saldo a favor',
-        'Avisos y comunicados con notificación a residentes',
-        'Control de accesos: visitas con código QR y bitácora',
-        'Directorio de viviendas, residentes y vehículos',
-        'Paquetería: recepción en portería y entrega verificada con código QR',
-        'Amenidades: reserva de áreas comunes con calendario y reglas de uso',
-        'Reportes de cobranza y morosidad para la mesa directiva',
+        'Expediente de pacientes de 1 a 71 meses',
+        'Prueba EDI con resultado en semáforo calculado automáticamente',
+        'Agenda de citas y control de asistencia',
+        'Sesiones de estimulación temprana individuales y grupales',
+        'Seguimientos y referencias a especialistas',
+        'Reportes de tamizaje para el centro de salud',
     ];
 
     public function run(): void
@@ -122,7 +94,7 @@ class PlanModuleMatrixSeeder extends Seeder
         $baseModule = $this->seedBillableModule(
             'base',
             'Plan Base',
-            'Todo incluido: cobranza, avisos, control de accesos, tesorería, proveedores, paquetería y amenidades.',
+            'Todo incluido: pacientes, prueba EDI, agenda, estimulación temprana, seguimientos, referencias y reportes.',
             0,
             true,
             self::BASE_FEATURES,
@@ -138,8 +110,6 @@ class PlanModuleMatrixSeeder extends Seeder
             $this->upsertPrice($package, $baseModule, 'month', $baseMonth);
             $this->upsertPrice($package, $baseModule, 'year', $this->toAnnual($baseMonth));
         }
-
-        $this->seedContactSalesPlan();
 
         // The public catalog is cached (PlanPricingService::CATALOG_CACHE_TTL);
         // without this, re-seeding (e.g. to add/edit features) would not be
@@ -166,7 +136,7 @@ class PlanModuleMatrixSeeder extends Seeder
     }
 
     /**
-     * @param  array{name: string, min: int, max: int, sort: int}  $plan
+     * @param  array{name: string, description: string, sort: int}  $plan
      */
     private function seedPlan(string $key, array $plan): BillingPackage
     {
@@ -174,36 +144,10 @@ class PlanModuleMatrixSeeder extends Seeder
             ['key' => $key],
             [
                 'name' => $plan['name'],
-                'description' => "Plan {$plan['name']} ({$plan['min']} a {$plan['max']} casas).",
+                'description' => $plan['description'],
                 'sort_order' => $plan['sort'],
                 'is_active' => true,
                 'is_public' => true,
-                'suggested_unit_min' => $plan['min'],
-                'suggested_unit_max' => $plan['max'],
-            ]
-        );
-    }
-
-    /**
-     * The consultative plan for organizations above the highest published band. It is
-     * PUBLIC (it must render as a card in the catalog) and ACTIVE, but carries no
-     * plan_module_price row — that is precisely what makes it contact-sales, and
-     * why quoting or checking out against it is a 422.
-     *
-     * suggested_unit_max is null on purpose: no upper bound.
-     */
-    private function seedContactSalesPlan(): BillingPackage
-    {
-        return BillingPackage::updateOrCreate(
-            ['key' => self::CONTACT_SALES_KEY],
-            [
-                'name' => 'A medida',
-                'description' => 'Más de 300 casas: armamos un plan a la medida de tu organización.',
-                'sort_order' => 15,
-                'is_active' => true,
-                'is_public' => true,
-                'suggested_unit_min' => 301,
-                'suggested_unit_max' => null,
             ]
         );
     }

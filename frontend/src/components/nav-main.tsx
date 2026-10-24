@@ -22,7 +22,7 @@ import { groupNavSubItems } from '@/shared/utils/groupNavSubItems'
 
 /**
  * Una ruta está activa si coincide exacto con la URL del item o es un sub-path
- * suyo (ej. la página de detalle `/unit/:id` mantiene activo el item `/unit`).
+ * suyo (ej. la página de detalle `/patient/:id` mantiene activo el item `/patient`).
  */
 function isUrlActive(pathname: string, url: string): boolean {
   if (!url || url === '#') {

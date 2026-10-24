@@ -17,7 +17,7 @@ Está en el menú, en **Agenda**.
 
 | Para | Administrador | Recepción |
 |---|---|---|
-| Ver la agenda y la pestaña **Citas** del expediente | Sí | Sí |
+| Ver la agenda y la opción **Citas** del expediente | Sí | Sí |
 | Agendar y **Registrar sin cita** | Sí | Sí |
 | Confirmar, **Llegó**, reprogramar, cancelar, **No asistió**, **Cerrar día** | Sí | Sí |
 | **Iniciar atención** / **Atender** | Sí | No |
@@ -26,8 +26,9 @@ Está en el menú, en **Agenda**.
 crear visitas.
 
 **Recepción** es el rol de la recepción del centro: lleva la agenda y da de alta
-y edita niños y cuidadores, pero no inicia la atención, no aplica
-[Pruebas EDI](/docs/expediente/prueba-edi/) y no puede borrar registros. El
+y edita pacientes y cuidadores, pero no inicia la atención, no aplica
+[Pruebas EDI](/docs/expediente/prueba-edi/), no puede borrar registros y sólo
+consulta los antecedentes perinatales (los captura el personal clínico). El
 administrador de la organización asigna este rol en **Usuarios**. Al iniciar
 sesión, Recepción entra directo a la **Agenda**.
 
@@ -45,7 +46,7 @@ Arriba de la agenda hay cuatro contadores del día de hoy:
 |---|---|
 | **Citas de hoy** | Todas las citas de hoy, menos las canceladas. |
 | **Atendidas** | Las que ya pasaron a **Atendida**. |
-| **En sala de espera** | Los niños que ya llegaron y esperan. |
+| **En sala de espera** | Los pacientes que ya llegaron y esperan. |
 | **Pruebas EDI por aplicar** | Citas de **Prueba EDI** de hoy que todavía no se atienden. |
 
 Los contadores siempre son de hoy, aunque estés viendo otro día u otra vista, y
@@ -72,7 +73,7 @@ profesional, la agenda abre en tu centro; si todos los profesionales trabajan en
 el mismo centro, abre en ese; si no, en **Todos los centros**. EDI recuerda en
 ese navegador el último centro que elegiste.
 
-A la derecha está la **Sala de espera**: los niños de hoy que ya llegaron, en
+A la derecha está la **Sala de espera**: los pacientes de hoy que ya llegaron, en
 orden de llegada.
 
 Cada cita muestra su estado: **Agendada**, **Confirmada**, **En espera**,
@@ -82,7 +83,7 @@ Cada cita muestra su estado: **Agendada**, **Confirmada**, **En espera**,
 
 Las citas se agrupan por día, con los encabezados **Hoy · …** y **Mañana · …**
 para los dos primeros. Las canceladas no aparecen. Cada renglón tiene la hora, el
-niño (con enlace a su expediente), el tipo de cita, el profesional, el estado y
+paciente (con enlace a su expediente), el tipo de cita, el profesional, el estado y
 un botón:
 
 - **Iniciar atención**, cuando la cita se puede atender ahora.
@@ -97,7 +98,7 @@ un botón:
    la vista **Día** o **Semana**. Si usas el hueco, la fecha, la hora y el
    profesional ya vienen llenos.
 
-2. Busca al **Niño** por nombre o CURP.
+2. Busca al **Paciente** por nombre o CURP.
 
 3. Elige el **Tipo de cita**. La duración se llena sola según el tipo.
 
@@ -120,7 +121,7 @@ Puedes cambiar la duración entre 5 minutos y 8 horas.
 
 <Aside type="note">
 Solo puedes agendar a futuro. Si haces clic en un hueco que ya pasó, EDI responde
-**Ese horario ya pasó**; para un niño que ya está en el centro usa
+**Ese horario ya pasó**; para un paciente que ya está en el centro usa
 [Registrar sin cita](#registrar-sin-cita).
 </Aside>
 
@@ -130,19 +131,19 @@ hora u otro profesional.
 
 ## Registrar sin cita
 
-Para un niño que llega sin cita:
+Para un paciente que llega sin cita:
 
 <Steps>
 
 1. Selecciona **Registrar sin cita**.
 
-2. Captura **Niño**, **Tipo de cita** y **Profesional**.
+2. Captura **Paciente**, **Tipo de cita** y **Profesional**.
 
 3. Selecciona **Registrar llegada**.
 
 </Steps>
 
-El niño entra directo a la **Sala de espera** con la hora actual y la etiqueta
+El paciente entra directo a la **Sala de espera** con la hora actual y la etiqueta
 **Sin cita**.
 
 ## Atender una cita
@@ -155,8 +156,8 @@ para abrir su detalle. Ahí solo aparecen las acciones que su estado permite.
 1. **Confirmar**: cuando la familia confirma que vendrá. La cita pasa a
    **Confirmada**.
 
-2. **Llegó**: cuando el niño llega al centro. Solo aparece el día de la cita. La
-   cita pasa a **En espera**, el niño entra a la **Sala de espera** y el
+2. **Llegó**: cuando el paciente llega al centro. Solo aparece el día de la cita. La
+   cita pasa a **En espera**, el paciente entra a la **Sala de espera** y el
    profesional recibe el aviso **Paciente en espera**.
 
 3. **Iniciar atención** en el detalle o en la vista **Lista**, o **Atender** en
@@ -169,7 +170,7 @@ Al iniciar la atención, EDI crea la visita con su folio (por ejemplo
 
 - Si la cita es de **Prueba EDI**, se abre la captura de la
   [Prueba EDI](/docs/expediente/prueba-edi/).
-- Si es de otro tipo, se abre el expediente del niño.
+- Si es de otro tipo, se abre el expediente del paciente.
 
 Un centro sin recepción puede iniciar la atención directo, sin marcar
 **Llegó**, siempre que sea el día de la cita.
@@ -195,7 +196,7 @@ detalle. Se puede cancelar una cita **Agendada**, **Confirmada** o **En espera**
 
 ## Marcar que no asistió
 
-El botón **No asistió** aparece solo cuando la hora de la cita ya pasó y el niño
+El botón **No asistió** aparece solo cuando la hora de la cita ya pasó y el paciente
 no llegó.
 
 Para hacerlo con todas las citas del día a la vez, usa
@@ -212,22 +213,22 @@ Para hacerlo con todas las citas del día a la vez, usa
 </Steps>
 
 Las citas **Agendadas** o **Confirmadas** de ese día cuya hora ya pasó quedan
-como **No asistió**. Los niños que siguen en **Sala de espera** no cambian.
+como **No asistió**. Los pacientes que siguen en **Sala de espera** no cambian.
 
 <Aside type="caution">
 **Atendida**, **Cancelada** y **No asistió** son estados finales: la cita ya no se
 puede reprogramar, cancelar ni reabrir. Si te equivocas, agenda una cita nueva.
 </Aside>
 
-## Desde el expediente del niño
+## Desde el expediente del paciente
 
 En el expediente, el botón **Agendar cita** del encabezado abre el formulario con
-el niño ya elegido. La pestaña **Citas** muestra:
+el paciente ya elegido. La opción **Citas** del menú del expediente muestra:
 
 - La **próxima cita sugerida**, con su motivo y el botón **Agendar**, que abre
   el formulario ya lleno.
 - El botón **Agendar cita**, para una cita libre.
-- La lista de citas del niño con fecha, tipo, profesional, estado y el mismo
+- La lista de citas del paciente con fecha, tipo, profesional, estado y el mismo
   botón que la vista **Lista**: **Iniciar atención** o **Ver cita**. Desde
   **Ver cita** están **Llegó**, **Confirmar**, **Reprogramar**, **No asistió** y
   **Cancelar**, igual que en la agenda.
@@ -242,7 +243,7 @@ sugerencia depende del resultado:
 | Resultado | Sugerencia |
 |---|---|
 | Amarillo | Revaloración con el EDI dentro de los 3 meses siguientes. |
-| Rojo | Ninguna fecha: el niño tiene una referencia a especialista pendiente y no se agenda revaloración de rutina. |
+| Rojo | Ninguna fecha: el paciente tiene una referencia a especialista pendiente y no se agenda revaloración de rutina. |
 | Verde, o sin Prueba EDI | Control del niño sano según la edad. |
 
 El control del niño sano sigue la NOM-031-SSA2-1999:
@@ -259,5 +260,5 @@ para que la agendes a mano.
 
 ## Relacionado
 
-<LinkCard title="Expediente del niño" href="/docs/expediente/nino/" />
+<LinkCard title="Expediente del paciente" href="/docs/expediente/paciente/" />
 <LinkCard title="Prueba EDI" href="/docs/expediente/prueba-edi/" />

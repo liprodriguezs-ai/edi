@@ -21,18 +21,21 @@ use Tests\TestCase;
  * Verifies PlanPricingService and its public endpoints against the seeded
  * catalog: the fixed price per (plan × module × interval), the mandatory base
  * module, the default "quote the whole plan" behaviour when no module array is
- * sent, and the contact-sales tier (price-less plan → 422 contact_sales).
+ * sent, and the contact-sales tier (price-less plan → 422 contact_sales; no
+ * longer seeded, so those tests create one).
  *
  * Reference amount (integer minor units / cents): base module month on plan
- * `basico` = 45000. There is a single sellable module since the 2026-07 collapse.
+ * `basico` = 10000 ($100 MXN), the ONLY seeded plan.
  */
 final class PlanPricingTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const BASICO_BASE_MONTH = 45000;
+    private const BASICO_BASE_MONTH = 10000;
 
-    private const PREMIUM_BASE_MONTH = 210000;
+    private const BASICO_BASE_YEAR = 114000;
+
+    private const CONTACT_SALES_KEY = 'a_medida';
 
     protected function setUp(): void
     {
@@ -40,8 +43,7 @@ final class PlanPricingTest extends TestCase
 
         Cache::forget(PlanPricingService::PLAN_CATALOG_CACHE_KEY);
 
-        // The pivot maps the base billable module to real platform `module` rows
-        // by name (Cobros/Avisos/Control de Accesos/Paquetería…), so seed them.
+        // The seeder resolves the base pivot against real platform `module` rows.
         $this->seed(ModuleTableSeeder::class);
         $this->seed(PlanModuleMatrixSeeder::class);
     }
@@ -51,11 +53,31 @@ final class PlanPricingTest extends TestCase
         return app(PlanPricingService::class);
     }
 
+    /**
+     * A PUBLIC, ACTIVE plan with NO price row — the consultative tier. The
+     * seeder no longer ships one; the contact-sales machinery stays data-driven.
+     */
+    private function seedContactSalesPlan(): BillingPackage
+    {
+        $plan = BillingPackage::create([
+            'key' => self::CONTACT_SALES_KEY,
+            'name' => 'A medida',
+            'description' => 'Plan a la medida.',
+            'sort_order' => 15,
+            'is_active' => true,
+            'is_public' => true,
+        ]);
+
+        Cache::forget(PlanPricingService::PLAN_CATALOG_CACHE_KEY);
+
+        return $plan;
+    }
+
     // =========================================================================
     // quoteByPlan
     // =========================================================================
 
-    public function test_quote_base_only_equals_45000_for_basico(): void
+    public function test_quote_base_only_equals_10000_for_basico(): void
     {
         $quote = $this->service()->quoteByPlan('basico', ['base'], 'month');
 
@@ -142,8 +164,10 @@ final class PlanPricingTest extends TestCase
 
     public function test_quote_against_contact_sales_plan_throws_contact_sales(): void
     {
+        $this->seedContactSalesPlan();
+
         try {
-            $this->service()->quoteByPlan('a_medida', [], 'month');
+            $this->service()->quoteByPlan(self::CONTACT_SALES_KEY, [], 'month');
             $this->fail('A price-less plan must not be quotable.');
         } catch (CheckoutUnavailableException $e) {
             $this->assertSame(CheckoutUnavailableException::REASON_CONTACT_SALES, $e->reason());
@@ -151,26 +175,33 @@ final class PlanPricingTest extends TestCase
     }
 
     // =========================================================================
-    // planForUnits
+    // defaultPlan
     // =========================================================================
 
-    public function test_plan_for_units_resolves_the_matching_band(): void
+    public function test_default_plan_is_basico(): void
     {
-        $this->assertSame('basico', $this->service()->planForUnits(10)->key);
-        $this->assertSame('premium', $this->service()->planForUnits(300)->key);
+        $this->assertSame('basico', $this->service()->defaultPlan()->key);
     }
 
-    public function test_plan_for_units_above_the_highest_band_returns_the_contact_sales_plan(): void
+    public function test_default_plan_skips_a_hidden_plan_even_with_a_lower_sort_order(): void
     {
-        // It used to clamp to premium; a organization past the price list now belongs
-        // to consultative sales.
-        $this->assertSame('a_medida', $this->service()->planForUnits(301)->key);
-        $this->assertSame('a_medida', $this->service()->planForUnits(5000)->key);
-    }
+        $hidden = BillingPackage::create([
+            'key' => 'oculto',
+            'name' => 'Oculto',
+            'sort_order' => 1,
+            'is_active' => true,
+            'is_public' => false,
+        ]);
+        PlanModulePrice::create([
+            'billing_package_id' => $hidden->id,
+            'billable_module_id' => BillableModule::where('key', BillableModule::KEY_BASE)->value('id'),
+            'interval' => 'month',
+            'unit_amount' => 5000,
+            'currency' => 'MXN',
+            'is_active' => true,
+        ]);
 
-    public function test_max_billable_units_is_the_highest_priced_band(): void
-    {
-        $this->assertSame(300, $this->service()->maxBillableUnits());
+        $this->assertSame('basico', $this->service()->defaultPlan()->key);
     }
 
     // =========================================================================
@@ -205,28 +236,23 @@ final class PlanPricingTest extends TestCase
     // planCatalog
     // =========================================================================
 
-    public function test_plan_catalog_lists_the_five_priced_plans_plus_the_contact_sales_tier(): void
+    public function test_plan_catalog_lists_only_the_basico_plan(): void
     {
         $catalog = $this->service()->planCatalog();
 
         $this->assertSame('MXN', $catalog['currency']);
-        $this->assertSame(300, $catalog['max_billable_units']);
         $this->assertSame(config('billing.contact_email'), $catalog['contact']['email']);
         $this->assertArrayHasKey('whatsapp', $catalog['contact']);
 
-        $keys = array_column($catalog['plans'], 'key');
-        $this->assertEqualsCanonicalizing(
-            ['basico', 'inicial', 'esencial', 'avanzado', 'premium', 'a_medida'],
-            $keys,
-        );
+        $this->assertSame(['basico'], array_column($catalog['plans'], 'key'));
 
-        $basico = collect($catalog['plans'])->firstWhere('key', 'basico');
-        $this->assertSame(1, $basico['suggested_unit_min']);
-        $this->assertSame(25, $basico['suggested_unit_max']);
+        $basico = $catalog['plans'][0];
+        $this->assertSame('Básico', $basico['name']);
         $this->assertFalse($basico['is_contact_sales']);
 
         // The PLAN-level price is what the frontends render.
         $this->assertSame(self::BASICO_BASE_MONTH, ((array) $basico['prices'])['month']['unit_amount']);
+        $this->assertSame(self::BASICO_BASE_YEAR, ((array) $basico['prices'])['year']['unit_amount']);
         $this->assertSame('MXN', ((array) $basico['prices'])['month']['currency']);
 
         $baseModule = collect($basico['modules'])->firstWhere('module_key', 'base');
@@ -236,20 +262,31 @@ final class PlanPricingTest extends TestCase
         $this->assertNotEmpty($baseModule['description']);
         $this->assertNotEmpty($baseModule['features']);
 
-        // Paquetería y amenidades ahora viven dentro del plan base.
         $this->assertSame(['base'], array_column($basico['modules'], 'module_key'));
+    }
+
+    public function test_plan_catalog_carries_no_unit_band_fields(): void
+    {
+        $catalog = $this->service()->planCatalog();
+
+        $this->assertArrayNotHasKey('max_billable_units', $catalog);
+
+        foreach ($catalog['plans'] as $plan) {
+            $this->assertArrayNotHasKey('suggested_unit_min', $plan);
+            $this->assertArrayNotHasKey('suggested_unit_max', $plan);
+        }
     }
 
     public function test_contact_sales_plan_is_exposed_with_no_modules_and_an_empty_price_object(): void
     {
+        $this->seedContactSalesPlan();
+
         $catalog = $this->service()->planCatalog();
 
-        $aMedida = collect($catalog['plans'])->firstWhere('key', 'a_medida');
+        $aMedida = collect($catalog['plans'])->firstWhere('key', self::CONTACT_SALES_KEY);
 
         $this->assertNotNull($aMedida);
         $this->assertTrue($aMedida['is_contact_sales']);
-        $this->assertSame(301, $aMedida['suggested_unit_min']);
-        $this->assertNull($aMedida['suggested_unit_max']);
         $this->assertSame([], $aMedida['modules']);
         // MUST be an object, never [] — the frontends parse it with an object schema.
         $this->assertIsObject($aMedida['prices']);
@@ -261,19 +298,19 @@ final class PlanPricingTest extends TestCase
         // F-24 — is_active=false is the ONLY way to retire a plan. A retired plan
         // that still carries active price rows used to stay in the catalog with a
         // full price while plan-quote rejected it with 422 (dead, but visible).
-        BillingPackage::where('key', 'esencial')->firstOrFail()->update(['is_active' => false]);
+        BillingPackage::where('key', 'basico')->firstOrFail()->update(['is_active' => false]);
 
         Cache::forget(PlanPricingService::PLAN_CATALOG_CACHE_KEY);
 
         $keys = array_column($this->service()->planCatalog()['plans'], 'key');
 
-        $this->assertNotContains('esencial', $keys);
+        $this->assertNotContains('basico', $keys);
 
         // The super-admin variant must not offer it either — every write path
         // (preferential swap, provisioning) requires an ACTIVE plan.
         $hiddenKeys = array_column($this->service()->planCatalog(includeHidden: true)['plans'], 'key');
 
-        $this->assertNotContains('esencial', $hiddenKeys);
+        $this->assertNotContains('basico', $hiddenKeys);
     }
 
     public function test_plan_catalog_exposes_is_public_on_every_plan(): void
@@ -287,8 +324,6 @@ final class PlanPricingTest extends TestCase
             'sort_order' => 90,
             'is_active' => true,
             'is_public' => false,
-            'suggested_unit_min' => 1,
-            'suggested_unit_max' => 25,
         ]);
 
         $baseModule = BillableModule::where('key', BillableModule::KEY_BASE)->firstOrFail();
@@ -355,18 +390,12 @@ final class PlanPricingTest extends TestCase
     {
         // is_purchasable is distinct from is_contact_sales: a_medida is
         // deliberately price-less, not a Stripe-sync gap.
+        $this->seedContactSalesPlan();
+
         $catalog = $this->service()->planCatalog();
-        $aMedida = collect($catalog['plans'])->firstWhere('key', 'a_medida');
+        $aMedida = collect($catalog['plans'])->firstWhere('key', self::CONTACT_SALES_KEY);
 
         $this->assertFalse($aMedida['is_purchasable']);
-    }
-
-    public function test_premium_plan_price_matches_its_seeded_band(): void
-    {
-        $catalog = $this->service()->planCatalog();
-        $premium = collect($catalog['plans'])->firstWhere('key', 'premium');
-
-        $this->assertSame(self::PREMIUM_BASE_MONTH, ((array) $premium['prices'])['month']['unit_amount']);
     }
 
     public function test_plan_catalog_exposes_empty_array_for_module_with_null_features(): void
@@ -448,8 +477,10 @@ final class PlanPricingTest extends TestCase
 
     public function test_plan_quote_endpoint_returns_422_contact_sales_for_the_consultative_plan(): void
     {
+        $this->seedContactSalesPlan();
+
         $response = $this->postJson('/api/billing/plan-quote', [
-            'plan_key' => 'a_medida',
+            'plan_key' => self::CONTACT_SALES_KEY,
             'interval' => 'month',
         ]);
 
@@ -459,15 +490,19 @@ final class PlanPricingTest extends TestCase
 
     public function test_plan_catalog_endpoint_responds_ok(): void
     {
+        $this->seedContactSalesPlan();
+
         $response = $this->getJson('/api/billing/plan-catalog');
 
         $response->assertOk()
             ->assertJsonStructure([
                 'currency',
-                'max_billable_units',
                 'contact' => ['email', 'whatsapp'],
-                'plans' => [['key', 'name', 'suggested_unit_min', 'suggested_unit_max', 'is_contact_sales', 'modules', 'prices']],
-            ]);
+                'plans' => [['key', 'name', 'is_contact_sales', 'modules', 'prices']],
+            ])
+            ->assertJsonMissingPath('max_billable_units')
+            ->assertJsonMissingPath('plans.0.suggested_unit_min')
+            ->assertJsonMissingPath('plans.0.suggested_unit_max');
 
         // The contact-sales plan serializes `prices` as {} — an empty JSON ARRAY
         // here would break the frontends' object schema.

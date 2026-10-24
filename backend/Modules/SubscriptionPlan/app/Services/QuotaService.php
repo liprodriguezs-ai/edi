@@ -8,7 +8,6 @@ use App\Services\SubscriptionStateService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Modules\SubscriptionPlan\Exceptions\QuotaExceededException;
-use Modules\SubscriptionPlan\Exceptions\UnitLimitExceededException;
 use Modules\SubscriptionPlan\Models\PlanQuota;
 use Modules\SubscriptionPlan\Models\TenantEntitlement;
 use Modules\SubscriptionPlan\Models\TenantQuotaUsage;
@@ -18,23 +17,17 @@ use RuntimeException;
 /**
  * Guards a tenant's trial/active USAGE against `plan_quota` (design D6: `-1`
  * or an absent row both mean unlimited, never leaked past resolveQuota()).
- * Cloned shape from UnitLimitService: check-, assert-, build-Message methods,
- * and the SAME fail-open criterion — misconfiguration must never brick daily
- * operations (REQ-QE-04).
+ * Fail-open by design: misconfiguration must never brick daily operations
+ * (REQ-QE-04).
  *
- * Two resource families:
- * - ACCUMULATING (`amenity_reservation`, `visitor`): lifetime counter in
- *   `tenant_quota_usage`, incremented by consume() inside the caller's
- *   transaction (D3). Never decremented (REQ-CT-03).
- * - INVENTORY (`unit`): no counter row — live count via
- *   UnitLimitService::activeUnitCount() (D5), composed with the existing
- *   billing-band guard in assertCanRegisterUnits().
+ * Resources are ACCUMULATING: a lifetime counter in `tenant_quota_usage`,
+ * incremented by consume() inside the caller's transaction (D3), never
+ * decremented (REQ-CT-03). The resource catalog is PlanQuota::RESOURCES.
  */
 class QuotaService
 {
     public function __construct(
         private readonly SubscriptionStateService $subscriptionStateService,
-        private readonly UnitLimitService $unitLimitService,
     ) {}
 
     /**
@@ -42,7 +35,7 @@ class QuotaService
      * to null-unlimited: `-1` or an absent row both become `null`. Picks the
      * most-specific `plan_quota` row — the tenant's active `billing_package_id`
      * beats the `billing_package_id IS NULL` global row (REQ-QC-02) — using
-     * the SAME entitlement-query shape as UnitLimitService::resolveBand().
+     * the tenant's active entitlements.
      */
     public function resolveQuota(string $resource, string $scope): ?int
     {
@@ -217,8 +210,7 @@ class QuotaService
      */
     public function assertAndConsume(string $resource, int $delta = 1): void
     {
-        // REQ-QE-04 — the SAME fail-open guard assertCanRegisterUnits() has.
-        // Without it, a call with no tenancy initialized would sail past
+        // REQ-QE-04 — fail open when tenancy is not initialized. Without it, a call with no tenancy initialized would sail past
         // checkConsumption()'s fail-open (which returns allowed) and reach
         // consume(), where TenantScope::apply() early-returns unscoped: the
         // increment would land on another organization's row, or create one with a
@@ -241,67 +233,14 @@ class QuotaService
     }
 
     /**
-     * D5 — the `unit` composition: the effective cap is the STRICTER of the
-     * billing-band guard (UnitLimitService, unchanged) and the trial/active
-     * unit quota. Band-first preserves today's UX (band error first when both
-     * would reject); `unit` has no counter row, so the quota side compares the
-     * LIVE active count (deleting a unit frees quota by construction).
-     *
-     * @throws UnitLimitExceededException
-     * @throws QuotaExceededException
-     */
-    public function assertCanRegisterUnits(int $delta = 1): void
-    {
-        $this->unitLimitService->assertCanIncrease($delta);
-
-        if (! tenancy()->initialized) {
-            return;
-        }
-
-        // Same cost-control shape as checkConsumption() (D1): resolve BOTH
-        // scopes' rows first; only when neither is finite does this skip
-        // resolving the trial/active scope (the shipped-OFF fast path).
-        $trialLimit = $this->resolveQuota(PlanQuota::RESOURCE_UNIT, PlanQuota::SCOPE_TRIAL);
-        $activeLimit = $this->resolveQuota(PlanQuota::RESOURCE_UNIT, PlanQuota::SCOPE_ACTIVE);
-
-        if ($trialLimit === null && $activeLimit === null) {
-            return;
-        }
-
-        $tenant = Tenant::findOrFail(tenant('id'));
-        $scope = $this->subscriptionStateService->quotaScopeFor($tenant);
-        $limit = $scope === PlanQuota::SCOPE_TRIAL ? $trialLimit : $activeLimit;
-
-        if ($limit === null) {
-            return;
-        }
-
-        $activeUnits = $this->unitLimitService->activeUnitCount();
-        $attempted = $activeUnits + $delta;
-
-        if ($attempted > $limit) {
-            throw QuotaExceededException::forQuota(new QuotaCheck(
-                allowed: false,
-                resource: PlanQuota::RESOURCE_UNIT,
-                scope: $scope,
-                limit: $limit,
-                used: $activeUnits,
-                attempted: $delta,
-                planName: $this->resolvePlanName(),
-            ));
-        }
-    }
-
-    /**
      * Visibility payload for /config/subscription (design D8): one row per
-     * v1 resource with the resolved limit/usage for the tenant's CURRENT
-     * scope. `unit` usage is the LIVE count passed in by the caller (REQ-QV-01
-     * — never re-queried here); the other two read `tenant_quota_usage`.
-     * `limit: null` represents unlimited explicitly, never a fake large number.
+     * resource with the resolved limit/usage for the tenant's CURRENT scope,
+     * read from `tenant_quota_usage`. `limit: null` represents unlimited
+     * explicitly, never a fake large number.
      *
      * @return list<array{resource: string, scope: string, limit: ?int, used: int, remaining: ?int}>
      */
-    public function summary(?int $liveUnitCount = null): array
+    public function summary(): array
     {
         if (! tenancy()->initialized) {
             return [];
@@ -320,9 +259,7 @@ class QuotaService
         foreach (PlanQuota::RESOURCES as $resource) {
             $limit = $this->resolveQuota($resource, $scope);
 
-            $used = $resource === PlanQuota::RESOURCE_UNIT
-                ? ($liveUnitCount ?? $this->unitLimitService->activeUnitCount())
-                : (int) ($usageByResource->get($resource)?->used_count ?? 0);
+            $used = (int) ($usageByResource->get($resource)?->used_count ?? 0);
 
             $summary[] = [
                 'resource' => $resource,
@@ -338,8 +275,7 @@ class QuotaService
 
     /**
      * The tenant's current plan name, for the exception payload / summary.
-     * Mirrors UnitLimitService::resolveBand()'s package resolution; null when
-     * unresolvable (fail-open territory — never blocks on this being missing).
+     * Resolved from the active entitlements; null when unresolvable (fail-open territory — never blocks on this being missing).
      */
     private function resolvePlanName(): ?string
     {

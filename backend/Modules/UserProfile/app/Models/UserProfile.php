@@ -29,19 +29,6 @@ class UserProfile extends BaseModel
         'emergency_contact_name',
         'emergency_contact_phone',
         'notes',
-        'personal_qr_token',
-        'personal_qr_expires_at',
-    ];
-
-    /**
-     * Plan 048: personal_qr_token is a LIVE entry credential. Keep it out of any
-     * default serialization — it is only ever returned via the dedicated
-     * /access/my-qr array, never an Orion model payload.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'personal_qr_token',
     ];
 
     /**
@@ -58,15 +45,12 @@ class UserProfile extends BaseModel
         'emergency_contact_name',
         'emergency_contact_phone',
         'notes',
-        // Plan 048: live rotating credential — never record it verbatim in audit.
-        'personal_qr_token',
     ];
 
     protected function casts(): array
     {
         return [
             'birthdate' => 'date',
-            'personal_qr_expires_at' => 'datetime',
         ];
     }
 

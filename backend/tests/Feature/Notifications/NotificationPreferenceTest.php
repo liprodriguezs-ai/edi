@@ -188,18 +188,18 @@ final class NotificationPreferenceTest extends TestCase
 
         NotificationPreference::create([
             'user_id' => $user->id,
-            'channels' => ['announcements' => ['push' => false]],
+            'channels' => ['appointment' => ['push' => false]],
         ]);
 
         // Push for the muted category → suppressed.
         app(NotificationDispatcher::class)->dispatch(
-            [$user->id], 'A', 'B', ['category' => 'announcements'], ['firebase_push'],
+            [$user->id], 'A', 'B', ['category' => 'appointment'], ['firebase_push'],
         );
         $this->assertNotContains($user->token_sender, $spy->recipients);
 
         // Push for a different category → still delivered.
         app(NotificationDispatcher::class)->dispatch(
-            [$user->id], 'A', 'B', ['category' => 'payments'], ['firebase_push'],
+            [$user->id], 'A', 'B', ['category' => 'follow_up'], ['firebase_push'],
         );
         $this->assertContains($user->token_sender, $spy->recipients);
     }

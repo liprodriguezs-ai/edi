@@ -55,9 +55,9 @@ final class SettingModelTest extends TestCase
         $tenant = $this->makeTenant('Setting Bool False Organization');
 
         $tenant->run(function (): void {
-            Setting::putValue('amenity_reservations.enabled', false, Setting::TYPE_BOOLEAN);
+            Setting::putValue('screening.reminders_enabled', false, Setting::TYPE_BOOLEAN);
 
-            $this->assertSame(false, Setting::getValue('amenity_reservations.enabled'));
+            $this->assertSame(false, Setting::getValue('screening.reminders_enabled'));
         });
     }
 
@@ -66,9 +66,9 @@ final class SettingModelTest extends TestCase
         $tenant = $this->makeTenant('Setting Bool True Organization');
 
         $tenant->run(function (): void {
-            Setting::putValue('amenity_reservations.enabled', true, Setting::TYPE_BOOLEAN);
+            Setting::putValue('screening.reminders_enabled', true, Setting::TYPE_BOOLEAN);
 
-            $this->assertSame(true, Setting::getValue('amenity_reservations.enabled'));
+            $this->assertSame(true, Setting::getValue('screening.reminders_enabled'));
         });
     }
 
@@ -79,9 +79,9 @@ final class SettingModelTest extends TestCase
         $tenant = $this->makeTenant('Setting Integer Organization');
 
         $tenant->run(function (): void {
-            Setting::putValue('collections.charge_generation_day', 15, Setting::TYPE_INTEGER);
+            Setting::putValue('appointments.reminder_hours', 15, Setting::TYPE_INTEGER);
 
-            $this->assertSame(15, Setting::getValue('collections.charge_generation_day'));
+            $this->assertSame(15, Setting::getValue('appointments.reminder_hours'));
         });
     }
 
@@ -92,10 +92,10 @@ final class SettingModelTest extends TestCase
         $tenant = $this->makeTenant('Setting String Organization');
 
         $tenant->run(function (): void {
-            Setting::putValue('notification.label', 'Notificación de cargos único', Setting::TYPE_STRING);
+            Setting::putValue('notification.label', 'Notificación de cita única', Setting::TYPE_STRING);
 
             $this->assertSame(
-                'Notificación de cargos único',
+                'Notificación de cita única',
                 Setting::getValue('notification.label'),
             );
         });
@@ -108,9 +108,9 @@ final class SettingModelTest extends TestCase
         $tenant = $this->makeTenant('Setting Array Organization');
 
         $tenant->run(function (): void {
-            Setting::putValue('collections.reminders', [3, 1, 0], Setting::TYPE_JSON);
+            Setting::putValue('appointments.reminder_days', [3, 1, 0], Setting::TYPE_JSON);
 
-            $this->assertSame([3, 1, 0], Setting::getValue('collections.reminders'));
+            $this->assertSame([3, 1, 0], Setting::getValue('appointments.reminder_days'));
         });
     }
 

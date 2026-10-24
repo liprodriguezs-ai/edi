@@ -226,7 +226,7 @@ final class BillingEntitlementConsistencyTest extends TestCase
     private function seedCatalog(): array
     {
         $system = $this->makeSystem();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeBillableModule('base', 'Plan Base', [$module], isBase: true);
         $plan = $this->makePlan('esencial');
         $this->makePlanModulePrice($plan, $base, 'month', 95000, [

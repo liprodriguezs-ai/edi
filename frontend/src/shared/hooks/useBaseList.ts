@@ -167,7 +167,6 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
       includes: paramsSearchRef.current.includes,
       aggregates: [],
       user_id: null,
-      owner_ids: undefined,
     }
     setParamsSearch(resetSearch)
     storeRef.current.putPagination({ page: 1 })
@@ -239,10 +238,9 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
       }
 
       const activeSearchValue = paramsSearchRef.current.search?.value?.trim()
-      const hasActiveOwnerFilter = (paramsSearchRef.current.owner_ids?.length ?? 0) > 0
-      if (activeSearchValue || hasActiveOwnerFilter) {
+      if (activeSearchValue) {
         toast.info(
-          'Algunos filtros (búsqueda de texto, responsable de pago) no se aplican al archivo exportado; usa los demás filtros para acotar.'
+          'La búsqueda de texto no se aplica al archivo exportado; usa los demás filtros para acotar.'
         )
       }
 

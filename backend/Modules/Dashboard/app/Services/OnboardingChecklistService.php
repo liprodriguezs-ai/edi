@@ -3,7 +3,7 @@
 namespace Modules\Dashboard\Services;
 
 use App\Models\User;
-use Modules\Company\Models\Company;
+use Modules\Clinic\Services\CurrentHealthCenter;
 
 class OnboardingChecklistService
 {
@@ -68,10 +68,8 @@ class OnboardingChecklistService
     /**
      * Build the ordered item list with completed flags derived from live tenant data.
      *
-     * The template shipped 8 steps for the condominium setup (towers, units,
-     * board, collection parameters, bank account...). Those modules are gone, so
-     * only the domain-agnostic step survives. Add one item per EDI setup step as
-     * its module lands, and bump REQUIRED_TOTAL to match.
+     * Only the domain-agnostic step exists today. Add one item per EDI setup
+     * step as its module lands, and bump REQUIRED_TOTAL to match.
      *
      * @return list<array{id:string,title:string,description:string,details:string,route:string,required:bool,completed:bool,count:int}>
      */
@@ -79,27 +77,26 @@ class OnboardingChecklistService
     {
         return [
             $this->item(
-                id: 'legal_branding',
-                title: 'Identidad legal y branding',
-                description: 'Configura los datos legales y visuales de tu organización.',
-                details: 'Registra la razón social y el RFC para emitir documentos oficiales.',
-                // /company/me is the screen that actually edits legal_name and rfc.
-                // This pointed at /configuration, a screen removed along with the
-                // template's own domain: the router fell through to its catch-all,
-                // which bounced back here, so the only onboarding step looped and no
-                // organization could finish setup. Nothing catches this at build
-                // time -- the route travels to the client as a plain string.
-                route: '/company/me',
+                id: 'health_center',
+                title: 'Datos de tu centro de salud',
+                description: 'Confirma los datos de la unidad médica donde trabajas.',
+                details: 'Registra la CLUES, el municipio y la dirección del centro de salud.',
+                route: '/my-center',
                 required: true,
-                completed: Company::query()
-                    ->main()
-                    ->whereNotNull('legal_name')
-                    ->where('legal_name', '!=', '')
-                    ->whereNotNull('rfc')
-                    ->where('rfc', '!=', '')
-                    ->exists(),
+                completed: $this->healthCenterIsComplete(),
             ),
         ];
+    }
+
+    /**
+     * The center is created automatically with only its name, so it counts as
+     * confirmed once the admin fills in its location.
+     */
+    private function healthCenterIsComplete(): bool
+    {
+        $center = app(CurrentHealthCenter::class)->get();
+
+        return filled($center->name) && filled($center->municipality_id) && filled($center->address);
     }
 
     private function item(

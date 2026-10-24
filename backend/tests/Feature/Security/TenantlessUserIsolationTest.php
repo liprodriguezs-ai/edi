@@ -53,14 +53,14 @@ final class TenantlessUserIsolationTest extends TestCase
         return $orphan->createToken('orphan', ['*'])->plainTextToken;
     }
 
-    public function test_tenantless_user_cannot_list_children_of_every_organization(): void
+    public function test_tenantless_user_cannot_list_patients_of_every_organization(): void
     {
         $this->twoTenants();
 
         $this->app['auth']->forgetGuards();
 
         $this->withToken($this->tenantlessToken())
-            ->getJson('/api/child')
+            ->getJson('/api/patient')
             ->assertForbidden();
     }
 

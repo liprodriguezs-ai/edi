@@ -42,7 +42,7 @@ export interface ResponsiveDataTableProps<T extends IEntity> {
   header: ReactNode
   /** Fila de tabla para md+ — el <TableRow>…</TableRow> EXACTO que el módulo ya escribe. */
   renderRow: (entity: T) => ReactNode
-  /** Título de la card en mobile (< md), ej. el identificador de la unidad. */
+  /** Título de la card en mobile (< md), ej. el nombre del paciente. */
   renderCardTitle: (entity: T) => ReactNode
   /** Pares etiqueta/valor del cuerpo de la card en mobile. */
   renderCardFields: (entity: T) => ResponsiveField[]

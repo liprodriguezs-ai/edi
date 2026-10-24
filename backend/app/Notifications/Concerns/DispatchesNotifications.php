@@ -25,17 +25,15 @@ use QCH\Core\Support\TenantTime;
  * DISPATCH SAFETY: notifyEvent() defers via DB::afterCommit, so calling it
  * after a domain write (but outside a transaction) is always safe.
  *
- * The template also resolved condominium recipients (a unit's residents, its
- * billing owner, the sitting board). Those helpers went with their modules;
- * EDI adds its own recipient resolvers here.
+ * EDI adds its own domain recipient resolvers here.
  */
 trait DispatchesNotifications
 {
     /**
-     * Resolve user ids holding a given Spatie role name (e.g. 'president', 'treasurer')
+     * Resolve user ids holding a given Spatie role name (e.g. 'administrator', 'assistant')
      * WITHIN the current tenant. Spatie roles are global in this project, so the
      * resolution always intersects the role with tenant membership (user_tenant) via
-     * NotificationDispatcher::tenantRoleUserIds() — a 'security' user of another
+     * NotificationDispatcher::tenantRoleUserIds() — an 'assistant' user of another
      * organization must never be a recipient here.
      *
      * Callers must run inside a tenant context (initializeTenancy or $tenant->run());
@@ -154,12 +152,11 @@ trait DispatchesNotifications
      * Pass $templateKey when the SAME event needs a DIFFERENT copy variant. The event
      * key stays authoritative for configuration (is_active, channels, audience, board
      * roles); $templateKey only selects which `notification_template.*` row — and which
-     * `email::*` view — renders the message. Used by the consolidated catch-up path in
-     * Collections, where one dispatch covers N periods and therefore needs plural copy
-     * with different {tokens} than the single-period template. Without this the plural
-     * path would render the singular template and leak its unfilled {due_date} token to
-     * residents. Keep the variant seeded in NotificationTemplateSeeder so organizations can
-     * customize it like any other template.
+     * `email::*` view — renders the message. Use it when one dispatch needs copy with
+     * different {tokens} than the event's default template (e.g. a plural summary of
+     * several items); otherwise the default template would leak its unfilled tokens to
+     * recipients. Seed the variant like any other template so organizations can
+     * customize it.
      *
      * @param  array<int, string>  $recipientUserIds
      * @param  array<string, scalar|null>  $context  template variables + email view data
@@ -185,9 +182,9 @@ trait DispatchesNotifications
 
         $templateKey ??= $eventKey;
 
-        // The email view follows the COPY variant, not the event: a future
-        // charge-created.blade.php holds singular wording and must never render a
-        // consolidated multi-period dispatch. A missing variant view falls back to
+        // The email view follows the COPY variant, not the event: e.g.
+        // appointment-arrived.blade.php holds single-appointment wording and must
+        // never render a consolidated multi-item dispatch. A missing variant view falls back to
         // plain text built from the already-correct rendered title/body.
         $data['email_template'] = $templateKey;
         $data['email_context'] = $context;

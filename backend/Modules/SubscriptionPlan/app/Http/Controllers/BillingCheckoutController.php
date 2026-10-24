@@ -27,8 +27,8 @@ use Throwable;
  *
  * The subscription/card ALWAYS belongs to the organization's account owner, so only
  * the owner may initiate checkout (403 otherwise). PricingService is the
- * server-side authority: client-supplied amounts are ignored, and a unit count
- * beyond the published bands (contact_sales) surfaces as a 422.
+ * server-side authority: client-supplied amounts are ignored, and a quote-only
+ * plan (contact_sales) surfaces as a 422.
  */
 class BillingCheckoutController extends Controller
 {
@@ -103,7 +103,6 @@ class BillingCheckoutController extends Controller
                 // a user-facing choice).
                 $validated['modules'] ?? [],
                 $validated['interval'],
-                isset($validated['units']) ? (int) $validated['units'] : null,
                 $validated['event_id'] ?? null,
                 $validated['ga_client_id'] ?? null,
             );

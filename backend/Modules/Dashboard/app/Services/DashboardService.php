@@ -21,8 +21,8 @@ class DashboardService
     /**
      * Aggregate dashboard summary.
      *
-     * Reset for the EDI domain; populated as the functional modules
-     * (units, collections, treasury) are implemented.
+     * Reset for the EDI domain; populated as the clinical modules
+     * (screening, stimulation, follow-up) feed it.
      *
      * @return array<string, mixed>
      */

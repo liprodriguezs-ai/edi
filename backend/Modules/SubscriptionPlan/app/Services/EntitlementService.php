@@ -437,18 +437,15 @@ class EntitlementService
      * owns. Keyed by permission_entity rather than the Spanish display `name` so a
      * UI rename never silently breaks config purging. Kept deliberately small and
      * explicit (KISS); a subclass/config can extend it. Settings are keyed by
-     * dotted slug prefixes such as "collections." / "package." (see
-     * ConfigurationController). The mapped modules are exactly the ones the base
-     * and package billing packages include (BillingPackageSeeder: "Cobros" →
-     * charge_batch, "Paquetería" → package).
+     * dotted slug prefixes (e.g. "screening." for a hypothetical screening module).
+     *
+     * Empty today: no EDI module owns purgeable Setting rows yet. Add an entry
+     * when one does.
      *
      * @return array<string, array<int, string>>
      */
     protected function moduleSettingPrefixes(): array
     {
-        return [
-            'charge_batch' => ['collections.'],
-            'package' => ['package.'],
-        ];
+        return [];
     }
 }

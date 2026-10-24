@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use Modules\SubscriptionPlan\Models\PlanQuota;
 
 /**
- * Ships the three v1 resources at `limit_value = -1` (unlimited) in `trial`
+ * Ships every PlanQuota::RESOURCES entry (none yet) at `limit_value = -1` (unlimited) in `trial`
  * scope, global (no `billing_package_id`) — the machinery fully built, OFF
  * (REQ-QC-05).
  *

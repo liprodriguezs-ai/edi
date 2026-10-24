@@ -35,10 +35,10 @@ class UserInvitationService
     /**
      * Core invitation factory: dedups against any still-valid invitation for the
      * same inviteable+tenant+email, otherwise mints a fresh token (hashed at rest),
-     * always sets an expiry, persists optional resident metadata, and emails the
+     * always sets an expiry, persists optional invitation metadata, and emails the
      * plaintext token (which is never stored).
      *
-     * @param  array{unit_relationship_id?: string|null, invited_by_user_id?: string|null, mail_context?: array<string, mixed>}  $extra
+     * @param  array{invited_by_user_id?: string|null, mail_context?: array<string, mixed>}  $extra
      */
     public function createAndSend(Model $inviteable, string $email, array $extra = []): UserInvitation
     {
@@ -70,7 +70,6 @@ class UserInvitationService
             'tenant_id' => $tenantId,
             'inviteable_type' => $inviteable->getMorphClass(),
             'inviteable_id' => $inviteable->getKey(),
-            'unit_relationship_id' => $extra['unit_relationship_id'] ?? null,
             'email' => $email,
             'invited_by_user_id' => $extra['invited_by_user_id'] ?? null,
             'expires_at' => now()->addDays(UserInvitation::ttlDays()),
@@ -244,9 +243,7 @@ class UserInvitationService
      * Create the account named by the invitation and attach it to the current
      * tenant.
      *
-     * The template branched per inviteable flavour (employee, resident) and
-     * copied the person's data off that record. Those modules are gone, so the
-     * generic path uses the invitation's own email and links the inviteable back
+     * The generic path uses the invitation's own email and links the inviteable back
      * to the new user when it carries a `user_id` column.
      */
     private function createUserFromInvitation(UserInvitation $invitation, string $password): User

@@ -72,15 +72,12 @@ final class BillingPackageAdminCrudTest extends TestCase
             'is_public' => true,
             'is_active' => true,
             'sort_order' => 20,
-            'suggested_unit_min' => 301,
-            'suggested_unit_max' => 500,
         ];
 
         $this->asSuperAdmin()
             ->postJson('/api/billing_package', $payload)
             ->assertCreated()
-            ->assertJsonPath('data.key', 'corporativo')
-            ->assertJsonPath('data.suggested_unit_min', 301);
+            ->assertJsonPath('data.key', 'corporativo');
 
         $this->assertDatabaseHas('billing_package', ['key' => 'corporativo', 'name' => 'Corporativo']);
 
@@ -97,17 +94,19 @@ final class BillingPackageAdminCrudTest extends TestCase
             ->assertJsonValidationErrors('key');
     }
 
-    public function test_store_rejects_min_greater_than_max(): void
+    public function test_store_no_longer_accepts_a_unit_band(): void
     {
-        $this->asSuperAdmin()
+        $response = $this->asSuperAdmin()
             ->postJson('/api/billing_package', [
-                'key' => 'rango_malo',
-                'name' => 'Rango inválido',
+                'key' => 'plan_simple',
+                'name' => 'Plan simple',
                 'suggested_unit_min' => 100,
                 'suggested_unit_max' => 50,
             ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('suggested_unit_max');
+            ->assertCreated();
+
+        $this->assertArrayNotHasKey('suggested_unit_min', $response->json('data'));
+        $this->assertArrayNotHasKey('suggested_unit_max', $response->json('data'));
     }
 
     public function test_update_edits_a_plan(): void
@@ -142,7 +141,7 @@ final class BillingPackageAdminCrudTest extends TestCase
     {
         $this->makePlan('esencial');
 
-        $this->asTenantUser(['read.unit'])
+        $this->asTenantUser(['read.patient'])
             ->getJson('/api/billing_package')
             ->assertStatus(403);
     }
@@ -155,7 +154,7 @@ final class BillingPackageAdminCrudTest extends TestCase
     {
         $plan = $this->makePlan('esencial');
         $base = $this->makeBillableModule('base', 'Plan Base', isBase: true);
-        $this->makeBillableModule('package', 'Paquetería');
+        $this->makeBillableModule('addon', 'Módulo adicional');
 
         $this->makePlanModulePrice($plan, $base, 'month', 95000, ['stripe_price_id' => 'price_synced_base']);
 
@@ -170,7 +169,7 @@ final class BillingPackageAdminCrudTest extends TestCase
 
         $byModule = collect($data['modules'])->keyBy('key');
         $this->assertTrue($byModule->has('base'));
-        $this->assertTrue($byModule->has('package'));
+        $this->assertTrue($byModule->has('addon'));
 
         // v2: is_free/trial_days live on the module row (no plan_module row was
         // ever created for 'base' here, so both read as their drift defaults).
@@ -183,15 +182,15 @@ final class BillingPackageAdminCrudTest extends TestCase
         $this->assertNull($byModule['base']['cells']['year']);
 
         // The active module without any cell is still listed so the UI can add one.
-        $this->assertNull($byModule['package']['cells']['month']);
-        $this->assertNull($byModule['package']['cells']['year']);
+        $this->assertNull($byModule['addon']['cells']['month']);
+        $this->assertNull($byModule['addon']['cells']['year']);
     }
 
     public function test_price_matrix_bulk_upsert_creates_and_updates_without_touching_stripe(): void
     {
         $plan = $this->makePlan('esencial');
         $base = $this->makeBillableModule('base', 'Plan Base', isBase: true);
-        $package = $this->makeBillableModule('package', 'Paquetería');
+        $package = $this->makeBillableModule('addon', 'Módulo adicional');
 
         // Existing base month cell already synced to Stripe.
         $existing = $this->makePlanModulePrice($plan, $base, 'month', 95000, [
@@ -331,7 +330,7 @@ final class BillingPackageAdminCrudTest extends TestCase
     {
         $plan = $this->makePlan('esencial');
 
-        $this->asTenantUser(['read.unit'])
+        $this->asTenantUser(['read.patient'])
             ->getJson("/api/billing/plan/{$plan->id}/price-matrix")
             ->assertStatus(403);
     }

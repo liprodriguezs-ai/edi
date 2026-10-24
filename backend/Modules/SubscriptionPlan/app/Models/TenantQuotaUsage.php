@@ -11,8 +11,7 @@ use Stancl\Tenancy\Database\Concerns\BelongsToTenant;
 
 /**
  * Per-tenant lifetime consumption counter for the ACCUMULATING quota
- * resources (`amenity_reservation`, `visitor`). `unit` has no row here — it
- * is an inventory resource counted live (see UnitLimitService::activeUnitCount()).
+ * resources (PlanQuota::RESOURCES).
  *
  * Rows are read with lockForUpdate() and incremented inside the caller's
  * transaction — never read without the lock (QuotaService::consume()).

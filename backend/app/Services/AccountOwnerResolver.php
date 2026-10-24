@@ -26,14 +26,13 @@ use Spatie\Permission\Exceptions\RoleDoesNotExist;
  * Registered `$this->app->scoped(...)` in AppServiceProvider: one instance per
  * request so the memo below actually holds for the whole request without
  * pinning one tenant's owner across Octane-reused requests the way
- * `singleton()` would (precedent: CollectionsServiceProvider's
- * DelinquencyRestrictionService).
+ * `singleton()` would.
  */
 final class AccountOwnerResolver
 {
     /**
-     * Keyed by tenant id, NOT a single flat cache — same reasoning as
-     * DelinquencyRestrictionService::$settingsCache.
+     * Keyed by tenant id, NOT a single flat cache, so a reused worker never
+     * serves one tenant's owner to another tenant.
      *
      * @var array<string, User|false>
      */

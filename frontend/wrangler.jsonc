@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // wrangler.jsonc
-  "name": "residia-frontend",
+  "name": "edi-frontend",
   "compatibility_date": "2025-09-27",
   "observability": {
     "enabled": true,

@@ -15,8 +15,8 @@ use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Audit\Models\Audit;
-use Modules\ChildRecord\Models\Child;
 use Modules\Event\Entities\EventServicePerson;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Person\Entities\Person;
 use Modules\Person\Entities\PersonVisit;
 use Modules\Reports\Models\ScreeningIndicatorSnapshot;
@@ -43,8 +43,7 @@ class ReportController extends BaseController
     /**
      * Whitelist of exportable models for the generic report engine.
      *
-     * Empty on purpose: the template mapped the condominium entities (charges,
-     * payments, units, visitors...), all of which are gone. Register the EDI
+     * Empty on purpose: no EDI entity is exportable yet. Register the EDI
      * entities here as their modules are built — the export machinery below
      * (filters, sorting, Excel/PDF, async generation) is domain-agnostic and
      * needs no change.
@@ -58,13 +57,13 @@ class ReportController extends BaseController
         'Screening' => [
             'class' => Screening::class,
             'with' => [
-                'child.sex', 'visit.health_center', 'visit.practitioner',
+                'patient.sex', 'visit.health_center', 'visit.practitioner',
                 'age_group', 'applied_age_group', 'result_color', 'situation', 'screening_status',
                 'area_results.development_area', 'area_results.result_color',
             ],
         ],
-        'Child' => [
-            'class' => Child::class,
+        'Patient' => [
+            'class' => Patient::class,
             'with' => ['sex', 'health_center'],
         ],
         'ScreeningIndicator' => [
@@ -109,7 +108,7 @@ class ReportController extends BaseController
         // Canonicalize BEFORE the exact-match map check AND before the permission
         // check: `_model=audit` (or any other case variant of a guarded mapped
         // model) must resolve to the SAME guarded path — and the SAME ability key
-        // (`report.access_log`, not `report.accesslog`) — as `_model=Audit`.
+        // (`report.nominal_report`, not `report.nominalreport`) — as `_model=Audit`.
         // Without this, a case variant misses the map (isset() is case-sensitive),
         // falls into the legacy resolver below, and PHP's case-insensitive class
         // autoloading happily loads `Modules\Audit\Models\Audit` anyway — reaching
@@ -300,12 +299,8 @@ class ReportController extends BaseController
                 break;
         }
 
-        if ($request['_model'] === 'AccountPayable' || $request['_model'] === 'PatientExpenseReport') {
-            $data = $model->fakeData();
-        } else {
-            if (! $customQuery) {
-                $data = ApiHandler::parseMultiple($model)->getBuilder()->get();
-            }
+        if (! $customQuery) {
+            $data = ApiHandler::parseMultiple($model)->getBuilder()->get();
         }
 
         switch ($request['_type']) {

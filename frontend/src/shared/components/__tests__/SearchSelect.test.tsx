@@ -11,10 +11,10 @@ import { render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-const ONE = [{ id: 'u-1', name: 'Casa 1' }]
+const ONE = [{ id: 'u-1', name: 'Centro de Salud Norte' }]
 const TWO = [
-  { id: 'u-1', name: 'Casa 1' },
-  { id: 'u-2', name: 'Casa 2' },
+  { id: 'u-1', name: 'Centro de Salud Norte' },
+  { id: 'u-2', name: 'Centro de Salud Sur' },
 ]
 
 describe('SearchSelect — autoSelectSingle', () => {
@@ -72,7 +72,7 @@ describe('SearchSelect — autoSelectSingle', () => {
       )
     }
     render(<Harness />)
-    expect(screen.getByText('Casa 1')).toBeInTheDocument()
+    expect(screen.getByText('Centro de Salud Norte')).toBeInTheDocument()
   })
 
   it('si el usuario limpia el campo, NO se lo volvemos a llenar', () => {

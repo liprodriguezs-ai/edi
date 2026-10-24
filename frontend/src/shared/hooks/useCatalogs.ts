@@ -14,12 +14,11 @@ export enum CatalogType {
   COUNTRY = 'country',
   MUNICIPALITY = 'municipality',
   ROLE = 'role',
-  COMPANY = 'company',
   PERMISSION = 'permission',
   TENANT_PAYMENT_TYPE = 'tenant_payment_type',
   USER = 'user',
-  // ChildRecord / Clinic (edi-clinic-and-child-registry). No CHILD member
-  // (D12): child search for visit creation goes through the child list
+  // PatientRecord / Clinic (edi-clinic-and-patient-registry). No PATIENT member
+  // (D12): patient search for visit creation goes through the patient list
   // endpoint, not /selects (PII/volume smell).
   SEX = 'sex',
   POPULATION_TYPE = 'population_type',
@@ -36,8 +35,8 @@ export enum CatalogType {
   CONFIRMATORY_TEST_RESULT = 'confirmatory_test_result',
   // Stimulation (edi-stimulation-sessions). Every member below has its
   // AngularController::$mapperSelects pair added in the SAME commit
-  // (string-coupled via Str::studly). No CHILD member (D12): child search
-  // for session/enrollment pickers goes through the child list endpoint.
+  // (string-coupled via Str::studly). No PATIENT member (D12): patient search
+  // for session/enrollment pickers goes through the patient list endpoint.
   STIMULATION_DYNAMIC = 'stimulation_dynamic',
   BODY_ZONE = 'body_zone',
   MASSAGE_MOVEMENT = 'massage_movement',
@@ -101,13 +100,13 @@ export type CatalogResponse = {
  * ```tsx
  * // Obtener múltiples catálogos
  * const { catalogs, isLoading, refetch } = useCatalogs({
- *   [CatalogType.CYCLING_CLASS_LEVELS]: { _sort: 'name' },
- *   [CatalogType.INSTRUCTORS]: { _sort: '-name', _filters: { is_active: true } }
+ *   [CatalogType.OCCUPATION]: { _sort: 'name' },
+ *   [CatalogType.PRACTITIONER_PROFILE]: { _sort: '-name', _filters: { is_active: true } }
  * });
  *
  * // Usar los catálogos
- * const levels = catalogs[CatalogType.CYCLING_CLASS_LEVELS] || [];
- * const instructors = catalogs[CatalogType.INSTRUCTORS] || [];
+ * const occupations = catalogs[CatalogType.OCCUPATION] || [];
+ * const practitioners = catalogs[CatalogType.PRACTITIONER_PROFILE] || [];
  * ```
  */
 export interface UseCatalogsOptions {
@@ -237,7 +236,7 @@ export function useCatalogs(catalogRequest: CatalogRequest, options?: UseCatalog
  * @example
  * ```tsx
  * const { catalogs, isLoading, enable } = useLazyCatalogs({
- *   [CatalogType.UNIT]: { _sort: 'name' },
+ *   [CatalogType.HEALTH_CENTER]: { _sort: 'name' },
  * })
  * // Dispara la carga la primera vez que se abre el Select:
  * <Select onOpenChange={(open) => { if (open) enable() }}>...</Select>
@@ -266,7 +265,7 @@ export function useLazyCatalogs(catalogRequest: CatalogRequest) {
  *
  * @example
  * ```tsx
- * const { data: levels, isLoading } = useCatalog(CatalogType.CYCLING_CLASS_LEVELS, {
+ * const { data: occupations, isLoading } = useCatalog(CatalogType.OCCUPATION, {
  *   _sort: 'name'
  * });
  * ```

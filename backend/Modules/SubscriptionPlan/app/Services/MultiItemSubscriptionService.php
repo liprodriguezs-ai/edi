@@ -16,14 +16,13 @@ use RuntimeException;
  * Builds and mutates a MULTI-ITEM Stripe subscription (one plan carrying N
  * billable modules on a single Cashier subscription). Billing v2 (S4): the price
  * of a module inside a plan is FIXED (plan_module_price), so every subscription
- * line carries quantity=1 — units NEVER multiply the price. The unit count only
- * informs which plan the organization is suggested (metadata).
+ * line carries quantity=1.
  *
  * WIRED (self-serve management): buildCheckout is reached from
  * BillingCheckoutController; the post-purchase mutator (changeInterval) + the
  * proration preview (previewChange) are reached from the owner-only self-service
- * endpoints on ConfigurationController. Per-module self-serve (add/remove add-on,
- * change units) was removed in the 2026-07 collapse — there is a single sellable
+ * endpoints on ConfigurationController. Per-module self-serve (add/remove add-on)
+ * was removed in the 2026-07 collapse — there is a single sellable
  * module, so the only real mutations left are interval and plan. After a mutation
  * the Stripe customer.subscription.updated webhook reconciles tenant_entitlement
  * via StripeWebhookListener — this service NEVER writes entitlements itself.
@@ -46,7 +45,6 @@ class MultiItemSubscriptionService
      * module is mandatory (validated upstream + priced by the matrix).
      *
      * @param  array<int, string>  $moduleKeys  Empty → every module the plan prices.
-     * @param  int|null  $units  Informational unit count → Checkout metadata (plan suggestion).
      * @param  string|null  $eventId  Purchase tracking event_id, threaded so the Stripe webhook
      *                                dispatches the SAME event_id for Meta/GA4 dedup. Generated when absent.
      * @param  string|null  $gaClientId  GA4 _ga cookie id, threaded so the webhook's GA4 MP hit stitches.
@@ -61,7 +59,7 @@ class MultiItemSubscriptionService
      *
      * @throws CheckoutUnavailableException When no module has a billable Stripe price.
      */
-    public function buildCheckout(User $owner, Tenant $tenant, string $planKey, array $moduleKeys, string $interval, ?int $units = null, ?string $eventId = null, ?string $gaClientId = null, bool $publicOnly = true): string
+    public function buildCheckout(User $owner, Tenant $tenant, string $planKey, array $moduleKeys, string $interval, ?string $eventId = null, ?string $gaClientId = null, bool $publicOnly = true): string
     {
         // Authoritative recompute: throws when the plan/modules/interval are invalid,
         // the base module is missing, or the plan is contact-sales (422 upstream).
@@ -80,7 +78,6 @@ class MultiItemSubscriptionService
             'tenant_id' => (string) $tenant->getKey(),
             'plan_key' => $planKey,
             'interval' => $interval,
-            'units' => $units !== null ? (string) $units : null,
             // Tracking dedup (Purchase): consumed by StripeWebhookListener.
             'event_id' => $eventId ?? (string) Str::uuid7(),
             'ga_client_id' => $gaClientId,
@@ -114,7 +111,7 @@ class MultiItemSubscriptionService
             $builder->trialUntil(now()->addDays((int) config('billing.trial_days'))->endOfDay());
         }
 
-        // Fixed price per plan×module → one unit per line (NEVER × units).
+        // Fixed price per plan×module → quantity 1 per line.
         foreach ($priceIds as $priceId) {
             $builder->quantity(1, $priceId);
         }

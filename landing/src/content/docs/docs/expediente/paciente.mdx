@@ -1,0 +1,157 @@
+---
+title: "Expediente del paciente"
+description: "Qué muestra el expediente de cada paciente en EDI y cómo moverte por su menú: resumen, datos, antecedentes perinatales, Pruebas EDI, estado nutricional, citas, seguimientos y visitas."
+sidebar:
+  order: 1
+---
+
+import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+
+El **expediente** reúne todo lo de un paciente: sus Pruebas EDI, sus citas, sus
+visitas y sus datos. Ábrelo desde el menú **Pacientes**, seleccionando al paciente, o
+desde su nombre en la [Agenda](/docs/agenda/citas/).
+
+## Quién puede usarlo
+
+| Para | Administrador | Recepción |
+|---|---|---|
+| Ver el expediente, **Editar** los datos y **Agendar cita** | Sí | Sí |
+| Ver **Prueba EDI** y empezar una **Nueva Prueba EDI** o una **Prueba EDI a elección** | Sí | No |
+| Ver **Estado nutricional** | Sí | No |
+| Ver **Seguimientos** | Sí | No |
+
+Las opciones del menú que tu rol no puede ver no aparecen.
+
+## El menú del expediente
+
+Mientras tienes un paciente abierto, el menú de la izquierda deja de mostrar el
+menú general de EDI y muestra el del expediente:
+
+- **Volver a pacientes**, arriba: regresa a la lista de pacientes y al menú
+  general.
+- La tarjeta del paciente: sus iniciales y su nombre completo, y debajo su edad y
+  su sexo, por ejemplo *128 meses 29 días · Femenino*.
+- Las opciones del expediente, en tres grupos.
+
+Este menú sigue a la vista mientras capturas una Prueba EDI o consultas su
+resultado, con **Prueba EDI** marcada.
+
+En el teléfono el menú está oculto: ábrelo con el botón de menú del encabezado.
+Se cierra solo al elegir una opción.
+
+| Grupo | Opción | Qué tiene |
+|---|---|---|
+| **Expediente** | **Resumen** | Abre por omisión. Tarjetas de **Próxima cita**, **Última Prueba EDI** y **Seguimientos abiertos**, cada una con su enlace (**Ver citas**, **Ver pruebas**, **Ver seguimientos**). Un seguimiento de **Seguimientos abiertos** se abre en un panel; ver [Los seguimientos del paciente](#los-seguimientos-del-paciente). |
+| | **Datos y cuidadores** | Datos generales del paciente y sus **Cuidadores**. |
+| | **Antecedentes perinatales** | Los datos del nacimiento del paciente. |
+| **Evaluaciones** | **Prueba EDI** | Todas las pruebas del paciente, de la más reciente a la más antigua. Ver [Las Pruebas EDI del paciente](#las-pruebas-edi-del-paciente). |
+| | **Prueba EDI a elección** | Muestra el panel **Prueba EDI a elección**, donde eliges el grupo antes de capturar. Ver [Empezar una Prueba EDI](#empezar-una-prueba-edi). |
+| | **Estado nutricional** | Las mediciones del paciente. |
+| **Atención** | **Citas** | La próxima cita sugerida y las citas del paciente. Ver [Desde el expediente del paciente](/docs/agenda/citas/#desde-el-expediente-del-paciente). |
+| | **Seguimientos** | Los seguimientos del paciente. Ver [Los seguimientos del paciente](#los-seguimientos-del-paciente). |
+| | **Visitas** | Las visitas con su folio, fecha y profesional, y el botón **Nueva visita**. |
+
+## El encabezado
+
+El título de la página es la opción que elegiste en el menú, por ejemplo
+**Resumen** o **Estado nutricional**. Debajo están el nombre y la edad del
+paciente, y la etiqueta **Última Prueba EDI** con el color de la última prueba
+calificada.
+
+A la derecha están los botones, en cualquier opción del menú:
+
+- **Editar**: abre los datos generales del paciente en un panel a la derecha
+  (en el teléfono ocupa toda la pantalla), sin salir de la opción en la que
+  estás. Selecciona **Actualizar** para guardar los cambios o **Cancelar** para
+  cerrarlo sin guardar.
+- **Agendar cita**: abre el formulario de cita con el paciente ya elegido. Ver
+  [Agendar una cita](/docs/agenda/citas/#agendar-una-cita).
+- **Nueva Prueba EDI**: ver [Empezar una Prueba EDI](#empezar-una-prueba-edi).
+
+## Los seguimientos del paciente
+
+En la opción **Seguimientos** del menú, o en la tarjeta **Seguimientos
+abiertos** de **Resumen**, selecciona un seguimiento para abrirlo en un panel
+dentro del expediente. El panel muestra su estado, la **Fecha límite**, las
+notas y las **Referencias**, y los botones que tu rol permite:
+
+- **Iniciar** y **Completar**.
+- **Cancelar seguimiento**.
+- **Registrar referencia**, si es una referencia a especialista.
+
+Cada acción te pide confirmarla antes de aplicarse.
+
+## Los paneles del expediente
+
+Los paneles de **Editar** y de un seguimiento se abren encima del expediente:
+
+- El botón **Atrás** del navegador cierra el panel.
+- Puedes copiar el enlace con el panel abierto y compartirlo, o recargar la
+  página: el expediente se abre con el mismo panel.
+
+## Las Pruebas EDI del paciente
+
+En la opción **Prueba EDI** del menú, cada renglón muestra la fecha y el folio de
+la visita, la edad del paciente y el grupo aplicado, el estado (**Borrador**,
+**Calificada**, **Cerrada** o **Anulada**), el color del resultado o **Sin
+calificar**, el profesional y un botón:
+
+- **Continuar captura**, si la prueba sigue en **Borrador** o **Calificada**.
+- **Ver resultado**, si ya está **Cerrada** o **Anulada**.
+
+Aquí también está el botón **Nueva Prueba EDI**.
+
+## Empezar una Prueba EDI
+
+Una Prueba EDI siempre pertenece a una visita. Desde el expediente no tienes que
+buscar la visita: EDI usa la de hoy o la crea.
+
+Hay dos formas de empezar:
+
+- **Nueva Prueba EDI**, en el encabezado o en la opción **Prueba EDI** del menú.
+  Abre la captura directamente, con el grupo calculado con la edad del paciente.
+- **Prueba EDI a elección**, en el menú del expediente. Sin salir del
+  expediente, en lugar de la lista de pruebas aparece el panel **Prueba EDI a
+  elección**: elige el grupo en **Evaluación a realizar** y selecciona
+  **Empezar Prueba EDI** para abrir la captura. **Cancelar** te regresa a la
+  lista de pruebas del paciente sin registrar nada.
+
+Al empezar, EDI decide la visita así:
+
+- Si el paciente ya tiene una visita hoy sin prueba, la usa.
+- Si no tiene visita hoy, registra la visita de hoy con tu perfil de profesional.
+- Si el paciente ya tiene una Prueba EDI empezada hoy, no abre otra: abre esa
+  captura y te avisa con un mensaje. Si habías elegido un grupo en **Prueba EDI
+  a elección**, el mensaje aclara que no se aplicó el grupo que elegiste: la
+  captura sigue con el grupo de la prueba que ya estaba empezada.
+
+Si el paciente no tiene visita hoy y tu usuario no tiene perfil de profesional,
+EDI no puede registrar la visita solo y abre la ventana **Nueva Prueba EDI**:
+
+<Steps>
+
+1. Elige en **Profesional que aplica** quién aplica la prueba.
+
+2. Revisa el tipo de prueba: **Prueba EDI**, donde el grupo se calcula con la
+   edad del paciente, o **Prueba EDI a elección**, donde eliges el grupo en
+   **Evaluación a realizar**. Viene marcado el que escogiste al empezar. Si
+   venías de **Prueba EDI a elección**, vuelve a elegir el grupo aquí.
+
+3. Selecciona **Empezar Prueba EDI**. Se abre la captura.
+
+</Steps>
+
+Una prueba sin terminar de otro día no se continúa desde aquí: búscala en la
+opción **Prueba EDI** del menú y selecciona **Continuar captura**.
+
+Para capturar, calificar y cerrar la prueba, ve a [Prueba EDI](/docs/expediente/prueba-edi/).
+
+<Aside type="note">
+En **Visitas** no hay un botón de Prueba EDI por visita. Las pruebas
+se empiezan con **Nueva Prueba EDI**.
+</Aside>
+
+## Relacionado
+
+<LinkCard title="Prueba EDI" href="/docs/expediente/prueba-edi/" />
+<LinkCard title="Agenda: citas y sala de espera" href="/docs/agenda/citas/" />

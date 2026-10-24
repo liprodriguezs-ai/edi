@@ -174,10 +174,6 @@ export function buildSearchExtras(currentSearch: ISearchParams): Record<string, 
         partial.active = currentSearch.active
     }
 
-    if (currentSearch.owner_ids?.length) {
-        partial.owner_ids = currentSearch.owner_ids
-    }
-
     return partial
 }
 

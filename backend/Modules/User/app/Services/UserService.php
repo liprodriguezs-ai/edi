@@ -96,9 +96,9 @@ class UserService
 
     /**
      * Right to be forgotten (§18.3.4 — global-06): replace the user's PII with a
-     * neutral placeholder while PRESERVING the row (same UUID) so the ledger —
-     * charges, payments, audits, unit_user, access logs — keeps its referential
-     * integrity. The user can never authenticate again (auth_active=false,
+     * neutral placeholder while PRESERVING the row (same UUID) so every record
+     * that points at the user — audits, screenings, visits, notifications — keeps
+     * its referential integrity. The user can never authenticate again (auth_active=false,
      * credentials nulled, every token revoked).
      *
      * Scope decision (documented): the user_profile purge targets the CURRENT

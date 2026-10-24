@@ -32,8 +32,6 @@ class BillingCheckoutRequest extends FormRequest
             'modules' => ['sometimes', 'array', 'min:1', 'max:20', $this->mustIncludeBase()],
             'modules.*' => ['required', 'string', 'max:50'],
             'interval' => ['required', 'string', 'in:month,year'],
-            // Informational unit count → Checkout metadata (plan suggestion), not price.
-            'units' => ['nullable', 'integer', 'min:1', 'max:100000'],
             // Optional tracking dedup fields (Purchase event): threaded into the
             // Stripe Checkout metadata so StripeWebhookListener can dispatch the
             // SAME event_id/ga_client_id the browser used. Absent for older callers.

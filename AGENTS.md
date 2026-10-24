@@ -82,6 +82,11 @@ TanStack Query + Zustand) y `landing/` (Astro + Starlight).
    Regla de decisión: si el backend ramifica sobre la fila → central; si es
    clasificación libre → tenant-scoped.
 
+   Excepción: el **vocabulario oficial fijo** que debe ser igual en todos los
+   centros también es central y de solo lectura, aunque nada ramifique sobre él
+   (sin CRUD, sin permisos, sin menú; se lee por `/selects`): `education_level`,
+   `occupation`, `body_zone`.
+
 5. **Toda columna propia de una migración lleva `->comment()`.** Y al crear una tabla,
    comentala **dentro** del closure (`$table->comment('...')` como primera línea).
    NUNCA encadenes `->comment()` a `Schema::create(...)`: devuelve `void` y explota.
@@ -113,6 +118,11 @@ TanStack Query + Zustand) y `landing/` (Astro + Starlight).
 
    > `$mapperSelects` y `CatalogType` están acoplados por string vía `Str::studly`.
    > Un desajuste **no rompe el build**: deja el dropdown vacío en silencio.
+
+11. **La persona atendida es un `Patient`, nunca un "child".** El sistema es genérico:
+   módulo `PatientRecord`, tabla `patient`, FK `patient_id`, frontend
+   `modules/patient`, UI "Paciente(s)". La edad del paciente la valida el instrumento
+   (EDI: 1 a 71 meses), no el nombre de la entidad.
 
 ---
 
@@ -246,15 +256,13 @@ Config y contexto: `openspec/config.yaml`.
 Cosas que se quitaron al derivar este proyecto de su plantilla y hay que reponer
 cuando exista el módulo EDI correspondiente:
 
-- **Sujeto de cuota de facturación.** `UnitLimitService` mide contra
-  `QuotaSubjectCounter`, hoy ligado a `NullQuotaSubjectCounter` (devuelve 0, todo
-  pasa). Cuando se defina qué se cobra (niños evaluados, tamizajes por período,
-  centros), reemplazá el binding en `SubscriptionPlanServiceProvider` — nunca la
-  lógica de `UnitLimitService`.
-- **`/api/config/subscription`** desapareció con el módulo de configuración. Es el
-  endpoint de autogestión de suscripción y hay que reponerlo.
-- **Cobertura de billing**: tres tests que ejercitaban los límites de plan
-  construían un escenario con unidades. Reponer al definir el sujeto de cuota.
+- **Plan único y cuotas.** Por ahora hay UN solo plan público, `basico` "Básico", a
+  10000 centavos al mes (`PlanModuleMatrixSeeder`); los demás planes están retirados
+  (`is_active=false`). El concepto de "unidades" (bandas de tamaño por organización, `UnitLimitService`,
+  `suggested_unit_*`) se eliminó. La maquinaria genérica de cuotas (`QuotaService`,
+  `PlanQuota`, `tenant_quota_usage`) sigue en pie con `PlanQuota::RESOURCES` vacío:
+  cuando se defina qué se limita (tamizajes por período, pacientes), se agrega ahí.
+  Un cambio de precio exige correr `billing:sync-stripe`.
 - **Destinatarios de notificaciones por rol.** El motor despacha por rol
   (`DispatchesNotifications::userIdsWithRole`), pero no hay resolutores de dominio.
 - **Catálogos tenant-scoped**: `TenantCatalogSeeder::CATALOGS` está vacío a propósito.

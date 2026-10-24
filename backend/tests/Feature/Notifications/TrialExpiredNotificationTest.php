@@ -60,7 +60,7 @@ final class TrialExpiredNotificationTest extends TestCase
 
     private function seedGlobalRoles(): void
     {
-        foreach (['president', 'treasurer', 'secretary', 'administrator', 'resident', 'renter', 'security'] as $slug) {
+        foreach (['administrator', 'assistant'] as $slug) {
             Role::firstOrCreate(['name' => $slug, 'guard_name' => 'api']);
         }
 
@@ -105,8 +105,6 @@ final class TrialExpiredNotificationTest extends TestCase
             'sort_order' => 0,
             'is_active' => true,
             'is_public' => true,
-            'suggested_unit_min' => 1,
-            'suggested_unit_max' => 100,
         ]);
     }
 
@@ -156,7 +154,7 @@ final class TrialExpiredNotificationTest extends TestCase
         $admin->tenants()->attach($tenant->id);
 
         $plan = $this->makeBillingPackage('esencial');
-        $billableModule = $this->makeBillableModule('package', 'Paquetería');
+        $billableModule = $this->makeBillableModule('addon', 'Módulo adicional');
 
         TenantEntitlement::create([
             'tenant_id' => $tenant->id,
@@ -175,7 +173,7 @@ final class TrialExpiredNotificationTest extends TestCase
         // Assert — the administrator user receives an in-app notification whose
         // title contains the module name (substituted from {module} in the fallback).
         $tenant->run(function () use ($admin): void {
-            $this->assertUserNotified($admin->id, 'Paquetería');
+            $this->assertUserNotified($admin->id, 'Módulo adicional');
         });
     }
 
@@ -196,7 +194,7 @@ final class TrialExpiredNotificationTest extends TestCase
 
         $plan = $this->makeBillingPackage('esencial');
         $baseModule = $this->makeBillableModule('base', 'Plan Base');
-        $addonModule = $this->makeBillableModule('package', 'Paquetería');
+        $addonModule = $this->makeBillableModule('addon', 'Módulo adicional');
 
         // Perpetual base entitlement — keeps the organization active.
         TenantEntitlement::create([
@@ -228,7 +226,7 @@ final class TrialExpiredNotificationTest extends TestCase
 
         // Administrator must still receive the trial-expired notification.
         $tenant->run(function () use ($admin): void {
-            $this->assertUserNotified($admin->id, 'Paquetería');
+            $this->assertUserNotified($admin->id, 'Módulo adicional');
         });
     }
 

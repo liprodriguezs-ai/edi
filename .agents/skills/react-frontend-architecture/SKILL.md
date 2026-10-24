@@ -225,7 +225,7 @@ Cada módulo en `src/modules/{moduleName}/` sigue esta estructura:
 ```
 
 > **⚡ ¿Es un catálogo SIMPLE? NO crees estos 9 archivos.** Para un CRUD plano de
-> pocos campos (Torres, Secciones, Tipos de unidad, etc.) usá el genérico
+> pocos campos (Profesionales de salud, Parentescos, Especialidades, etc.) usá el genérico
 > `CatalogCrudModule` → módulo de **4 archivos**. Ver **§2.11**. El patrón
 > completo de abajo (§2.2–2.10) es para entidades GRANDES o con UI custom.
 
@@ -897,84 +897,86 @@ total).
 | CRUD plano: nombre + unos pocos campos (text/number/textarea/switch/color/catalog) | Hay UI custom: tabs, secciones, wizard, vista de detalle |
 | El form entra en un grid de 12 columnas sin lógica condicional | El form tiene campos condicionales, cálculos o previews en vivo |
 | Las columnas son valores directos o un `render` simple | La fila/tabla necesita acciones especiales o estados complejos |
-| Ej.: **tower**, section, unitType, unitStatus, expenseCategory, unitFeature | Ej.: charge/chargeBatch, unit, collaborator, configuration |
+| Ej.: **practitioner**, userProfile, catálogos tenant-scoped de `catalogs/pages.tsx` (caregiverRelationship, song, referralSpecialty…) | Ej.: patient, screening, stimulationSession, followUp, configuration |
 
-> Catálogos ya migrados a este patrón (verificado): `tower`, `section`,
-> `unitType`, `unitStatus`, `unitFeature`, `unitRelationship`, `expenseCategory`,
-> `vehicle`, `userProfile`, `access`, `catalogs`. El **canónico es `tower`**.
+> Catálogos ya migrados a este patrón (verificado): `practitioner`, `userProfile`
+> y los catálogos de `catalogs/` (vía `createCatalogPage`/`createSimpleCatalogPage`,
+> que envuelven `CatalogCrudModule`). El **canónico es `practitioner`**.
 
 **Estructura (4 archivos):**
 
 ```
-tower/
-├── schema.ts                  # Zod schema + interface + FormValues (igual que §2.2)
-├── TowerListPage.tsx          # UN <CatalogCrudModule> declarativo
-├── services/TowerResource.ts  # createCrudApi (igual que §2.4)
-└── store/towerStore.ts        # createEntityStore (igual que §2.3)
+practitioner/
+├── schema.ts                         # Zod schema + interface + FormValues (igual que §2.2)
+├── PractitionerListPage.tsx          # UN <CatalogCrudModule> declarativo
+├── services/PractitionerResource.ts  # createCrudApi (igual que §2.4)
+└── store/practitionerStore.ts        # createEntityStore (igual que §2.3)
 ```
 
 No hay `List`, `Form`, `FormModal`, `TableRow` ni `hooks/`: los aporta el genérico.
 
-**Ejemplo canónico — `tower`.** Las 3 capas de datos son idénticas en forma a
+**Ejemplo canónico — `practitioner`.** Las 3 capas de datos son idénticas en forma a
 §2.2/§2.3/§2.4:
 
 ```typescript
-// store/towerStore.ts
-export const useTowerStore = createEntityStore<ITower>('tower')
+// store/practitionerStore.ts
+export const usePractitionerStore = createEntityStore<IPractitionerProfile>('practitioner')
 
-// services/TowerResource.ts
-export const TowerResource = createCrudApi<ITower, TowerFormValues>({ basePath: '/tower' })
+// services/PractitionerResource.ts
+export const PractitionerResource = createCrudApi<IPractitionerProfile, PractitionerFormValues>({
+  basePath: '/practitioner_profile',
+})
 
 // schema.ts
-export const towerFormSchema = z.object({
-  name: z.string().min(1, 'El nombre es requerido'),
-  floors_count: z.number().int().min(1, 'Mínimo 1 piso').nullable(),
-  section_id: z.string().optional(),
-  order: z.number().int().nullable(),
+export const practitionerFormSchema = z.object({
+  user_id: z.string().min(1, 'El usuario es requerido'),
+  license_number: z.string().min(1, 'La cédula profesional es requerida'),
+  specialty: z.string().min(1, 'La especialidad es requerida'),
 })
-export interface ITower extends IEntity {
-  name: string
-  floors_count?: number | null
-  section_id?: string | null
-  order?: number | null
-  section?: { id: string; name: string } | null
+export interface IPractitionerProfile extends IEntity {
+  user_id: string
+  license_number: string
+  specialty: string
+  health_center_id: string
+  user?: { id: string; name?: string } | null
+  health_center?: { id: string; name: string } | null
 }
-export type TowerFormValues = z.infer<typeof towerFormSchema>
+export type PractitionerFormValues = z.infer<typeof practitionerFormSchema>
 ```
 
-`TowerListPage.tsx` — TODO el módulo de UI es esta única etiqueta declarativa:
+`PractitionerListPage.tsx` — TODO el módulo de UI es esta única etiqueta declarativa:
 
 ```tsx
-export const TowerListPage = () => (
-  <CatalogCrudModule<ITower, TowerFormValues>
-    title="Torres"
-    description="Torres o edificios del clúster"
-    newLabel="Nueva torre"
-    editLabel="Editar torre"
-    searchPlaceholder="Buscar torres…"
-    permissionEntity="tower"
-    store={useTowerStore}
-    resource={TowerResource}
-    schema={towerFormSchema}
+export const PractitionerListPage = () => (
+  <CatalogCrudModule<IPractitionerProfile, PractitionerFormValues>
+    title="Profesionales de Salud"
+    description="Personal que aplica Pruebas EDI y consultas en tu organización"
+    newLabel="Nuevo profesional"
+    editLabel="Editar profesional"
+    searchPlaceholder="Buscar por cédula o especialidad…"
+    permissionEntity="practitioner_profile"
+    store={usePractitionerStore}
+    resource={PractitionerResource}
+    schema={practitionerFormSchema}
+    nameLabel="Profesional"
+    renderName={(p) => p.user?.name ?? '—'}
     buildDefaults={(entity) => ({
-      name: entity?.name ?? '',
-      floors_count: entity?.floors_count ?? null,
-      section_id: entity?.section_id ?? undefined,
-      order: entity?.order ?? null,
+      user_id: entity?.user_id ?? '',
+      license_number: entity?.license_number ?? '',
+      specialty: entity?.specialty ?? '',
     })}
     fields={[
-      { name: 'name', label: 'Nombre', required: true, placeholder: 'Torre A' },
-      { name: 'floors_count', label: 'Pisos', type: 'number', colSpan: 6 },
-      { name: 'order', label: 'Orden', type: 'number', colSpan: 6 },
-      { name: 'section_id', label: 'Sección', type: 'catalog', catalog: CatalogType.SECTION },
+      { name: 'user_id', label: 'Usuario', type: 'catalog', catalog: CatalogType.USER, required: true },
+      { name: 'license_number', label: 'Cédula profesional', required: true, colSpan: 6 },
+      { name: 'specialty', label: 'Especialidad', required: true, colSpan: 6 },
     ]}
     columns={[
-      { key: 'floors_count', label: 'Pisos' },
-      { key: 'section', label: 'Sección', render: (t) => t.section?.name ?? '—' },
+      { key: 'license_number', label: 'Cédula', className: 'font-mono' },
+      { key: 'specialty', label: 'Especialidad' },
     ]}
     initialSearch={{
-      sort: [{ field: 'order', direction: 'asc' }],
-      includes: [{ relation: 'section' }],
+      sort: [{ field: 'created_at', direction: 'desc' }],
+      includes: [{ relation: 'user' }],
     }}
   />
 )
@@ -987,7 +989,7 @@ export const TowerListPage = () => (
 | `title` / `description` | `string` | Encabezado de la página |
 | `newLabel` / `editLabel` | `string` | Texto del botón crear / título del modal en edición |
 | `searchPlaceholder` | `string` | Placeholder del buscador |
-| `permissionEntity` | `string` | Entidad de permisos (`verb.entity`), ej. `'tower'` → gatea crear/editar/borrar |
+| `permissionEntity` | `string` | Entidad de permisos (`verb.entity`), ej. `'practitioner_profile'` → gatea crear/editar/borrar |
 | `store` | `BoundEntityStore<T>` | El `createEntityStore` del módulo |
 | `resource` | `{ list, search, create, update, remove }` | El `createCrudApi` del módulo |
 | `schema` | `z.ZodType<V, V>` | El Zod schema del form |
@@ -1057,13 +1059,13 @@ Usá **`useLazyCatalogs(req)`** (variante lazy de `useCatalogs`, mismo retorno +
 `enable()`/`isEnabled`): no dispara hasta llamar `enable()`. Cableá `enable()` a la
 apertura del dropdown:
 ```tsx
-const unit = useLazyCatalogs(useMemo(() => ({ [CatalogType.UNIT]: { _sort: 'name' } }), []))
+const healthCenter = useLazyCatalogs(useMemo(() => ({ [CatalogType.HEALTH_CENTER]: { _sort: 'name' } }), []))
 // Select nativo de shadcn:
-<Select onOpenChange={(open) => { if (open) unit.enable() }}> … </Select>
+<Select onOpenChange={(open) => { if (open) healthCenter.enable() }}> … </Select>
 // MultiSelectFilter compartido (tiene prop dedicada onFirstOpen):
-<MultiSelectFilter … onFirstOpen={unit.enable} />
+<MultiSelectFilter … onFirstOpen={healthCenter.enable} />
 ```
-- **Granularidad (máximo ahorro):** cada filtro pesado/independiente (UNIT, USER) con su
+- **Granularidad (máximo ahorro):** cada filtro pesado/independiente (HEALTH_CENTER, USER) con su
   PROPIO `useLazyCatalogs`, así abrir un filtro carga sólo ESE catálogo. Catálogos chicos
   que se abren juntos pueden compartir uno.
 - **Memoizá el request** (`useMemo(() => ({...}), [])`) para no re-mapear opciones en cada
@@ -1097,8 +1099,8 @@ id/ids), así es drop-in con `<Controller>` de RHF. Búsqueda en CLIENTE por def
 <SearchSelect<ICatalogItem>
   value={field.value}
   onChange={(v) => field.onChange((v as string | null) ?? '')}
-  options={catalogs[CatalogType.UNIT]}
-  placeholder="Buscar unidad…"
+  options={catalogs[CatalogType.HEALTH_CENTER]}
+  placeholder="Buscar centro de salud…"
 />
 
 // Lista grande / remota → typeahead con debounce (MISMO componente):
@@ -1117,7 +1119,7 @@ Props clave: `value`, `onChange`, `options` (cliente) | `loadOptions` (remoto), 
 `menuPortal` (def. true — evita clipping dentro de Sheets/Dialogs).
 
 - **Cuándo usarlo:** cualquier select cuya lista convenga filtrar (catálogos medianos+, usuarios,
-  unidades, conceptos…). Para 3-5 opciones fijas, el `<Select>` shadcn simple sigue bien.
+  centros de salud, especialidades…). Para 3-5 opciones fijas, el `<Select>` shadcn simple sigue bien.
 - **Compone con lazy (§2.12):** en filtros, alimentá `options` desde `useLazyCatalogs` y disparás
   `enable()` al abrir; en remoto el typeahead ni siquiera carga el catálogo entero.
 - **`onChange` devuelve `string | string[] | null`** — en single coerce con `(v as string|null) ?? ''`
@@ -1132,7 +1134,7 @@ Módulo CRUD declarativo para **catálogos simples** (ver §2.11). Una sola etiq
 `<CatalogCrudModule>` genera lista + búsqueda + paginación + modal de
 alta/edición + borrado + permisos a partir de props (`fields`, `columns`,
 `buildDefaults`, `initialSearch`). Para catálogos grandes o con UI custom NO se
-usa: ir al patrón completo (§2.2–2.10). Canónico: `modules/tower`.
+usa: ir al patrón completo (§2.2–2.10). Canónico: `modules/practitioner`.
 
 ### Pagination
 ```tsx

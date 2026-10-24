@@ -15,44 +15,42 @@ function makeSubItem(title: string, group?: string): NavSubItem {
 describe('groupNavSubItems — múltiples grupos', () => {
   it('agrupa por group y ordena grupos e items alfabéticamente (es)', () => {
     const subItems: NavSubItem[] = [
-      makeSubItem('Tipos de Proveedor', 'Proveedores'),
-      makeSubItem('Categorías de Egreso', 'Tesorería'),
-      makeSubItem('Puestos de Empleado', 'RRHH'),
-      makeSubItem('Tipos de Servicio', 'Proveedores'),
-      makeSubItem('Frecuencia de Pago', 'RRHH'),
-      makeSubItem('Propósitos de Cuenta', 'Tesorería'),
+      makeSubItem('Dinámicas', 'Estimulación'),
+      makeSubItem('Especialidades de Referencia', 'Seguimiento'),
+      makeSubItem('Reactivos', 'Prueba EDI'),
+      makeSubItem('Tipos de Grupo', 'Estimulación'),
+      makeSubItem('Grupos de Edad', 'Prueba EDI'),
+      makeSubItem('Tipos de Seguimiento', 'Seguimiento'),
     ]
 
     const result = groupNavSubItems(subItems)
 
     expect(result).not.toBeNull()
-    expect(result?.map((block) => block.label)).toEqual(['Proveedores', 'RRHH', 'Tesorería'])
-    expect(result?.find((block) => block.label === 'RRHH')?.items.map((i) => i.title)).toEqual([
-      'Frecuencia de Pago',
-      'Puestos de Empleado',
+    expect(result?.map((block) => block.label)).toEqual(['Estimulación', 'Prueba EDI', 'Seguimiento'])
+    expect(result?.find((block) => block.label === 'Prueba EDI')?.items.map((i) => i.title)).toEqual([
+      'Grupos de Edad',
+      'Reactivos',
     ])
-    expect(result?.find((block) => block.label === 'Proveedores')?.items.map((i) => i.title)).toEqual([
-      'Tipos de Proveedor',
-      'Tipos de Servicio',
-    ])
-    expect(result?.find((block) => block.label === 'Tesorería')?.items.map((i) => i.title)).toEqual([
-      'Categorías de Egreso',
-      'Propósitos de Cuenta',
-    ])
+    expect(
+      result?.find((block) => block.label === 'Estimulación')?.items.map((i) => i.title)
+    ).toEqual(['Dinámicas', 'Tipos de Grupo'])
+    expect(result?.find((block) => block.label === 'Seguimiento')?.items.map((i) => i.title)).toEqual(
+      ['Especialidades de Referencia', 'Tipos de Seguimiento']
+    )
   })
 
   it('pone los items sin group en un bloque final "Otros", tras los grupos ordenados', () => {
     const subItems: NavSubItem[] = [
       makeSubItem('Zeta sin grupo'),
-      makeSubItem('Tipos de Servicio', 'Proveedores'),
-      makeSubItem('Puestos de Empleado', 'RRHH'),
+      makeSubItem('Tipos de Grupo', 'Estimulación'),
+      makeSubItem('Reactivos', 'Prueba EDI'),
       makeSubItem('Alfa sin grupo'),
     ]
 
     const result = groupNavSubItems(subItems)
 
     expect(result).not.toBeNull()
-    expect(result?.map((block) => block.label)).toEqual(['Proveedores', 'RRHH', 'Otros'])
+    expect(result?.map((block) => block.label)).toEqual(['Estimulación', 'Prueba EDI', 'Otros'])
     expect(result?.at(-1)?.items.map((i) => i.title)).toEqual(['Alfa sin grupo', 'Zeta sin grupo'])
   })
 
@@ -60,13 +58,13 @@ describe('groupNavSubItems — múltiples grupos', () => {
     const subItems: NavSubItem[] = [
       makeSubItem('Zeta sin grupo'),
       makeSubItem('Catálogo misceláneo', 'Otros'),
-      makeSubItem('Puestos de Empleado', 'RRHH'),
+      makeSubItem('Reactivos', 'Prueba EDI'),
     ]
 
     const result = groupNavSubItems(subItems)
 
     expect(result).not.toBeNull()
-    expect(result?.map((block) => block.label)).toEqual(['Otros', 'RRHH'])
+    expect(result?.map((block) => block.label)).toEqual(['Otros', 'Prueba EDI'])
     expect(result?.find((block) => block.label === 'Otros')?.items.map((i) => i.title)).toEqual([
       'Catálogo misceláneo',
       'Zeta sin grupo',
@@ -75,33 +73,33 @@ describe('groupNavSubItems — múltiples grupos', () => {
 
   it('normaliza con trim los valores de group para no partir un módulo en dos bloques', () => {
     const subItems: NavSubItem[] = [
-      makeSubItem('Puestos de Empleado', ' RRHH'),
-      makeSubItem('Frecuencia de Pago', 'RRHH '),
-      makeSubItem('Tipos de Servicio', 'Proveedores'),
+      makeSubItem('Reactivos', ' Prueba EDI'),
+      makeSubItem('Grupos de Edad', 'Prueba EDI '),
+      makeSubItem('Tipos de Grupo', 'Estimulación'),
     ]
 
     const result = groupNavSubItems(subItems)
 
     expect(result).not.toBeNull()
-    expect(result?.map((block) => block.label)).toEqual(['Proveedores', 'RRHH'])
-    expect(result?.find((block) => block.label === 'RRHH')?.items.map((i) => i.title)).toEqual([
-      'Frecuencia de Pago',
-      'Puestos de Empleado',
+    expect(result?.map((block) => block.label)).toEqual(['Estimulación', 'Prueba EDI'])
+    expect(result?.find((block) => block.label === 'Prueba EDI')?.items.map((i) => i.title)).toEqual([
+      'Grupos de Edad',
+      'Reactivos',
     ])
   })
 })
 
 describe('groupNavSubItems — sin agrupación (0 o 1 grupo distinto)', () => {
   it('devuelve null cuando ningún subItem tiene group', () => {
-    const subItems: NavSubItem[] = [makeSubItem('Torres'), makeSubItem('Secciones')]
+    const subItems: NavSubItem[] = [makeSubItem('Pacientes'), makeSubItem('Tutores')]
 
     expect(groupNavSubItems(subItems)).toBeNull()
   })
 
   it('devuelve null cuando todos los subItems comparten el mismo group', () => {
     const subItems: NavSubItem[] = [
-      makeSubItem('Torres', 'Organización'),
-      makeSubItem('Secciones', 'Organización'),
+      makeSubItem('Pacientes', 'Organización'),
+      makeSubItem('Tutores', 'Organización'),
     ]
 
     expect(groupNavSubItems(subItems)).toBeNull()
@@ -109,18 +107,15 @@ describe('groupNavSubItems — sin agrupación (0 o 1 grupo distinto)', () => {
 
   it('devuelve null cuando solo hay un valor de group distinto mezclado con items sin group', () => {
     const subItems: NavSubItem[] = [
-      makeSubItem('Torres', 'Organización'),
-      makeSubItem('Secciones'),
+      makeSubItem('Pacientes', 'Organización'),
+      makeSubItem('Tutores'),
     ]
 
     expect(groupNavSubItems(subItems)).toBeNull()
   })
 
   it('ignora valores de group vacíos o solo espacios como si no tuvieran group', () => {
-    const subItems: NavSubItem[] = [
-      makeSubItem('Torres', ''),
-      makeSubItem('Secciones', '   '),
-    ]
+    const subItems: NavSubItem[] = [makeSubItem('Pacientes', ''), makeSubItem('Tutores', '   ')]
 
     expect(groupNavSubItems(subItems)).toBeNull()
   })

@@ -231,6 +231,6 @@ class TenantEntitlementController extends Controller
             }
         }
 
-        return $this->planPricingService->planForUnits(null);
+        return $this->planPricingService->defaultPlan();
     }
 }

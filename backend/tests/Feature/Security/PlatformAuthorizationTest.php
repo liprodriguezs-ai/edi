@@ -71,8 +71,8 @@ final class PlatformAuthorizationTest extends TestCase
     private function tenantAdminToken(User $user): string
     {
         return $user->createToken('admin', [
-            'read.role', 'read.user', 'update.user', 'read.unit', 'update.unit',
-            'read.charge', 'create.payment', 'manage.subscription',
+            'read.role', 'read.user', 'update.user', 'read.patient', 'update.patient',
+            'read.screening', 'create.screening', 'manage.subscription',
         ])->plainTextToken;
     }
 
@@ -138,7 +138,7 @@ final class PlatformAuthorizationTest extends TestCase
 
         // Without read.role → denied.
         $bare = $this->makeUser($tenant);
-        $bareToken = $bare->createToken('bare', ['read.unit'])->plainTextToken;
+        $bareToken = $bare->createToken('bare', ['read.patient'])->plainTextToken;
 
         $this->request($bareToken)
             ->getJson("/api/role/permissions/{$role->getKey()}")

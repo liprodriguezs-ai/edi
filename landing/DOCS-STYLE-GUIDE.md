@@ -6,7 +6,7 @@ antes de tocar cualquier página.
 
 El contenido vive en `src/content/docs/docs/**`. El subdirectorio extra es a
 propósito: el slug de cada entrada es su ruta relativa a `src/content/docs/`, así
-que `docs/cobranza/pagos.md` se publica en `/docs/cobranza/pagos`.
+que `docs/agenda/citas.mdx` se publica en `/docs/agenda/citas`.
 
 > **Nunca** crees `src/content/docs/index.md`. Su slug sería `''` y chocaría con
 > `src/pages/index.astro`, la home de la landing.
@@ -15,23 +15,23 @@ que `docs/cobranza/pagos.md` se publica en `/docs/cobranza/pagos`.
 
 ## 1. Para quién escribimos
 
-Una persona que administra un organización en México. Sabe de cuotas, asambleas y
-morosos; no sabe de bases de datos, endpoints ni estados finitos. Puede ser la
-administradora contratada, el tesorero voluntario que da su tiempo los sábados, o
-un vecino que solo quiere ver cuánto debe.
+Una persona que trabaja en un centro de salud de primer nivel en México: la
+enfermera o el médico que aplica la Prueba EDI, la persona de recepción que agenda
+las citas, o el administrador del centro que da de alta usuarios y revisa los
+reportes. Sabe de desarrollo infantil, cartillas y citas; no sabe de bases de
+datos, endpoints ni estados finitos.
 
-Consecuencia práctica: **el vocabulario es el del organización, no el del código.**
+Consecuencia práctica: **el vocabulario es el del centro de salud, no el del código.**
 
 | Escribe | Nunca escribas |
 |---|---|
-| cuota, cargo | `charge`, `charge_batch` |
-| organización, organización | `tenant`, organización |
-| casa, unidad | `unit_id` |
-| folio de recibo | `receipt_number` |
-| indiviso | `ownership_share` |
-| arrendatario | inquilino, `renter` |
-| saldo a favor | `credit_balance` |
-| $1,500.00 MXN | 150000, centavos, *minor units* |
+| paciente | `patient`, niño (como entidad), `child` |
+| tutor, cuidador | `caregiver`, `patient_caregiver` |
+| Prueba EDI | `screening`, tamizaje (en pasos de la interfaz) |
+| semáforo: verde, amarillo, rojo | `result_color_id`, `situation_id` |
+| seguimiento, referencia | `follow_up`, `referral` |
+| cita | `appointment` |
+| centro de salud | `tenant`, `health_center_id` |
 
 ---
 
@@ -46,16 +46,16 @@ Consecuencia práctica: **el vocabulario es el del organización, no el del cód
 
 ## 3. Voz
 
-- **Imperativo en los pasos.** "Selecciona el concepto", no "el concepto deberá
-  ser seleccionado" ni "podemos seleccionar el concepto".
-- **Voz activa.** "EDI genera el folio", no "el folio es generado".
+- **Imperativo en los pasos.** "Selecciona el paciente", no "el paciente deberá
+  ser seleccionado" ni "podemos seleccionar el paciente".
+- **Voz activa.** "EDI calcula el semáforo", no "el semáforo es calculado".
 - **Sin minimizar el esfuerzo del lector.** Prohibidas: *simplemente*, *solo
   tienes que*, *es muy fácil*, *basta con*. Si algo fuera fácil, no estaría
   documentado.
 - **Sin relleno.** Nada de "en esta sección aprenderás a…". Entra directo.
 - Los nombres de botón, pestaña, campo o menú van en **negrita** y **literales**
-  a la interfaz. Si la pantalla dice **Cobros programados**, la documentación
-  dice **Cobros programados** — no "lotes de cobro".
+  a la interfaz. Si la pantalla dice **Sala de espera**, la documentación
+  dice **Sala de espera** — no "cola de pacientes".
 
 ---
 
@@ -63,14 +63,14 @@ Consecuencia práctica: **el vocabulario es el del organización, no el del cód
 
 Ocho bloques, en este orden. Los que no apliquen se omiten; no se reordenan.
 
-1. **Qué es** — una o dos frases. Qué resuelve, en lenguaje de administrador.
+1. **Qué es** — una o dos frases. Qué resuelve, en lenguaje del centro de salud.
 2. **Quién puede usarlo** — los roles, como dato. Es la única repetición
    permitida con la sección de Roles, y es intencional.
 3. **Antes de empezar** — prerequisitos reales, solo si existen.
 4. **Cómo se hace** — `<Steps>` con pasos numerados.
 5. **Qué significa cada campo** — tabla, solo si el formulario lo amerita.
 6. **Qué pasa después** — efectos: qué se notifica, qué estado cambia, qué se
-   desbloquea o se bloquea. Imprescindible en cobranza y accesos.
+   desbloquea o se bloquea. Imprescindible en la Prueba EDI y el seguimiento.
 7. **Cuidado con** — `<Aside type="caution">` para lo irreversible.
 8. **Relacionado** — `<LinkCard>` a las páginas contiguas.
 
@@ -90,28 +90,26 @@ frecuentes y Solución de problemas **no explican**: enrutan.
 > **Si una explicación de más de tres líneas aparece en dos páginas, es un bug de
 > documentación.** Se deja en el módulo y se enlaza.
 
-Las anclas son parte del contrato: `/docs/cobranza/pagos#registrar-un-pago` es
+Las anclas son parte del contrato: `/docs/agenda/citas#agendar-una-cita` es
 una URL pública. **Renombrar un encabezado rompe todos los enlaces que apuntan a
 él.** Si cambias un encabezado, busca quién lo enlazaba y arréglalo en el mismo
 cambio.
 
 ---
 
-## 6. El organización de ejemplo
+## 6. El centro de salud de ejemplo
 
-Todos los ejemplos usan el mismo organización ficticio. Así el lector sigue un hilo
+Todos los ejemplos usan el mismo centro de salud ficticio. Así el lector sigue un hilo
 coherente y nunca se filtra información de un cliente real — ni en el texto ni en
 las capturas de pantalla.
 
-- **Residencial Las Palmas** — organización horizontal, 48 casas, Guadalajara.
-- Secciones: **Sección Norte** y **Sección Sur**. Casas: **Casa 1** a **Casa 48**.
-- Conceptos de cobro: **Cuota de mantenimiento** $1,500.00 MXN mensual,
-  **Cuota de vigilancia** $400.00 MXN mensual, **Derrama para portón** (eventual).
-- Personas: **Laura Méndez** (administradora), **Roberto Cruz** (tesorero),
-  **Ana Salgado** (residente, Casa 12), **Miguel Torres** (vigilante).
+- **Centro de Salud Las Palmas** — centro de primer nivel, Guadalajara.
+- Personas: **Laura Méndez** (administradora), **Roberto Cruz** (profesional de
+  salud que aplica la prueba EDI), **Ana Salgado** (recepción).
+- Paciente de ejemplo: **Sofía Ramírez**, 18 meses; cuidadora: **María López** (madre).
 
-No inventes otros nombres ni otros montos. Si necesitas un caso nuevo, extiende
-este organización y anótalo aquí.
+No inventes otros nombres. Si necesitas un caso nuevo, extiende este centro de
+salud y anótalo aquí.
 
 ---
 
@@ -126,7 +124,7 @@ import { Steps, Aside, LinkCard, CardGrid, Card, Tabs, TabItem } from '@astrojs/
 | Componente | Cuándo |
 |---|---|
 | `<Steps>` | Todo procedimiento de más de dos pasos. Envuelve una lista numerada. |
-| `<Aside type="caution">` | Acciones irreversibles o con consecuencia de dinero. |
+| `<Aside type="caution">` | Acciones irreversibles (cerrar o anular una prueba, cancelar una cita). |
 | `<Aside type="tip">` | Atajos y buenas prácticas. Con moderación. |
 | `<Aside type="note">` | Aclaraciones que interrumpirían el párrafo. |
 | `<LinkCard>` | El bloque "Relacionado" del final. |
@@ -142,8 +140,8 @@ está registrado globalmente y podría interpretarlas.
 
 ```yaml
 ---
-title: "Registrar un pago"
-description: "Cómo se captura un pago de un vecino y qué pasa con sus cargos."
+title: "Agendar una cita"
+description: "Cómo se agenda la cita de un paciente y qué pasa cuando llega a la sala de espera."
 sidebar:
   order: 9
 ---
@@ -167,7 +165,7 @@ sidebar:
   Astro no redimensiona ni transcodifica nada.
 - **Alt text descriptivo obligatorio.** El sitio tiene compromiso de cero
   violaciones de accesibilidad y las capturas son la regresión más frecuente.
-- Solo con datos del organización de ejemplo. Nunca con datos de un cliente real.
+- Solo con datos del centro de salud de ejemplo. Nunca con datos de un cliente real.
 
 ---
 

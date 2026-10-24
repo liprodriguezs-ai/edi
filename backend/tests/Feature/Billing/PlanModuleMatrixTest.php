@@ -19,9 +19,9 @@ use Modules\SubscriptionPlan\Services\MultiItemSubscriptionService;
 use Tests\TestCase;
 
 /**
- * Verifies the billing catalog seeder after the 2026-07 collapse: ONE sellable
- * module (`base`) anchoring every platform module, the five priced plans, the
- * price-less consultative plan, and the plan_module_price unique constraint.
+ * Verifies the billing catalog seeder: ONE sellable module (`base`), ONE plan
+ * (`basico`, $100 MXN/month), the migration that retires the former unit-band
+ * plans, and the plan_module_price unique constraint.
  *
  * Amounts are integer minor units (cents).
  */
@@ -33,9 +33,7 @@ final class PlanModuleMatrixTest extends TestCase
     {
         parent::setUp();
 
-        // The pivot maps the base billable module to real platform `module` rows
-        // by name (Cobros/Avisos/Control de Accesos/Egresos/Proveedores/Cuentas
-        // Bancarias + el organización de Paquetería), so seed them.
+        // The seeder resolves the base pivot against real platform `module` rows.
         $this->seed(ModuleTableSeeder::class);
         $this->seed(PlanModuleMatrixSeeder::class);
     }
@@ -53,7 +51,6 @@ final class PlanModuleMatrixTest extends TestCase
 
     public function test_base_is_the_only_sellable_module(): void
     {
-        // Paquetería y Amenidades dejaron de venderse por separado.
         $this->assertSame(['base'], BillableModule::pluck('key')->all());
     }
 
@@ -71,32 +68,79 @@ final class PlanModuleMatrixTest extends TestCase
         $this->assertSame(0, DB::table('billable_module')->count());
     }
 
-    public function test_matrix_has_base_month_price_of_45000_for_basico(): void
+    public function test_seeding_leaves_exactly_one_active_public_plan_basico_at_100_pesos(): void
     {
-        $plan = BillingPackage::where('key', 'basico')->first();
+        $plans = BillingPackage::query()->where('is_active', true)->where('is_public', true)->get();
+
+        $this->assertSame(['basico'], $plans->pluck('key')->all());
+
+        $plan = $plans->first();
+        $this->assertSame('Básico', $plan->name);
+        $this->assertStringNotContainsString('casas', (string) $plan->description);
+
         $baseModule = BillableModule::where('key', BillableModule::KEY_BASE)->first();
-
-        $this->assertNotNull($plan);
-        $this->assertSame(1, $plan->suggested_unit_min);
-        $this->assertSame(25, $plan->suggested_unit_max);
-
-        $price = PlanModulePrice::query()
+        $prices = PlanModulePrice::query()
             ->where('billing_package_id', $plan->id)
             ->where('billable_module_id', $baseModule->id)
-            ->where('interval', 'month')
-            ->first();
+            ->pluck('unit_amount', 'interval');
 
-        $this->assertNotNull($price);
-        $this->assertSame(45000, $price->unit_amount);
+        $this->assertSame(10000, $prices['month']);
+        $this->assertSame(114000, $prices['year']);
     }
 
-    public function test_seeder_writes_one_plan_module_row_per_plan_for_the_base_module(): void
+    public function test_billing_package_no_longer_has_a_unit_band(): void
+    {
+        $columns = Schema::getColumnListing('billing_package');
+
+        $this->assertNotContains('suggested_unit_min', $columns);
+        $this->assertNotContains('suggested_unit_max', $columns);
+    }
+
+    public function test_retire_migration_deactivates_the_former_plans_and_reprices_basico(): void
+    {
+        $retired = ['inicial', 'esencial', 'avanzado', 'premium', 'a_medida'];
+        foreach ($retired as $sort => $key) {
+            BillingPackage::create([
+                'key' => $key,
+                'name' => ucfirst($key),
+                'sort_order' => 20 + $sort,
+                'is_active' => true,
+                'is_public' => true,
+            ]);
+        }
+
+        $basico = BillingPackage::where('key', 'basico')->firstOrFail();
+        PlanModulePrice::where('billing_package_id', $basico->id)->where('interval', 'month')->update(['unit_amount' => 45000]);
+        PlanModulePrice::where('billing_package_id', $basico->id)->where('interval', 'year')->update(['unit_amount' => 513000]);
+
+        $migration = require database_path('../Modules/SubscriptionPlan/database/migrations/2026_10_22_200000_retire_unit_band_billing_plans.php');
+        $migration->up();
+
+        foreach ($retired as $key) {
+            $plan = BillingPackage::where('key', $key)->firstOrFail();
+            $this->assertFalse($plan->is_active, "{$key} must be retired");
+            $this->assertFalse($plan->is_public, "{$key} must be hidden");
+        }
+        $this->assertTrue($basico->fresh()->is_active);
+        $this->assertSame(
+            ['month' => 10000, 'year' => 114000],
+            PlanModulePrice::where('billing_package_id', $basico->id)->pluck('unit_amount', 'interval')->sortKeys()->all(),
+        );
+
+        $migration->down();
+
+        foreach ($retired as $key) {
+            $plan = BillingPackage::where('key', $key)->firstOrFail();
+            $this->assertTrue($plan->is_active && $plan->is_public, "{$key} must be restored by down()");
+        }
+    }
+
+    public function test_seeder_writes_the_plan_module_row_for_the_base_module(): void
     {
         $baseModule = BillableModule::where('key', BillableModule::KEY_BASE)->first();
-        $keys = ['basico', 'inicial', 'esencial', 'avanzado', 'premium'];
 
-        $plans = BillingPackage::whereIn('key', $keys)->get();
-        $this->assertCount(5, $plans);
+        $plans = BillingPackage::query()->get();
+        $this->assertCount(1, $plans);
 
         foreach ($plans as $plan) {
             $planModule = PlanModule::query()
@@ -120,29 +164,6 @@ final class PlanModuleMatrixTest extends TestCase
 
     // (Legacy PricingService "no leak into public catalog" assertion removed with
     // the legacy banded catalog in billing v2 S5.)
-
-    public function test_all_five_plans_are_seeded_active(): void
-    {
-        $keys = ['basico', 'inicial', 'esencial', 'avanzado', 'premium'];
-
-        $plans = BillingPackage::whereIn('key', $keys)->get();
-
-        $this->assertCount(5, $plans);
-        $this->assertTrue($plans->every(fn (BillingPackage $p): bool => $p->is_active === true));
-    }
-
-    public function test_contact_sales_plan_is_public_active_and_price_less(): void
-    {
-        $plan = BillingPackage::where('key', 'a_medida')->first();
-
-        $this->assertNotNull($plan);
-        $this->assertTrue($plan->is_active);
-        $this->assertTrue($plan->is_public);
-        $this->assertSame(301, $plan->suggested_unit_min);
-        // No upper bound: that is what makes it the "more than 300 casas" tier.
-        $this->assertNull($plan->suggested_unit_max);
-        $this->assertSame(0, PlanModulePrice::where('billing_package_id', $plan->id)->count());
-    }
 
     public function test_collapse_migration_is_safe_when_the_retired_modules_are_absent(): void
     {
@@ -214,7 +235,7 @@ final class PlanModuleMatrixTest extends TestCase
         $this->assertSame('price_basico_base_month', $price->stripe_price_id);
         $this->assertSame('prod_base', $price->stripe_product_id);
         // The seeder still owns unit_amount on every re-seed.
-        $this->assertSame(45000, $price->unit_amount);
+        $this->assertSame(10000, $price->unit_amount);
 
         // Checkout resolution reads exactly this id — proves the price is still
         // billable after the re-seed, not merely that the column is untouched.

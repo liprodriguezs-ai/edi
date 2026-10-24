@@ -8,15 +8,15 @@ sidebar:
 import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
 
 La **Prueba EDI** es la aplicación del instrumento de Evaluación del Desarrollo
-Infantil a un niño. EDI calcula el resultado en semáforo (verde, amarillo o rojo)
+Infantil a un paciente. EDI calcula el resultado en semáforo (verde, amarillo o rojo)
 con las reglas del grupo de edad que se aplica.
 
-Una prueba se empieza desde el expediente del niño, con **Nueva Prueba EDI**
-(ver [Empezar una Prueba EDI](/docs/expediente/nino/#empezar-una-prueba-edi)), o
+Una prueba se empieza desde el expediente del paciente, con **Nueva Prueba EDI**
+(ver [Empezar una Prueba EDI](/docs/expediente/paciente/#empezar-una-prueba-edi)), o
 al iniciar la atención de una cita de **Prueba EDI** en la
 [Agenda](/docs/agenda/citas/#atender-una-cita).
 
-Para consultar todas las pruebas, de todos los niños, usa el menú
+Para consultar todas las pruebas, de todos los pacientes, usa el menú
 **Reportes → Prueba EDI**.
 
 ## Quién puede usarlo
@@ -61,8 +61,8 @@ Cada prueba tiene un estado:
 </Steps>
 
 Si cierras la pantalla a medias, la prueba queda en **Borrador**. Retómala con
-**Continuar captura**, desde la pestaña **Pruebas EDI** del expediente o desde el
-detalle de la prueba.
+**Continuar captura**, desde la opción **Prueba EDI** del menú del expediente o
+desde el detalle de la prueba.
 
 ## Cerrar la prueba y agendar la próxima cita
 
@@ -98,7 +98,7 @@ ocasionales, fuera del flujo normal:
   sin cambiar nada. Encendido, vuelve a calcular con las reglas de esa prueba y
   guarda el resultado. Pide un **Motivo**.
 - **Anular prueba**: para una prueba capturada por error, por ejemplo a otro
-  niño. Pide un **Motivo**.
+  paciente. Pide un **Motivo**.
 
 <Aside type="caution">
 **Anular prueba** no se puede deshacer. La prueba queda como **Anulada**.
@@ -109,9 +109,9 @@ ocasionales, fuera del flujo normal:
 - **Descargar documento**: disponible en pruebas **Calificadas** o **Cerradas**.
 - **Agendar próxima cita**: en una prueba **Cerrada**, abre el formulario con la
   fecha sugerida.
-- **Volver al expediente**: regresa a la pestaña **Pruebas EDI** del niño.
+- **Volver al expediente**: regresa a la opción **Prueba EDI** del expediente del paciente.
 
 ## Relacionado
 
-<LinkCard title="Expediente del niño" href="/docs/expediente/nino/" />
+<LinkCard title="Expediente del paciente" href="/docs/expediente/paciente/" />
 <LinkCard title="Agenda: citas y sala de espera" href="/docs/agenda/citas/" />

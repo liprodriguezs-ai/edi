@@ -9,6 +9,7 @@ use Modules\Setting\Models\Setting;
 use Modules\SubscriptionPlan\Models\TenantEntitlement;
 use Modules\SubscriptionPlan\Services\EntitlementService;
 use Modules\System\Models\System;
+use Modules\System\Services\ModuleTenantService;
 use Modules\Tenant\Models\Tenant;
 use Stancl\Tenancy\Database\TenantScope;
 use Tests\Feature\Billing\Concerns\BillingMatrixFixtures;
@@ -47,14 +48,14 @@ final class EntitlementServiceTest extends TestCase
         $tenant = $this->makeTenant();
 
         [$systemA, $systemB] = [System::factory()->create(), System::factory()->create()];
-        $moduleA = $this->makeModuleIn($systemA, 'Cobros');
+        $moduleA = $this->makeModuleIn($systemA, 'Pacientes');
         $moduleB = $this->makeModuleIn($systemB, 'Avisos');
         // A billable module the tenant will NOT be granted (must end disabled).
-        $ungranted = $this->makeModuleIn($systemB, 'Paquetería');
+        $ungranted = $this->makeModuleIn($systemB, 'Módulo adicional');
 
         $base = $this->makeBillableModule('base', 'Plan Base', [$moduleA, $moduleB], isBase: true);
         // Make $ungranted billable (a different billable module) so it enters module_tenant.
-        $this->makeBillableModule('package', 'Paquetería', [$ungranted]);
+        $this->makeBillableModule('addon', 'Módulo adicional', [$ungranted]);
 
         $plan = $this->makePlan('esencial');
 
@@ -84,7 +85,7 @@ final class EntitlementServiceTest extends TestCase
         $systemAddon = System::factory()->create();
         $systemOrphan = System::factory()->create();
 
-        $module = $this->makeModuleIn($systemGranted, 'Cobros');
+        $module = $this->makeModuleIn($systemGranted, 'Pacientes');
         $base = $this->makeBillableModule('base', 'Plan Base', [$module], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -117,13 +118,21 @@ final class EntitlementServiceTest extends TestCase
         $tenant = $this->makeTenant();
 
         $system = System::factory()->create();
-        // permission_entity 'charge_batch' matches EntitlementService::moduleSettingPrefixes,
-        // which owns the "collections." Setting slug prefix that gets purged on revoke.
-        $collectionsModule = $this->makeModuleIn($system, 'Cobros', 'charge_batch');
+        // EntitlementService::moduleSettingPrefixes() ships empty (no EDI module owns
+        // purgeable Setting rows yet), so the purge machinery is exercised through a
+        // subclass mapping a module's permission_entity to its slug prefix.
+        $collectionsModule = $this->makeModuleIn($system, 'Módulo configurable', 'configurable_module');
         $base = $this->makeBillableModule('base', 'Plan Base', [$collectionsModule], isBase: true);
         $plan = $this->makePlan('esencial');
 
-        $service = app(EntitlementService::class);
+        $service = new class(app(ModuleTenantService::class)) extends EntitlementService
+        {
+            protected function moduleSettingPrefixes(): array
+            {
+                return ['configurable_module' => ['collections.']];
+            }
+        };
+        $this->app->instance(EntitlementService::class, $service);
         $this->grantModule($tenant, $base, $plan, TenantEntitlement::SOURCE_STRIPE, ['interval' => 'month']);
 
         // Tenant-scoped config row belonging to the Collections module.
@@ -163,11 +172,11 @@ final class EntitlementServiceTest extends TestCase
         $systemBase = System::factory()->create();
         $systemAddon = System::factory()->create();
 
-        $baseModuleRow = $this->makeModuleIn($systemBase, 'Cobros');
-        $addonModuleRow = $this->makeModuleIn($systemAddon, 'Paquetería');
+        $baseModuleRow = $this->makeModuleIn($systemBase, 'Pacientes');
+        $addonModuleRow = $this->makeModuleIn($systemAddon, 'Módulo adicional');
 
         $base = $this->makeBillableModule('base', 'Plan Base', [$baseModuleRow], isBase: true);
-        $addon = $this->makeBillableModule('package', 'Paquetería', [$addonModuleRow]);
+        $addon = $this->makeBillableModule('addon', 'Módulo adicional', [$addonModuleRow]);
         $plan = $this->makePlan('esencial');
 
         $service = app(EntitlementService::class);

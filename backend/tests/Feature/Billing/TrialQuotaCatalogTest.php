@@ -31,6 +31,12 @@ final class TrialQuotaCatalogTest extends TestCase
     /** @var array<string> */
     protected $connectionsToTransact = [];
 
+    /**
+     * The quota machinery is resource-key agnostic and PlanQuota::RESOURCES ships
+     * empty, so these tests drive it with an arbitrary key.
+     */
+    private const RESOURCE = 'screening';
+
     protected function tearDown(): void
     {
         if (tenancy()->initialized) {
@@ -52,13 +58,13 @@ final class TrialQuotaCatalogTest extends TestCase
         PlanQuota::create([
             'billing_package_id' => null,
             'scope' => PlanQuota::SCOPE_TRIAL,
-            'resource_key' => PlanQuota::RESOURCE_VISITOR,
+            'resource_key' => self::RESOURCE,
             'limit_value' => 5,
         ]);
 
         $tenant = $this->makeTenant();
 
-        $limit = $tenant->run(fn () => app(QuotaService::class)->resolveQuota(PlanQuota::RESOURCE_VISITOR, PlanQuota::SCOPE_TRIAL));
+        $limit = $tenant->run(fn () => app(QuotaService::class)->resolveQuota(self::RESOURCE, PlanQuota::SCOPE_TRIAL));
 
         $this->assertSame(5, $limit);
     }
@@ -80,13 +86,13 @@ final class TrialQuotaCatalogTest extends TestCase
         PlanQuota::create([
             'billing_package_id' => null,
             'scope' => PlanQuota::SCOPE_TRIAL,
-            'resource_key' => PlanQuota::RESOURCE_AMENITY_RESERVATION,
+            'resource_key' => self::RESOURCE,
             'limit_value' => 3,
         ]);
         PlanQuota::create([
             'billing_package_id' => $premium->id,
             'scope' => PlanQuota::SCOPE_TRIAL,
-            'resource_key' => PlanQuota::RESOURCE_AMENITY_RESERVATION,
+            'resource_key' => self::RESOURCE,
             'limit_value' => 10,
         ]);
 
@@ -102,10 +108,10 @@ final class TrialQuotaCatalogTest extends TestCase
                 'expires_at' => now()->addDays(14),
             ]);
 
-            return app(QuotaService::class)->resolveQuota(PlanQuota::RESOURCE_AMENITY_RESERVATION, PlanQuota::SCOPE_TRIAL);
+            return app(QuotaService::class)->resolveQuota(self::RESOURCE, PlanQuota::SCOPE_TRIAL);
         });
 
-        $otherLimit = $otherTenant->run(fn () => app(QuotaService::class)->resolveQuota(PlanQuota::RESOURCE_AMENITY_RESERVATION, PlanQuota::SCOPE_TRIAL));
+        $otherLimit = $otherTenant->run(fn () => app(QuotaService::class)->resolveQuota(self::RESOURCE, PlanQuota::SCOPE_TRIAL));
 
         $this->assertSame(10, $premiumLimit, 'A tenant on Premium must see the plan-specific row');
         $this->assertSame(3, $otherLimit, 'A tenant on any other plan must see the global row');
@@ -120,13 +126,13 @@ final class TrialQuotaCatalogTest extends TestCase
         PlanQuota::create([
             'billing_package_id' => null,
             'scope' => PlanQuota::SCOPE_TRIAL,
-            'resource_key' => PlanQuota::RESOURCE_VISITOR,
+            'resource_key' => self::RESOURCE,
             'limit_value' => PlanQuota::UNLIMITED,
         ]);
 
         $tenant = $this->makeTenant();
 
-        $check = $tenant->run(fn () => app(QuotaService::class)->checkConsumption(PlanQuota::RESOURCE_VISITOR, 100_000));
+        $check = $tenant->run(fn () => app(QuotaService::class)->checkConsumption(self::RESOURCE, 100_000));
 
         $this->assertTrue($check->allowed);
     }
@@ -140,7 +146,7 @@ final class TrialQuotaCatalogTest extends TestCase
         PlanQuota::create([
             'billing_package_id' => null,
             'scope' => PlanQuota::SCOPE_TRIAL,
-            'resource_key' => PlanQuota::RESOURCE_VISITOR,
+            'resource_key' => self::RESOURCE,
             'limit_value' => 5,
         ]);
 
@@ -149,7 +155,7 @@ final class TrialQuotaCatalogTest extends TestCase
         PlanQuota::create([
             'billing_package_id' => null,
             'scope' => PlanQuota::SCOPE_TRIAL,
-            'resource_key' => PlanQuota::RESOURCE_VISITOR,
+            'resource_key' => self::RESOURCE,
             'limit_value' => 7,
         ]);
     }
@@ -158,13 +164,13 @@ final class TrialQuotaCatalogTest extends TestCase
     // REQ-QC-05 — shipped seed + idempotent reruns
     // =========================================================================
 
-    public function test_seeder_ships_exactly_the_three_v1_resources_at_unlimited(): void
+    public function test_seeder_ships_one_unlimited_trial_row_per_catalog_resource(): void
     {
         (new PlanQuotaSeeder)->run();
 
         $rows = PlanQuota::query()->whereNull('billing_package_id')->where('scope', PlanQuota::SCOPE_TRIAL)->get();
 
-        $this->assertCount(3, $rows);
+        $this->assertCount(count(PlanQuota::RESOURCES), $rows);
         foreach (PlanQuota::RESOURCES as $resourceKey) {
             $row = $rows->firstWhere('resource_key', $resourceKey);
             $this->assertNotNull($row, "Missing shipped row for {$resourceKey}");
@@ -172,25 +178,33 @@ final class TrialQuotaCatalogTest extends TestCase
         }
     }
 
+    public function test_condo_resources_are_no_longer_in_the_catalog(): void
+    {
+        foreach (['unit', 'amenity_reservation', 'visitor'] as $retired) {
+            $this->assertNotContains($retired, PlanQuota::RESOURCES);
+        }
+    }
+
     public function test_rerunning_the_seeder_preserves_an_operator_edited_value(): void
     {
-        (new PlanQuotaSeeder)->run();
+        PlanQuota::create([
+            'billing_package_id' => null,
+            'scope' => PlanQuota::SCOPE_TRIAL,
+            'resource_key' => self::RESOURCE,
+            'limit_value' => 5,
+        ]);
+
+        Artisan::call('db:seed', ['--class' => PlanQuotaSeeder::class, '--force' => true]);
 
         $row = PlanQuota::query()
             ->whereNull('billing_package_id')
             ->where('scope', PlanQuota::SCOPE_TRIAL)
-            ->where('resource_key', PlanQuota::RESOURCE_VISITOR)
+            ->where('resource_key', self::RESOURCE)
             ->firstOrFail();
-        $row->limit_value = 5;
-        $row->save();
-
-        Artisan::call('db:seed', ['--class' => PlanQuotaSeeder::class, '--force' => true]);
-
-        $row->refresh();
 
         $this->assertSame(5, $row->limit_value, 'A rerun must NOT overwrite an operator-tuned limit_value');
         $this->assertSame(
-            3,
+            count(PlanQuota::RESOURCES) + 1,
             PlanQuota::query()->whereNull('billing_package_id')->where('scope', PlanQuota::SCOPE_TRIAL)->count(),
             'A rerun must not create a duplicate row'
         );

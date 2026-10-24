@@ -6,7 +6,7 @@ use RuntimeException;
 
 /**
  * The requested multi-item checkout cannot proceed as a self-service purchase:
- * the unit count exceeds the published price bands (contact_sales) or no selected
+ * the plan is quote-only (contact_sales) or no selected
  * package has a billable Stripe price. Keeps MultiItemSubscriptionService free of
  * HTTP concerns — the Slice 2 controller maps this to a 422 response and reads
  * reason() to emit a machine-readable `code` so the frontend can distinguish the
@@ -14,7 +14,7 @@ use RuntimeException;
  */
 class CheckoutUnavailableException extends RuntimeException
 {
-    /** Unit count is above the published bands → a sales quote is required. */
+    /** The plan is sold by quote only → a sales conversation is required. */
     public const REASON_CONTACT_SALES = 'contact_sales';
 
     /** No selected package has a billable (Stripe-synced) price. */

@@ -16,8 +16,7 @@ class UserProfileController extends Controller
 
     /**
      * §18.3 (global-03) — roles that may see every profile in the tenant.
-     * Everyone else (resident, renter, security, operations_staff, …) is
-     * strictly self-service: index lists only their own profile and any other
+     * Everyone else (e.g. assistant) is strictly self-service: index lists only their own profile and any other
      * profile resolves to 404 on show/update/destroy.
      */
     private const TENANT_WIDE_ROLES = [
@@ -25,8 +24,6 @@ class UserProfileController extends Controller
         'account.owner',
         'company.admin',
         'administrator',
-        'president',
-        'treasurer',
     ];
 
     public function includes(): array
@@ -40,8 +37,8 @@ class UserProfileController extends Controller
     }
 
     /**
-     * RFC/CURP lookups are an administrative tool — exposing them to residents
-     * lets neighbours mine each other's PII (global-03). Relation columns
+     * RFC/CURP lookups are an administrative tool — exposing them to every
+     * user lets colleagues mine each other's PII (global-03). Relation columns
      * ('user.name') are excluded: Orion builds lower(user.name) unquoted and
      * `user` is a reserved word in Postgres (syntax error 42601).
      */

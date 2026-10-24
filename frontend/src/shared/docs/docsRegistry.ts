@@ -30,12 +30,16 @@ export const DOCS_HOME = '/docs'
 export const DOCS_BY_SECTION: Record<string, string> = {
   // Agenda
   agenda: '/docs/agenda/citas',
-  // Expediente del niño y Prueba EDI
-  child: '/docs/expediente/nino',
+  // Expediente del paciente y Prueba EDI
+  patient: '/docs/expediente/paciente',
   screening: '/docs/expediente/prueba-edi',
+  // Cuenta: suscripción y notificaciones
+  subscription: '/docs/cuenta/suscripcion',
+  'notification-settings': '/docs/cuenta/canales-de-notificacion',
+  'notification-preferences': '/docs/cuenta/canales-de-notificacion#preferencias-personales',
 }
 
-/** Primer segmento de una ruta. `/charge-batch/123` → `charge-batch`. */
+/** Primer segmento de una ruta. `/patient/123` → `patient`. */
 export function sectionFromPath(pathname: string): string {
   return pathname.split('/').filter(Boolean)[0] ?? 'dashboard'
 }

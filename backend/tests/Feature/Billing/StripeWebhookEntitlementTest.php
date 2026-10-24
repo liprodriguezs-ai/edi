@@ -75,7 +75,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $periodEnd = now()->addMonth();
@@ -120,7 +120,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $trialEnd = now()->addDays(30);
@@ -160,7 +160,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $subscription = $this->subscriptionPayload('sub_wh_notrialend', [
@@ -204,7 +204,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $trialEnd = now()->addDays(30);
@@ -286,7 +286,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [
@@ -315,7 +315,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('customer.subscription.created', [
@@ -349,11 +349,11 @@ final class StripeWebhookEntitlementTest extends TestCase
         $plan = $this->makePlan('esencial');
         $systemBase = System::factory()->create();
         $systemAddon = System::factory()->create();
-        $moduleBase = $this->makeModuleIn($systemBase, 'Cobros');
-        $moduleAddon = $this->makeModuleIn($systemAddon, 'Paquetería');
+        $moduleBase = $this->makeModuleIn($systemBase, 'Pruebas EDI');
+        $moduleAddon = $this->makeModuleIn($systemAddon, 'Módulo adicional');
 
         $base = $this->makeMatrixModule('base', 'Plan Base', [$moduleBase], self::BASE_PRICE_ID, true, $plan);
-        $addon = $this->makeMatrixModule('package', 'Paquetería', [$moduleAddon], self::ADDON_PRICE_ID, false, $plan);
+        $addon = $this->makeMatrixModule('addon', 'Módulo adicional', [$moduleAddon], self::ADDON_PRICE_ID, false, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [
             'object' => [
@@ -394,7 +394,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [
@@ -440,7 +440,7 @@ final class StripeWebhookEntitlementTest extends TestCase
         $newPlan = $this->makePlan('pro');
 
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         // The webhook's price maps (plan_module_price) to the NEW plan.
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $newPlan);
 
@@ -485,7 +485,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [
@@ -536,7 +536,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [
@@ -589,7 +589,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [
@@ -630,7 +630,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $stripeSystem = System::factory()->create();
-        $stripeModuleRow = $this->makeModuleIn($stripeSystem, 'Cobros');
+        $stripeModuleRow = $this->makeModuleIn($stripeSystem, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$stripeModuleRow], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [
@@ -646,7 +646,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         // A second, independent active entitlement (perpetual super_admin_free).
         $freeSystem = System::factory()->create();
-        $freeModuleRow = $this->makeModuleIn($freeSystem, 'Paquetería');
+        $freeModuleRow = $this->makeModuleIn($freeSystem, 'Módulo adicional');
         $freeModule = $this->makeMatrixModule('extra', 'Extra', [$freeModuleRow], self::ADDON_PRICE_ID, false, $plan);
 
         $this->grantModule($tenant, $freeModule, $plan, TenantEntitlement::SOURCE_SUPER_ADMIN_FREE, [
@@ -681,7 +681,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         // Simulate a transient failure DURING entitlement projection: the FIRST
@@ -755,7 +755,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         // Count how many times grant() actually runs, to prove the SECOND delivery
@@ -804,7 +804,7 @@ final class StripeWebhookEntitlementTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeMatrixModule('base', 'Plan Base', [$module], self::BASE_PRICE_ID, true, $plan);
 
         $this->dispatchWebhook('checkout.session.completed', [

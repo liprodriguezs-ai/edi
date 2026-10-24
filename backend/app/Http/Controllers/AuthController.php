@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Scopes\UserTenantScope;
 use App\Models\TermsAcceptance;
 use App\Models\User;
+use App\Services\ImpersonationService;
 use App\Services\SubscriptionStateService;
 use Exception;
 use Illuminate\Auth\Events\PasswordReset;
@@ -44,9 +45,9 @@ class AuthController extends Controller
         $conn = config('database.default', 'central');
         $validator = Validator::make(request()->all(), [
             'name' => 'required',
-            // Human-readable name of the residential organization being registered.
+            // Human-readable name of the organization (health center) being registered.
             // It lands verbatim in tenant.name, which is what the UI shows as the
-            // organization label everywhere (site header, organization switcher, resident
+            // organization label everywhere (site header, organization switcher,
             // home) and what CompanyService::ensureMainCompanyForTenant later
             // copies into the main company on the first authenticated request.
             'organization_name' => 'required|string|max:255',
@@ -168,7 +169,7 @@ class AuthController extends Controller
 
             $user = $this->getUser(auth()->user());
 
-            // Block users that are not allowed to log in (data-only residents).
+            // Block users that are not allowed to log in (data-only users).
             if (! $user->auth_active) {
                 auth()->logout();
 
@@ -232,6 +233,19 @@ class AuthController extends Controller
         ];
     }
 
+    /**
+     * The super admin behind the current token when the session is an
+     * impersonation; null for a regular session.
+     *
+     * @return array{id: string, name: string, email: string}|null
+     */
+    private function presentImpersonator(User $user): ?array
+    {
+        $admin = app(ImpersonationService::class)->impersonator($user->currentAccessToken());
+
+        return $admin ? ['id' => $admin->id, 'name' => $admin->name, 'email' => $admin->email] : null;
+    }
+
     public function getUser($user)
     {
 
@@ -267,6 +281,7 @@ class AuthController extends Controller
                 'subscription' => $this->getSubscriptionState($user, $tenant),
                 'terms_accepted' => $user->hasAcceptedCurrentTerms(),
                 'terms_version' => (string) config('legal.terms_version', '1.0'),
+                'impersonator' => $this->presentImpersonator($user),
             ],
         ]);
     }
@@ -347,6 +362,13 @@ class AuthController extends Controller
         $user = $request->user();
 
         $accessToken = $user?->currentAccessToken();
+
+        // Impersonation: end only that token. The refresh cookie belongs to the
+        // super admin, so neither it nor the target's refresh tokens are touched.
+        if (app(ImpersonationService::class)->stop($accessToken instanceof PersonalAccessToken ? $accessToken : null)) {
+            return response()->json(['message' => 'Successfully logged out']);
+        }
+
         if ($accessToken instanceof PersonalAccessToken) {
             $accessToken->delete();
         }
@@ -634,9 +656,7 @@ class AuthController extends Controller
         ];
 
         // Invitations carry the organization name plus who invited, so the
-        // activation copy can name them. The template also resolved the unit and
-        // the relationship being joined; that context returns when EDI defines
-        // what a person is invited TO.
+        // activation copy can name them.
         $tenant = Tenant::find($invitation->tenant_id);
         if ($tenant !== null) {
             $payload['organization_name'] = $tenant->name;
@@ -685,9 +705,9 @@ class AuthController extends Controller
     }
 
     /**
-     * Accept a resident invitation with an EXISTING account (protected). The user
-     * must already be authenticated as the invited email; we link them to the unit
-     * without creating a new account or asking for a new password.
+     * Accept a user invitation with an EXISTING account (protected). The user
+     * must already be authenticated as the invited email; we link them to the
+     * organization without creating a new account or asking for a new password.
      */
     public function acceptInvitationConfirm(Request $request, UserInvitationService $invitationService): JsonResponse
     {
@@ -711,7 +731,7 @@ class AuthController extends Controller
         }
 
         return response()->json([
-            'message' => __('Te uniste a la unidad correctamente.'),
+            'message' => __('Te uniste a la organización correctamente.'),
         ], 200);
     }
 

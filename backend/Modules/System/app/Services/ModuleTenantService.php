@@ -48,7 +48,7 @@ class ModuleTenantService
      * Resolver modulo por permission_entity (matches Orion $keyForPermission).
      *
      * Un permission_entity puede estar respaldado por MAS de una fila en `module`
-     * (p.ej. la 'Cobros' sembrada + un duplicado). setEnabled()/isEnabled() operan
+     * (p.ej. la fila sembrada + un duplicado). setEnabled()/isEnabled() operan
      * sobre un module_id concreto, asi que resolver con un unico ->first() aqui es
      * ambiguo: podria devolver un modulo distinto al que lleva la marca enabled=false
      * y, por opt-out, dejar pasar la peticion. Resolvemos por TODAS las filas que

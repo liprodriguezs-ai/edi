@@ -54,7 +54,7 @@ class Role extends BaseModel
     public const SLUG_LAWYER = 'lawyer';
 
     // -------------------------------------------------------------------------
-    // EDI residential complex roles (new — distinct UUIDs)
+    // EDI organization roles (distinct UUIDs)
     // -------------------------------------------------------------------------
 
     public const ADMINISTRATOR = '1a2b3c4d-0001-0000-0000-000000000001';
@@ -63,48 +63,12 @@ class Role extends BaseModel
 
     /**
      * Front desk ("Recepción", odd/tasks/edi-agenda.md S14): runs the agenda
-     * (book, confirm, arrival, reschedule, cancel) and the child registry, with
+     * (book, confirm, arrival, reschedule, cancel) and the patient registry, with
      * no clinical powers -- it cannot start care (create.visit) nor screen.
      */
     public const ASSISTANT = '1a2b3c4d-000b-0000-0000-000000000011';
 
     public const SLUG_ASSISTANT = 'assistant';
-
-    public const PRESIDENT = '1a2b3c4d-0002-0000-0000-000000000002';
-
-    public const SLUG_PRESIDENT = 'president';
-
-    public const TREASURER = '1a2b3c4d-0003-0000-0000-000000000003';
-
-    public const SLUG_TREASURER = 'treasurer';
-
-    public const SECRETARY = '1a2b3c4d-0004-0000-0000-000000000004';
-
-    public const SLUG_SECRETARY = 'secretary';
-
-    public const VOCAL = '1a2b3c4d-0005-0000-0000-000000000005';
-
-    public const SLUG_VOCAL = 'vocal';
-
-    public const OVERSIGHT_COMMITTEE = '1a2b3c4d-0006-0000-0000-000000000006';
-
-    public const SLUG_OVERSIGHT_COMMITTEE = 'oversight_committee';
-
-    public const SECURITY = '1a2b3c4d-0007-0000-0000-000000000007';
-
-    public const SLUG_SECURITY = 'security';
-
-    public const OPERATIONS_STAFF = '1a2b3c4d-0008-0000-0000-000000000008';
-
-    public const SLUG_OPERATIONS_STAFF = 'operations_staff';
-
-    public const RESIDENT = '1a2b3c4d-0009-0000-0000-000000000009';
-
-    public const SLUG_RESIDENT = 'resident';
-
-    public const RENTER = '1a2b3c4d-000a-0000-0000-000000000010';
-
-    public const SLUG_RENTER = 'renter';
 
     /**
      * Operational roles of a organization: the ones an owner/administrator may hand out.
@@ -115,26 +79,6 @@ class Role extends BaseModel
     public const ORGANIZATION_SLUGS = [
         self::SLUG_ADMINISTRATOR,
         self::SLUG_ASSISTANT,
-        self::SLUG_PRESIDENT,
-        self::SLUG_TREASURER,
-        self::SLUG_SECRETARY,
-        self::SLUG_VOCAL,
-        self::SLUG_OVERSIGHT_COMMITTEE,
-        self::SLUG_SECURITY,
-        self::SLUG_OPERATIONS_STAFF,
-        self::SLUG_RESIDENT,
-        self::SLUG_RENTER,
-    ];
-
-    /**
-     * Residency-only roles: the floor everyone else may reference (e.g. when
-     * registering a unit_user).
-     *
-     * @var list<string>
-     */
-    public const RESIDENCY_SLUGS = [
-        self::SLUG_RESIDENT,
-        self::SLUG_RENTER,
     ];
 
     /**
@@ -165,14 +109,14 @@ class Role extends BaseModel
      *  - admin.super    → everything
      *  - account.owner  → organization roles + another account owner
      *  - administrator  → organization roles only (never owner, never super admin)
-     *  - anyone else    → residency roles only
+     *  - anyone else    → nothing (they may grant no role at all)
      *
      * @return list<string>
      */
     public static function assignableSlugsFor(?Authenticatable $actor): array
     {
         if (! $actor || ! method_exists($actor, 'hasRole')) {
-            return self::RESIDENCY_SLUGS;
+            return [];
         }
 
         if ($actor->hasRole(self::SLUG_SUPER_ADMIN)) {
@@ -187,7 +131,7 @@ class Role extends BaseModel
             return self::ORGANIZATION_SLUGS;
         }
 
-        return self::RESIDENCY_SLUGS;
+        return [];
     }
 
     /**

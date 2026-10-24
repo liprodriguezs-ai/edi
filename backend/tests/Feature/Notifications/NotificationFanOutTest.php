@@ -20,15 +20,14 @@ use Stancl\Tenancy\Events\TenantCreated;
 use Tests\TestCase;
 
 /**
- * Tenant-scoped role fan-out (cross-tenant leak pattern: access-01 / providers-02 /
- * treasury-01). Spatie roles are GLOBAL in this project, so resolving recipients by
- * role alone notifies the same role across ALL organizations. The canonical contract:
+ * Tenant-scoped role fan-out (cross-tenant leak pattern). Spatie roles are GLOBAL
+ * in this project, so resolving recipients by role alone notifies the same role across ALL organizations. The canonical contract:
  *
  *   NotificationDispatcher::tenantRoleUserIds($tenant, $roles)  → membership ∩ role
  *   NotificationDispatcher::toTenantRole($tenant, $roles, ...)  → resolve + dispatch
  *   DispatchesNotifications::userIdsWithRole($roles)                  → same, current tenant
  *
- * A guard/treasurer of ANOTHER tenant with the same global role must NEVER be a
+ * An assistant/administrator of ANOTHER tenant with the same global role must NEVER be a
  * recipient.
  */
 final class NotificationFanOutTest extends TestCase
@@ -42,7 +41,7 @@ final class NotificationFanOutTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['security', 'treasurer', 'president'] as $slug) {
+        foreach (['assistant', 'administrator'] as $slug) {
             Role::firstOrCreate(['name' => $slug, 'guard_name' => 'api']);
         }
 
@@ -135,14 +134,14 @@ final class NotificationFanOutTest extends TestCase
         $tenantA = $this->makeTenant('Organization A');
         $tenantB = $this->makeTenant('Organization B');
 
-        $guardA = $this->makeMember($tenantA, 'security');
-        $guardB = $this->makeMember($tenantB, 'security');
+        $assistantA = $this->makeMember($tenantA, 'assistant');
+        $assistantB = $this->makeMember($tenantB, 'assistant');
         $this->makeMember($tenantA); // member without the role — must not match
 
-        $ids = app(NotificationDispatcher::class)->tenantRoleUserIds($tenantA, 'security');
+        $ids = app(NotificationDispatcher::class)->tenantRoleUserIds($tenantA, 'assistant');
 
-        $this->assertSame([$guardA->id], $ids);
-        $this->assertNotContains($guardB->id, $ids, 'Same global role in ANOTHER tenant must not resolve');
+        $this->assertSame([$assistantA->id], $ids);
+        $this->assertNotContains($assistantB->id, $ids, 'Same global role in ANOTHER tenant must not resolve');
     }
 
     public function test_tenant_role_user_ids_accepts_tenant_id_string_and_multiple_roles(): void
@@ -150,20 +149,20 @@ final class NotificationFanOutTest extends TestCase
         $tenantA = $this->makeTenant('Organization A');
         $tenantB = $this->makeTenant('Organization B');
 
-        $treasurerA = $this->makeMember($tenantA, 'treasurer');
-        $presidentA = $this->makeMember($tenantA, 'president');
-        $this->makeMember($tenantB, 'treasurer');
+        $administratorA = $this->makeMember($tenantA, 'administrator');
+        $assistantA = $this->makeMember($tenantA, 'assistant');
+        $this->makeMember($tenantB, 'administrator');
 
         $ids = app(NotificationDispatcher::class)
-            ->tenantRoleUserIds((string) $tenantA->id, ['treasurer', 'president']);
+            ->tenantRoleUserIds((string) $tenantA->id, ['administrator', 'assistant']);
 
-        $this->assertEqualsCanonicalizing([$treasurerA->id, $presidentA->id], $ids);
+        $this->assertEqualsCanonicalizing([$administratorA->id, $assistantA->id], $ids);
     }
 
     public function test_tenant_role_user_ids_with_unknown_role_returns_empty(): void
     {
         $tenantA = $this->makeTenant('Organization A');
-        $this->makeMember($tenantA, 'security');
+        $this->makeMember($tenantA, 'assistant');
 
         $this->assertSame(
             [],
@@ -178,21 +177,21 @@ final class NotificationFanOutTest extends TestCase
         $tenantA = $this->makeTenant('Organization A');
         $tenantB = $this->makeTenant('Organization B');
 
-        $guardA = $this->makeMember($tenantA, 'security');
-        $guardB = $this->makeMember($tenantB, 'security');
+        $assistantA = $this->makeMember($tenantA, 'assistant');
+        $assistantB = $this->makeMember($tenantB, 'assistant');
 
         $delivered = app(NotificationDispatcher::class)->toTenantRole(
             $tenantA,
-            'security',
-            'QR cancelado',
-            'Se canceló un código de acceso.',
-            ['category' => 'access'],
+            'assistant',
+            'Cita cancelada',
+            'Se canceló una cita de la agenda.',
+            ['category' => 'system'],
             ['log'],
         );
 
-        $this->assertSame([$guardA->id], $delivered);
-        $this->assertContains($guardA->id, $spy->recipients);
-        $this->assertNotContains($guardB->id, $spy->recipients, 'Cross-tenant guard must not receive the dispatch');
+        $this->assertSame([$assistantA->id], $delivered);
+        $this->assertContains($assistantA->id, $spy->recipients);
+        $this->assertNotContains($assistantB->id, $spy->recipients, 'Cross-tenant assistant must not receive the dispatch');
     }
 
     public function test_to_tenant_role_without_recipients_dispatches_nothing(): void
@@ -201,7 +200,7 @@ final class NotificationFanOutTest extends TestCase
         $tenantA = $this->makeTenant('Organization A');
 
         $delivered = app(NotificationDispatcher::class)->toTenantRole(
-            $tenantA, 'security', 'Título', 'Cuerpo', [], ['log'],
+            $tenantA, 'assistant', 'Título', 'Cuerpo', [], ['log'],
         );
 
         $this->assertSame([], $delivered);
@@ -217,26 +216,26 @@ final class NotificationFanOutTest extends TestCase
         $tenantA = $this->makeTenant('Organization A');
         $tenantB = $this->makeTenant('Organization B');
 
-        $guardA = $this->makeMember($tenantA, 'security');
-        $guardB = $this->makeMember($tenantB, 'security');
+        $assistantA = $this->makeMember($tenantA, 'assistant');
+        $assistantB = $this->makeMember($tenantB, 'assistant');
 
         $ids = null;
         $tenantA->run(function () use (&$ids): void {
-            $ids = $this->roleResolverHarness()->resolve('security');
+            $ids = $this->roleResolverHarness()->resolve('assistant');
         });
 
-        $this->assertSame([$guardA->id], $ids);
-        $this->assertNotContains($guardB->id, $ids);
+        $this->assertSame([$assistantA->id], $ids);
+        $this->assertNotContains($assistantB->id, $ids);
     }
 
     public function test_user_ids_with_role_without_tenant_context_resolves_nobody(): void
     {
         $tenantA = $this->makeTenant('Organization A');
-        $this->makeMember($tenantA, 'security');
+        $this->makeMember($tenantA, 'assistant');
 
         $this->assertSame(
             [],
-            $this->roleResolverHarness()->resolve('security'),
+            $this->roleResolverHarness()->resolve('assistant'),
             'Without a tenant context the helper must never fan out platform-wide',
         );
     }

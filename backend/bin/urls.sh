@@ -89,7 +89,7 @@ fi
 DB_USER="$(env_value DB_USERNAME)"
 DB_NAME="$(env_value DB_DATABASE)"
 
-printf "\n  ${BOLD}residia — servicios levantados${RESET}\n"
+printf "\n  ${BOLD}EDI — servicios levantados${RESET}\n"
 printf "  ${DIM}%s${RESET}\n" "──────────────────────────────────────────────────────────────"
 
 print_row "API"         "$(published_address laravel.test 80)"  "http://"

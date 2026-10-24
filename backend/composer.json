@@ -40,7 +40,6 @@
         "league/flysystem-aws-s3-v3": "^3.32",
         "maatwebsite/excel": "^3.1",
         "marcelgwerder/laravel-api-handler": "dev-master",
-        "mews/purifier": "^3.4",
         "mike-bronner/laravel-model-caching": "^13.1",
         "nwidart/laravel-modules": "^13.0",
         "overtrue/laravel-query-logger": "^5.0",

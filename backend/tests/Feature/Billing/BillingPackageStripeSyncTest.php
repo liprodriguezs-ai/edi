@@ -97,7 +97,7 @@ final class BillingPackageStripeSyncTest extends TestCase
 
         app(BillingPackageStripeService::class)->syncToStripe();
 
-        // base + package = 2 products; amenities (free-only) → none.
+        // base + package = 2 products; reports_addon (free-only) → none.
         $this->assertCount(2, $this->createdProducts);
     }
 
@@ -107,8 +107,8 @@ final class BillingPackageStripeSyncTest extends TestCase
 
         app(BillingPackageStripeService::class)->syncToStripe();
 
-        $this->assertNull($this->payloadForLookupKey('billing_esencial_amenities_month'));
-        $this->assertNull($this->payloadForLookupKey('billing_esencial_amenities_year'));
+        $this->assertNull($this->payloadForLookupKey('billing_esencial_reports_addon_month'));
+        $this->assertNull($this->payloadForLookupKey('billing_esencial_reports_addon_year'));
     }
 
     public function test_sync_is_idempotent_and_does_not_duplicate_on_second_run(): void
@@ -139,7 +139,7 @@ final class BillingPackageStripeSyncTest extends TestCase
         $service->syncToStripe();
 
         $base = BillableModule::where('key', 'base')->firstOrFail();
-        $base->update(['description' => 'Todo incluido: cobranza, avisos, accesos, paquetería y amenidades.']);
+        $base->update(['description' => 'Todo incluido: pacientes, prueba EDI y reportes.']);
 
         $this->updatedProducts = [];
         $service->syncToStripe();
@@ -147,7 +147,7 @@ final class BillingPackageStripeSyncTest extends TestCase
         $descriptions = array_column($this->updatedProducts, 'description');
 
         $this->assertContains(
-            'Todo incluido: cobranza, avisos, accesos, paquetería y amenidades.',
+            'Todo incluido: pacientes, prueba EDI y reportes.',
             $descriptions,
             'the sync must push the current product copy to Stripe',
         );
@@ -220,16 +220,16 @@ final class BillingPackageStripeSyncTest extends TestCase
     {
         $plan = $this->makePlan('esencial');
         $base = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $package = $this->makeBillableModule('package', 'Paquetería');
-        $amenities = $this->makeBillableModule('amenities', 'Amenidades');
+        $package = $this->makeBillableModule('addon', 'Módulo adicional');
+        $reportsAddon = $this->makeBillableModule('reports_addon', 'Módulo extra');
 
         $this->makePlanModulePrice($plan, $base, 'month', 95000);
         $this->makePlanModulePrice($plan, $base, 'year', (int) round(95000 * 12 * 0.95));
         $this->makePlanModulePrice($plan, $package, 'month', 12000);
         $this->makePlanModulePrice($plan, $package, 'year', (int) round(12000 * 12 * 0.95));
         // Free (price pending) rows → must be skipped by the sync.
-        $this->makePlanModulePrice($plan, $amenities, 'month', 0, ['is_free' => true]);
-        $this->makePlanModulePrice($plan, $amenities, 'year', 0, ['is_free' => true]);
+        $this->makePlanModulePrice($plan, $reportsAddon, 'month', 0, ['is_free' => true]);
+        $this->makePlanModulePrice($plan, $reportsAddon, 'year', 0, ['is_free' => true]);
     }
 
     /**

@@ -1,5 +1,6 @@
 import { BUSINESS_CODES } from '@/shared/api/businessCodes'
 import { refreshTokenRequest } from '@/shared/auth/authService'
+import { IMPERSONATION_EXIT_PATH } from '@/shared/auth/impersonation'
 import { sessionStore } from '@/shared/auth/sessionStore'
 import { APP_CONFIG } from '@/shared/config/appConfig'
 import { usePermissionsModal } from '@/shared/hooks/usePermissionsModal'
@@ -26,8 +27,6 @@ export interface ApiErrorPayload {
   message?: string
   errors?: Record<string, string[]>
   code?: string
-  unit_limit?: number
-  unit_count?: number
   /** El backend lo manda en un 422 cuando la operación necesita reenvío con double_confirm=true. */
   requires_confirmation?: boolean
 }
@@ -109,6 +108,17 @@ function logoutAndReject(error: unknown, status: number, message: string): Promi
   return Promise.reject(new ApiError(message, status, payload))
 }
 
+function endImpersonationAndReject(
+  error: unknown,
+  status: number,
+  message: string
+): Promise<never> {
+  if (typeof window !== 'undefined') {
+    window.location.href = IMPERSONATION_EXIT_PATH
+  }
+  return reject401(error, status, message)
+}
+
 // Dedup de refresh: una sola petición en vuelo. RETORNA la promise para que cada
 // llamador la awaitee por referencia LOCAL — leer la var compartida después del
 // `.finally` (que la pone en null al resolver) provocaba `await null` → logout
@@ -145,6 +155,12 @@ async function handle401Retry(
 ): Promise<unknown> {
   const status = error.response?.status ?? 401
   const message = getErrorMessage(error, 'Unauthorized')
+
+  // El token de impersonación no se renueva: refrescar devolvería la sesión del
+  // super admin en silencio. Al expirar se vuelve a su cuenta con una recarga.
+  if (sessionStore.getState().profile?.impersonator) {
+    return endImpersonationAndReject(error, status, message)
+  }
 
   if (originalConfig._retry) {
     return logoutAndReject(error, status, message)
@@ -209,16 +225,6 @@ export function handle403(error: {
   // porque handleSubscriptionInactive es no-op tras la primera llamada.
   if (errorData?.code === BUSINESS_CODES.SUBSCRIPTION_INACTIVE) {
     handleSubscriptionInactive()
-    return
-  }
-
-  // 403 de REGLA DE NEGOCIO por morosidad (delinquency-restrictions): no es
-  // falta de permiso, es un adeudo vencido. El caller (wizard/modal/form) ya
-  // muestra el error correctamente enmarcado vía su propio toast/nota inline
-  // (formatApiErrorMessage lee `message` del backend) — abrir el modal global
-  // de permisos encima sería un segundo surface de error, mal enmarcado
-  // ("no tienes permisos") para lo que en realidad es un problema de cobranza.
-  if (errorData?.code === BUSINESS_CODES.DELINQUENT_RESTRICTED) {
     return
   }
 

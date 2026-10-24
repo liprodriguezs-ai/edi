@@ -45,7 +45,7 @@ final class FirebasePushChannelTest extends TestCase
         $b = $this->makeUser('token-b');
 
         app(NotificationDispatcher::class)->dispatch(
-            [$a->id, $b->id], 'Aviso', 'Cuerpo', ['click_action' => '/announcement'], ['firebase_push'],
+            [$a->id, $b->id], 'Aviso', 'Cuerpo', ['click_action' => '/agenda'], ['firebase_push'],
         );
 
         // Both tokens ride ONE chunked job (≤500), not one job per recipient.
@@ -127,7 +127,7 @@ final class FirebasePushChannelTest extends TestCase
         $out = $method->invoke($channel, [
             'click_action' => '/payment/1',
             'payment_id' => 'abc',
-            'email_context' => ['resident_name' => 'Juan', 'unit' => 'Casa 1'],
+            'email_context' => ['patient_name' => 'Juan', 'center' => 'Centro 1'],
             'flag' => true,
             'count' => 5,
             'nothing' => null,

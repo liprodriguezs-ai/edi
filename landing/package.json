@@ -1,8 +1,8 @@
 {
-  "name": "residia-landing",
+  "name": "edi-landing",
   "type": "module",
   "version": "0.1.0",
-  "description": "Landing de Residia — gestión de unidades habitacionales (organizacións y organizaciones)",
+  "description": "Landing y manual de EDI — Evaluación del Desarrollo Infantil",
   "engines": {
     "node": ">=22.12.0"
   },

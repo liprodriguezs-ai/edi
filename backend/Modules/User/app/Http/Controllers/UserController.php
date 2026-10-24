@@ -44,7 +44,6 @@ class UserController extends Controller
     public function includes(): array
     {
         return [
-            'company',
             'roles',
             'roles.slug',
             'state',
@@ -78,7 +77,6 @@ class UserController extends Controller
             'created_at',
             'updated_at',
             'deleted_at',
-            'is_blacklisted',
         ];
     }
 
@@ -429,8 +427,8 @@ class UserController extends Controller
      * POST /api/user/{id}/anonymize — right to be forgotten (§18.3.4, global-06).
      *
      * Admin-only: requires the update.user ability AND an administrator /
-     * account-owner / super-admin role (a resident token holding update.user for
-     * self-service must NOT be able to anonymize a neighbour). Self-anonymization
+     * account-owner / super-admin role (a non-admin token holding update.user for
+     * self-service must NOT be able to anonymize a colleague). Self-anonymization
      * is rejected, and a tenant can never be left without an account owner.
      * The target resolves through UserTenantScope, so a member of another
      * organization is a plain 404.

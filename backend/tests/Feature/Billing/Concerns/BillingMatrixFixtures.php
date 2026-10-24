@@ -123,8 +123,6 @@ trait BillingMatrixFixtures
             'sort_order' => 0,
             'is_active' => true,
             'is_public' => true,
-            'suggested_unit_min' => 1,
-            'suggested_unit_max' => 100,
         ], $overrides));
     }
 
@@ -169,7 +167,7 @@ trait BillingMatrixFixtures
     protected function makePlanWithBase(string $planKey = 'esencial', int $monthAmount = 95000): array
     {
         $system = $this->makeSystem();
-        $moduleRow = $this->makeModuleIn($system, 'Cobros', 'charge_batch');
+        $moduleRow = $this->makeModuleIn($system, 'Pruebas EDI', 'billing_fixture');
         $base = $this->makeBillableModule('base', 'Plan Base', [$moduleRow], isBase: true);
         $plan = $this->makePlan($planKey);
         $this->makePlanModulePrice($plan, $base, 'month', $monthAmount);

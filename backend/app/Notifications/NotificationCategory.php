@@ -11,23 +11,9 @@ namespace App\Notifications;
  */
 final class NotificationCategory
 {
-    public const COLLECTIONS = 'collections';
-
-    public const ANNOUNCEMENTS = 'announcements';
-
-    public const ACCESS = 'access';
-
-    public const CHAT = 'chat';
-
-    public const PROJECTS = 'projects';
-
     public const REPORTS = 'reports';
 
     public const SYSTEM = 'system';
-
-    public const AMENITIES = 'amenities';
-
-    public const COMPLAINTS = 'complaints';
 
     public const FOLLOW_UP = 'follow_up';
 

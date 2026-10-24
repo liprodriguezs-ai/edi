@@ -38,7 +38,7 @@ final class RecomputeEntitlementsCommandTest extends TestCase
         $tenant = $this->makeTenant();
 
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeBillableModule('base', 'Plan Base', [$module], isBase: true);
         $plan = $this->makePlan('esencial');
 
@@ -61,7 +61,7 @@ final class RecomputeEntitlementsCommandTest extends TestCase
         $tenantB = $this->makeTenant();
 
         $system = System::factory()->create();
-        $module = $this->makeModuleIn($system, 'Cobros');
+        $module = $this->makeModuleIn($system, 'Pruebas EDI');
         $base = $this->makeBillableModule('base', 'Plan Base', [$module], isBase: true);
         $plan = $this->makePlan('esencial');
 

@@ -27,7 +27,7 @@
         "-y",
         "@bytebase/dbhub",
         "--dsn",
-        "postgresql://rodriguez@127.0.0.1:5432/residia"
+        "postgresql://rodriguez@127.0.0.1:5450/edi"
       ],
       "env": {}
     },

@@ -792,7 +792,7 @@ final class SubscriptionPaymentFlowTest extends TestCase
 
     private function addonModule(): BillableModule
     {
-        return $this->makeBillableModule('package', 'Paquetería');
+        return $this->makeBillableModule('addon', 'Módulo adicional');
     }
 
     /**

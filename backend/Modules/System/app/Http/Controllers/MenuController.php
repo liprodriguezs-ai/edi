@@ -88,7 +88,7 @@ class MenuController extends Controller
             }
         }
 
-        // permission_entity admite el formato 'verbo:entidad' (ej. 'update:unit_type')
+        // permission_entity admite el formato 'verbo:entidad' (ej. 'update:song')
         // para exigir esa habilidad exacta — así los catálogos administrables solo
         // aparecen a quien puede gestionarlos, aunque otros roles tengan read.
         $entityOf = fn (?string $permissionEntity): ?string => $permissionEntity && str_contains($permissionEntity, ':')

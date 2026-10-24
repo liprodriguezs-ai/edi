@@ -2,7 +2,6 @@
 
 namespace Modules\SubscriptionPlan\Http\Requests;
 
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,25 +19,7 @@ class BillingPackageCreateRequest extends FormRequest
             'is_public' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
-            'suggested_unit_min' => ['nullable', 'integer', 'min:1'],
-            'suggested_unit_max' => ['nullable', 'integer', 'min:1'],
         ];
-    }
-
-    /**
-     * Enforce suggested_unit_min <= suggested_unit_max only when BOTH are present,
-     * so a partial payload does not trip a false comparison.
-     */
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator): void {
-            $min = $this->input('suggested_unit_min');
-            $max = $this->input('suggested_unit_max');
-
-            if ($min !== null && $max !== null && (int) $min > (int) $max) {
-                $validator->errors()->add('suggested_unit_max', 'El máximo de unidades sugeridas debe ser mayor o igual al mínimo.');
-            }
-        });
     }
 
     public function authorize(): bool

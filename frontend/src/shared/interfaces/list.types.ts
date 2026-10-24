@@ -56,8 +56,6 @@ export interface ISearchParams {
     user_id?: string | null
     view?: string
     active?: string | boolean
-    /** Custom top-level param: billing owner user ids for ChargeController::applyOwnerFilter */
-    owner_ids?: string[]
 }
 
 export interface DateFilterForm extends IEntity {

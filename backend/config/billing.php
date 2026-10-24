@@ -8,8 +8,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | When true (fail-secure default), the EnsureSubscriptionActive middleware
-    | turns the cluster's `is_blocked` state into a real server-side boundary:
-    | a tenant with no active entitlement receives a 403 on every cluster-data
+    | turns the organization's `is_blocked` state into a real server-side boundary:
+    | a tenant with no active entitlement receives a 403 on every organization-data
     | endpoint (the pay-flow + auth routes stay open so the owner can recover).
     |
     | It doubles as an incident kill-switch: set BILLING_ENFORCE_SUBSCRIPTION=false
@@ -27,10 +27,10 @@ return [
     |--------------------------------------------------------------------------
     |
     | Self-registration (AuthController) no longer grants a local trial: a
-    | brand-new cluster is born blocked (pendiente_pago, zero entitlements) and
+    | brand-new organization is born blocked (pendiente_pago, zero entitlements) and
     | the owner must choose a plan + register a card at /select-plan. The trial
     | now lives in the Stripe Checkout session (MultiItemSubscriptionService),
-    | which grants exactly ONE trial per cluster (never-had-any-entitlement,
+    | which grants exactly ONE trial per organization (never-had-any-entitlement,
     | tracked withTrashed) and is policed by Stripe's own dunning, not the daily
     | billing:expire-manual-entitlements cron.
     |
@@ -49,7 +49,7 @@ return [
     | Consultative sales contact
     |--------------------------------------------------------------------------
     |
-    | Where a cluster larger than the highest published unit band is sent. The
+    | Where an organization that needs a custom plan is sent. The
     | public plan catalog (GET /api/billing/plan-catalog) exposes these under
     | `contact` so both the landing and the app render the same "Contáctanos"
     | card without hardcoding the address on each frontend.

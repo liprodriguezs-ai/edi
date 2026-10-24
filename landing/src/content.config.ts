@@ -27,8 +27,8 @@ const blog = defineCollection({
 /**
  * Docs collection (Starlight). El contenido vive en `src/content/docs/docs/**`
  * — el subdirectorio extra es a propósito: el slug de cada entrada es su ruta
- * relativa a `src/content/docs/`, así que `docs/cobranza/pagos.md` termina en
- * `/docs/cobranza/pagos`.
+ * relativa a `src/content/docs/`, así que `docs/agenda/citas.mdx` termina en
+ * `/docs/agenda/citas`.
  *
  * NUNCA crear `src/content/docs/index.md`: su slug sería '' y chocaría con
  * `src/pages/index.astro` (la home de la landing).

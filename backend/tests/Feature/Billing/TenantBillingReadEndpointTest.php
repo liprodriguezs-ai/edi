@@ -48,7 +48,7 @@ final class TenantBillingReadEndpointTest extends TestCase
 
         $plan = $this->makePlan('esencial');
         $base = $this->makeBillableModule('base', 'Plan Base', [], isBase: true);
-        $package = $this->makeBillableModule('package', 'Paquetería', [], sortOrder: 1);
+        $package = $this->makeBillableModule('addon', 'Módulo adicional', [], sortOrder: 1);
         $this->makePlanModulePrice($plan, $base, PlanModulePrice::INTERVAL_MONTH, 95000);
         $this->makePlanModulePrice($plan, $base, PlanModulePrice::INTERVAL_YEAR, 1083000);
         $this->makePlanModulePrice($plan, $package, PlanModulePrice::INTERVAL_MONTH, 12000);
@@ -133,7 +133,7 @@ final class TenantBillingReadEndpointTest extends TestCase
         $this->assertSame($expectedBasePrice, $baseRow['amount']);
 
         // Courtesy module is $0.
-        $courtesyRow = $entitlements->firstWhere('module_key', 'package');
+        $courtesyRow = $entitlements->firstWhere('module_key', 'addon');
         $this->assertSame(TenantEntitlement::SOURCE_SUPER_ADMIN_FREE, $courtesyRow['source']);
         $this->assertSame(0, $courtesyRow['amount']);
 
@@ -146,7 +146,7 @@ final class TenantBillingReadEndpointTest extends TestCase
 
         // Assignable modules include base + package.
         $modules = collect($response->json('data.available_modules'));
-        $this->assertEqualsCanonicalizing(['base', 'package'], $modules->pluck('key')->all());
+        $this->assertEqualsCanonicalizing(['base', 'addon'], $modules->pluck('key')->all());
         $this->assertTrue($modules->firstWhere('key', 'base')['is_base']);
 
         // The plan matrix is exposed for assignment.

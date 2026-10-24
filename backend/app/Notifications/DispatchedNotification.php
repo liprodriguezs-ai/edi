@@ -40,14 +40,14 @@ class DispatchedNotification extends Notification
     private const EVENT_NAMESPACE = 'App\\Notifications\\Events\\';
 
     /**
-     * @param  string  $eventKey  business event key (e.g. `payment_accepted`, `amenity_reservation.approved`)
+     * @param  string  $eventKey  business event key (e.g. `trial_expired`, `appointment.arrived`)
      */
     public function __construct(public readonly string $eventKey) {}
 
     /**
      * Resolve the per-event notification class for a business event key.
      *
-     * `amenity_reservation.approved` → `App\Notifications\Events\AmenityReservationApprovedNotification`.
+     * `appointment.arrived` → `App\Notifications\Events\AppointmentArrivedNotification`.
      * Dotted segments are studly-cased independently because `Str::studly()` only
      * folds `-` and `_`, and would leave the dot in the class name.
      *

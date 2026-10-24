@@ -32,21 +32,6 @@ use Modules\Tenant\Models\Tenant;
  *
  * HTTP-agnostic: throws InvalidArgumentException for domain failures (controller
  * maps to 422). Octane-safe: no per-instance Stripe/tenant state.
- *
- * DELIBERATE EXEMPTION (plan-downgrade-guard, REQ-03/REQ-08): unit-band fit is
- * NOT checked anywhere in this service. Both `ConfigurationController::
- * changeBillingPlan` (organization-admin self-serve) AND `PreferentialSwapController::
- * swap` (super-admin preferential swap) funnel into applyCard()/applyManual()
- * here — a guard placed in this service would silently block the super admin
- * too. The organization-admin surface enforces the guard itself, in
- * `ConfigurationController` (via `UnitLimitService::assertPlanFits()`), BEFORE
- * calling into this service; the super-admin preferential swap is exempt by
- * explicit user decision (the preferential swap is a deliberate commercial
- * tool for negotiated prices outside the public bands). Do NOT "helpfully"
- * move the check down here — that would remove the exemption. The exemption
- * is already bounded by PreferentialSwapController's constructor gate
- * (`tokenCan('update.tenant')` — super-admin exclusive); no redundant check
- * belongs in this service either.
  */
 class PreferentialSwapService
 {

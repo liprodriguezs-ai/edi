@@ -22,7 +22,7 @@ use Modules\SubscriptionPlan\Models\SubscriptionPayment;
  *     "notes": "Transferencia ref 1001",         // optional, shared across lines
  *     "lines": [
  *       { "package_key": "base",       "amount": 95000, "interval": "month" },
- *       { "package_key": "paqueteria", "amount": 30000 }                     // interval optional
+ *       { "package_key": "addon",      "amount": 30000 }                     // interval optional
  *     ]
  *   }
  *

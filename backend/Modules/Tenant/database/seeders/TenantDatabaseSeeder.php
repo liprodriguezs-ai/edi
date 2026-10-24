@@ -16,10 +16,7 @@ class TenantDatabaseSeeder extends Seeder
      * fixed-enum catalogs (FSM/behavior) are seeded once by the central
      * CatalogSeeder (called from DatabaseSeeder).
      *
-     * The template also seeded expense categories, system chat channels,
-     * notification templates and the collections/amenities defaults. Those
-     * modules belonged to the condominium domain and are gone; the EDI
-     * equivalents are registered here as their modules are built.
+     * EDI per-tenant defaults are registered here as their modules are built.
      */
     public function run(): void
     {
