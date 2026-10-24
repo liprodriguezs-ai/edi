@@ -40,7 +40,17 @@ export interface IGroupedBarChartProps {
   height?: number
   /** Axis/tooltip value formatter. Defaults to money (minor units) for backward compatibility — pass a plain formatter (e.g. `String`) for count-based data. */
   valueFormatter?: (_value: number) => string
+  /**
+   * `columns` (default): categories on the X axis. `bars`: categories on the Y
+   * axis with horizontal bars — use it for rankings or long category names, since
+   * every label stays visible instead of being dropped when ticks overlap.
+   */
+  orientation?: 'columns' | 'bars'
 }
+
+/** Row height (px) per category in `bars` orientation, plus room for the legend. */
+const BAR_ROW_HEIGHT = 36
+const BAR_CHROME_HEIGHT = 56
 
 const DEFAULT_COLORS = [
   'var(--chart-1)',
@@ -55,9 +65,12 @@ export function GroupedBarChart({
   data,
   series,
   ariaLabel,
-  height = 300,
+  height,
   valueFormatter = formatMinorUnits,
+  orientation = 'columns',
 }: IGroupedBarChartProps) {
+  const isBars = orientation === 'bars'
+  const resolvedHeight = height ?? (isBars ? data.length * BAR_ROW_HEIGHT + BAR_CHROME_HEIGHT : 300)
   const resolvedConfig: ChartConfig = Object.fromEntries(
     series.map((s, i) => [
       s.dataKey,
@@ -69,24 +82,52 @@ export function GroupedBarChart({
     <ChartContainer
       config={resolvedConfig}
       className="w-full"
-      style={{ height }}
+      style={{ height: resolvedHeight }}
       aria-label={ariaLabel}
     >
-      <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-        <XAxis
-          dataKey="label"
-          tickLine={false}
-          axisLine={false}
-          tick={{ fontSize: 12 }}
-        />
-        <YAxis
-          tickLine={false}
-          axisLine={false}
-          tickFormatter={(value: number) => valueFormatter(value)}
-          tick={{ fontSize: 11 }}
-          width={80}
-        />
+      <BarChart
+        data={data}
+        layout={isBars ? 'vertical' : 'horizontal'}
+        margin={{ top: 8, right: 8, bottom: 0, left: 8 }}
+      >
+        <CartesianGrid strokeDasharray="3 3" vertical={isBars} horizontal={!isBars} />
+        {isBars ? (
+          <>
+            <XAxis
+              type="number"
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(value: number) => valueFormatter(value)}
+              tick={{ fontSize: 11 }}
+              allowDecimals={false}
+            />
+            <YAxis
+              type="category"
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 12 }}
+              interval={0}
+              width={170}
+            />
+          </>
+        ) : (
+          <>
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 12 }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(value: number) => valueFormatter(value)}
+              tick={{ fontSize: 11 }}
+              width={80}
+            />
+          </>
+        )}
         <ChartTooltip
           content={
             <ChartTooltipContent
@@ -100,7 +141,7 @@ export function GroupedBarChart({
             key={s.dataKey}
             dataKey={s.dataKey}
             fill={s.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length]}
-            radius={[4, 4, 0, 0]}
+            radius={isBars ? [0, 4, 4, 0] : [4, 4, 0, 0]}
           />
         ))}
       </BarChart>

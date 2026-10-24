@@ -8,6 +8,7 @@ import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { AreaTrendChart } from '@/shared/components/charts/AreaTrendChart'
 import { DonutChart } from '@/shared/components/charts/DonutChart'
 import { GroupedBarChart } from '@/shared/components/charts/GroupedBarChart'
+import { toAffectedAreaRows } from '@/modules/reports/utils/affectedAreas'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import { tenantCurrentMonth } from '@/shared/utils/tenantTime'
 import { Skeleton } from 'boneyard-js/react'
@@ -82,10 +83,7 @@ export function IndicatorDashboardPage() {
     value: point.screenings_applied,
   }))
 
-  const areaData = Object.entries(areaQuery.data?.areas ?? {}).map(([code, colors]) => ({
-    label: AREA_NAMES[code] ?? code,
-    'amarillo+rojo': colors.yellow + colors.red,
-  }))
+  const areaData = toAffectedAreaRows(areaQuery.data?.areas ?? {}, AREA_NAMES)
 
   const situationData = summaryQuery.data
     ? Object.entries(summaryQuery.data.situation_breakdown).map(([key, count], i) => ({
@@ -157,6 +155,7 @@ export function IndicatorDashboardPage() {
                 series={[{ dataKey: 'amarillo+rojo', label: 'Amarillo + Rojo' }]}
                 ariaLabel='Áreas más afectadas'
                 valueFormatter={countFormatter}
+                orientation='bars'
               />
             </CardContent>
           </Card>
