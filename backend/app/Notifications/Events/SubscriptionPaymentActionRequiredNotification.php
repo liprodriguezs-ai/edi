@@ -7,9 +7,9 @@ namespace App\Notifications\Events;
 use App\Notifications\DispatchedNotification;
 
 /**
- * Observability stand-in for the `payment_accepted` business event.
+ * Observability stand-in for the `subscription.payment_action_required` business event.
  *
  * Empty on purpose: its only job is to give Nightwatch a per-event class name.
  * Delivery is done by the configured channels, never by Laravel.
  */
-final class PaymentAcceptedNotification extends DispatchedNotification {}
+final class SubscriptionPaymentActionRequiredNotification extends DispatchedNotification {}

@@ -7,8 +7,8 @@ namespace Tests\Feature\Notifications;
 use App\Notifications\Channels\SmsChannel;
 use App\Notifications\Contracts\NotificationChannelInterface;
 use App\Notifications\DispatchedNotification;
-use App\Notifications\Events\AmenityReservationApprovedNotification;
-use App\Notifications\Events\PaymentAcceptedNotification;
+use App\Notifications\Events\AppointmentArrivedNotification;
+use App\Notifications\Events\TrialExpiredNotification;
 use App\Notifications\Services\NotificationDispatcher;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
@@ -71,21 +71,21 @@ final class NotificationObservabilityEventsTest extends TestCase
         Event::fake([NotificationSending::class, NotificationSent::class]);
         $channel = $this->fakeSmsChannel();
 
-        $this->runJob(['email_template' => 'payment_accepted']);
+        $this->runJob(['email_template' => 'trial_expired']);
 
         $this->assertCount(1, $channel->sent, 'the channel must still deliver');
 
         Event::assertDispatched(
             NotificationSending::class,
             static fn (NotificationSending $event): bool => $event->channel === 'sms'
-                && $event->notification instanceof PaymentAcceptedNotification
-                && $event->notification->eventKey === 'payment_accepted',
+                && $event->notification instanceof TrialExpiredNotification
+                && $event->notification->eventKey === 'trial_expired',
         );
 
         Event::assertDispatched(
             NotificationSent::class,
             static fn (NotificationSent $event): bool => $event->channel === 'sms'
-                && $event->notification instanceof PaymentAcceptedNotification
+                && $event->notification instanceof TrialExpiredNotification
                 && $event->response === null,
         );
     }
@@ -95,12 +95,12 @@ final class NotificationObservabilityEventsTest extends TestCase
         Event::fake([NotificationSending::class, NotificationSent::class]);
         $this->fakeSmsChannel();
 
-        $this->runJob(['email_template' => 'amenity_reservation.approved']);
+        $this->runJob(['email_template' => 'appointment.arrived']);
 
         Event::assertDispatched(
             NotificationSent::class,
             static fn (NotificationSent $event): bool => $event->notification::class
-                === AmenityReservationApprovedNotification::class,
+                === AppointmentArrivedNotification::class,
         );
     }
 
@@ -138,7 +138,7 @@ final class NotificationObservabilityEventsTest extends TestCase
         $this->fakeSmsChannel(new RuntimeException('transport down'));
 
         try {
-            $this->runJob(['email_template' => 'payment_accepted']);
+            $this->runJob(['email_template' => 'trial_expired']);
             $this->fail('the transport exception must propagate so the job retries');
         } catch (RuntimeException $e) {
             $this->assertSame('transport down', $e->getMessage());

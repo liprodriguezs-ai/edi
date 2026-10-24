@@ -28,6 +28,18 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // Meta WhatsApp Cloud API (App\Notifications\Channels\WhatsAppChannel). Every
+    // notification uses ONE approved utility template with two body variables:
+    // {{1}} title, {{2}} body. Empty token or phone number id = channel disabled.
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'api_version' => env('WHATSAPP_API_VERSION', 'v23.0'),
+        'template' => env('WHATSAPP_TEMPLATE', 'edi_notification'),
+        'language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'es_MX'),
+        'default_country_code' => env('WHATSAPP_DEFAULT_COUNTRY_CODE', '52'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

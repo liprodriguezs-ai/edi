@@ -171,9 +171,11 @@ class NotificationSettingService
                 ]);
 
                 $setting->is_active = $event->is_mandatory ? true : (bool) ($entry['is_active'] ?? true);
-                $setting->channel_email = (bool) ($entry['channel_email'] ?? false);
-                $setting->channel_push = (bool) ($entry['channel_push'] ?? false);
-                $setting->channel_whatsapp = (bool) ($entry['channel_whatsapp'] ?? false);
+                // A channel the event does not support can never be switched on,
+                // even if the request body asks for it.
+                $setting->channel_email = $event->supports_email && (bool) ($entry['channel_email'] ?? false);
+                $setting->channel_push = $event->supports_push && (bool) ($entry['channel_push'] ?? false);
+                $setting->channel_whatsapp = $event->supports_whatsapp && (bool) ($entry['channel_whatsapp'] ?? false);
                 $setting->save();
 
             }

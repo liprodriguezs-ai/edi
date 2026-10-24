@@ -1,5 +1,7 @@
 import {
   IconBell,
+  IconBellCog,
+  IconBuildingHospital,
   IconCreditCard,
   IconDotsVertical,
   IconLock,
@@ -26,6 +28,7 @@ import { ChangePasswordModal } from '@/shared/components/ChangePasswordModal'
 import { ProfilePhotoModal } from '@/shared/components/ProfilePhotoModal'
 import { useSession } from '@/shared/auth/useSession'
 import { useCloseMobileSidebar } from '@/shared/hooks/useCloseMobileSidebar'
+import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useRoles } from '@/shared/hooks/useRoles'
 import { ERoleUserSlug } from '@/shared/interfaces/Entity'
 import { displayInitials } from '@/shared/utils/displayInitials'
@@ -61,6 +64,8 @@ export function NavUser() {
   const [photoOpen, setPhotoOpen] = useState(false)
 
   const closeMobileSidebar = useCloseMobileSidebar()
+  const canSeeMyCenter = usePermissions('read.health_center')
+  const canConfigureNotifications = usePermissions('read.setting')
 
   const handleLogout = () => {
     logout()
@@ -98,11 +103,13 @@ export function NavUser() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              {/* <DropdownMenuItem onClick={() => navigate('/company/me')}>
-                <IconBuilding />
-                Mi empresa
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setPhotoOpen(true)}>
+              {canSeeMyCenter && (
+                <DropdownMenuItem onClick={() => goTo('/my-center')}>
+                  <IconBuildingHospital />
+                  Mi centro
+                </DropdownMenuItem>
+              )}
+              {/* <DropdownMenuItem onClick={() => setPhotoOpen(true)}>
                 <IconCamera />
                 Editar foto
               </DropdownMenuItem> */}
@@ -114,6 +121,12 @@ export function NavUser() {
                 <IconBell />
                 Notificaciones
               </DropdownMenuItem>
+              {canConfigureNotifications && (
+                <DropdownMenuItem onClick={() => goTo('/notification-settings')}>
+                  <IconBellCog />
+                  Canales de notificación
+                </DropdownMenuItem>
+              )}
               {isOwner && (
                 <DropdownMenuItem onClick={() => goTo('/subscription')}>
                   <IconCreditCard />

@@ -2,7 +2,7 @@ import type { IUser, UserFormValues } from '@/modules/user/schema'
 import { apiClient } from '@/shared/api/apiClient'
 import { createCrudApi } from '@/shared/api/resourceApi'
 
-export type NotificationChannel = 'push' | 'email' | 'sms'
+export type NotificationChannel = 'push' | 'email' | 'sms' | 'whatsapp'
 export type NotificationChannelMap = Partial<Record<NotificationChannel, boolean>>
 
 export interface NotificationPreferences {

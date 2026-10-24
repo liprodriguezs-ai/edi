@@ -7,9 +7,9 @@ namespace App\Notifications\Events;
 use App\Notifications\DispatchedNotification;
 
 /**
- * Observability stand-in for the `amenity_reservation.payment_reminder` business event.
+ * Observability stand-in for the `subscription.trial_ending` business event.
  *
  * Empty on purpose: its only job is to give Nightwatch a per-event class name.
  * Delivery is done by the configured channels, never by Laravel.
  */
-final class AmenityReservationPaymentReminderNotification extends DispatchedNotification {}
+final class SubscriptionTrialEndingNotification extends DispatchedNotification {}

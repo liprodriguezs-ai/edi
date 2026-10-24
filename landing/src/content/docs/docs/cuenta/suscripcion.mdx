@@ -1,0 +1,189 @@
+---
+title: "Suscripción"
+description: "Cómo consultar el plan de tu organización, cambiar el cobro mensual o anual, abrir el portal de facturación, cancelar o reactivar la suscripción, y qué avisos de cobro envía EDI."
+sidebar:
+  order: 1
+---
+
+import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+
+La pantalla **Mi suscripción** muestra el plan que paga tu organización, su
+precio, sus fechas de cobro y el estado del pago. Desde ahí el propietario de la
+cuenta cambia el intervalo de cobro, abre el portal de facturación y cancela o
+reactiva la suscripción.
+
+Está en el menú de usuario (tu nombre, abajo en la barra lateral), en
+**Suscripción**.
+
+## Quién puede usarlo
+
+| Para | Propietario de la cuenta | Administrador | Recepción |
+|---|---|---|---|
+| Ver **Suscripción** en el menú de usuario | Sí | No | No |
+| Consultar el plan y las fechas de cobro | Sí | Sí, solo lectura | No |
+| Cambiar el intervalo, abrir el **Portal de facturación**, cancelar o reactivar | Sí | No | No |
+
+El **propietario de la cuenta** es la persona que registró a la organización en
+EDI. Es la única que puede modificar la facturación. Un administrador que abre
+la pantalla ve el aviso *"Puedes consultar la suscripción de la organización,
+pero sólo el propietario de la cuenta puede modificar la facturación"* y la
+pantalla sin botones de gestión. Recepción ve **Acceso restringido**.
+
+## El plan actual
+
+EDI tiene un solo plan, **Básico**, con todas las funciones de la plataforma
+incluidas:
+
+| Intervalo | Precio |
+|---|---|
+| Mensual | $100.00 MXN al mes |
+| Anual | $1,140.00 MXN al año (5 % menos que doce meses) |
+
+La tarjeta **Plan actual** muestra el plan, el precio con su intervalo y el
+estado del pago:
+
+| Estado | Qué significa |
+|---|---|
+| **Activa** | El pago está al corriente. |
+| **Periodo de prueba** | La organización está en la prueba gratuita; todavía no se ha cobrado. |
+| **Pago pendiente** | El último cobro falló y se está reintentando. |
+| **Sin pagar** | Los reintentos se agotaron sin cobrar. |
+| **Incompleta** | El primer cobro no terminó, por ejemplo porque el banco pidió una confirmación. |
+| **Expirada** | El primer cobro no se completó a tiempo. |
+| **Cancelada** | La suscripción terminó. |
+
+Debajo aparecen las fechas del ciclo: **Próximo cobro**, **Inicio del periodo**
+y, si aplica, **Fin del periodo de prueba**.
+
+Si tu organización paga por transferencia o efectivo, tiene acceso de cortesía o
+un plan asignado por el equipo de EDI, la pantalla muestra el plan con su origen
+(**Pago fuera de línea**, **Cortesía**, **Prueba** o **Plan asignado**) y la fecha
+hasta la que tiene acceso. En esos casos no hay nada que gestionar con tarjeta
+desde aquí: para cambiar algo, contacta al equipo de EDI.
+
+## Cambiar el intervalo de cobro
+
+Pasa de cobro mensual a anual, o al revés. Antes de confirmar ves cuánto se cobra
+o se acredita en ese momento.
+
+<Steps>
+
+1. En la tarjeta **Gestionar suscripción**, selecciona **Cambiar intervalo**.
+
+2. En **Intervalo de cobro**, elige **Mensual** o **Anual**. El intervalo que ya
+   tienes aparece como **(actual)** y no se puede elegir.
+
+3. Revisa el prorrateo que calcula EDI:
+   - **Cargo inmediato (prorrateo)**: lo que se cobra ahora por el tiempo que
+     queda del ciclo.
+   - **Crédito a tu favor (prorrateo)**: lo que se te acredita por el tiempo no
+     usado.
+   - **Tu nuevo total será**: el precio que pagarás en cada cobro a partir del
+     cambio, con la fecha en que entra en vigor.
+
+4. Selecciona **Confirmar**.
+
+</Steps>
+
+Si el cálculo falla, la ventana muestra el error y el botón **Reintentar**; no
+se aplica ningún cambio hasta que confirmas.
+
+El botón **Cambiar plan** también está en la tarjeta, pero hoy EDI tiene un solo
+plan: la ventana dice *"No hay otros planes disponibles en este momento."*
+
+## Abrir el portal de facturación
+
+El portal de facturación es la página de Stripe, el procesador de pagos de EDI,
+donde se administran los datos de cobro.
+
+<Steps>
+
+1. En la tarjeta **Plan actual**, selecciona **Portal de facturación**.
+
+2. EDI te lleva al portal. Ahí puedes:
+   - Descargar tus facturas y recibos.
+   - Cambiar la tarjeta con la que pagas.
+   - Cancelar la suscripción al final del periodo.
+
+3. Al salir del portal regresas a **Mi suscripción**.
+
+</Steps>
+
+Stripe envía por correo los recibos y los avisos de cobro. EDI no manda correos
+de facturación; sus avisos llegan dentro de la app, por push y por WhatsApp
+(ve [Avisos de cobro](#avisos-de-cobro)).
+
+## Cancelar la suscripción
+
+La cancelación siempre es al final del periodo que ya pagaste: tu organización
+conserva el acceso hasta esa fecha. EDI no ofrece cancelación inmediata.
+
+<Steps>
+
+1. En la tarjeta **Plan actual**, selecciona **Cancelar suscripción**.
+
+2. Selecciona **Continuar con la cancelación**. Si cambias de opinión,
+   selecciona **Mantener mi plan**.
+
+3. Selecciona **Confirmar cancelación al final del ciclo**.
+
+</Steps>
+
+Aparece el aviso **Cancelación programada** con la fecha en que se desactiva el
+plan. Mientras haya una cancelación programada, la tarjeta **Gestionar
+suscripción** no permite cambiar el intervalo ni el plan.
+
+<Aside type="caution">
+Cuando llega la fecha de fin del periodo, el plan se desactiva y la organización
+pierde el acceso. Después de esa fecha ya no se puede reactivar: hay que
+contratar una suscripción nueva desde **Seleccionar un plan**.
+</Aside>
+
+## Reactivar la suscripción
+
+Mientras la cancelación esté programada y no haya llegado su fecha, puedes
+deshacerla.
+
+<Steps>
+
+1. En el aviso **Cancelación programada**, selecciona **Reactivar suscripción**.
+
+2. EDI confirma con *"Suscripción reactivada"*. El plan sigue activo y se renueva
+   normalmente en la fecha de **Próximo cobro**.
+
+</Steps>
+
+Si la fecha de fin ya pasó, EDI responde *"La suscripción no se puede reactivar.
+Inicia una nueva suscripción."*
+
+## Periodo de prueba
+
+Mientras la organización está en la prueba gratuita, la pantalla muestra la
+tarjeta **Tu periodo de prueba** con los días que faltan (**Vence en 3 días**,
+**Vence hoy**) y el botón **Contratar un plan**. Al terminar la prueba se
+suspende el acceso hasta que el propietario de la cuenta contrate un plan.
+
+## Avisos de cobro
+
+EDI avisa al propietario de la cuenta y a los administradores en estos momentos
+del cobro:
+
+| Aviso | Cuándo llega | ¿Se puede apagar? |
+|---|---|---|
+| **Pago de suscripción rechazado** | Stripe no pudo cobrar la suscripción. | No |
+| **Pago de suscripción pendiente de autorizar** | El banco pide confirmar el cobro (autenticación 3D Secure). | No |
+| **Prueba gratuita por terminar** | Unos días antes de que termine la prueba y se haga el primer cobro. | Sí |
+| **Próxima renovación de la suscripción** | Unos días antes de que se renueve y se cobre la suscripción. | Sí |
+
+Los avisos se registran siempre dentro de la app. Si además llegan por push o
+por WhatsApp se decide en
+[Canales de notificación](/docs/cuenta/canales-de-notificacion/#elegir-los-canales-de-cada-evento).
+
+Cuando recibas **Pago de suscripción rechazado** o **Pago de suscripción
+pendiente de autorizar**, abre el
+[portal de facturación](#abrir-el-portal-de-facturación) para cambiar la tarjeta
+o confirmar el cobro con tu banco.
+
+## Relacionado
+
+<LinkCard title="Canales de notificación" href="/docs/cuenta/canales-de-notificacion/" />

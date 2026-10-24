@@ -1,0 +1,135 @@
+---
+title: "Canales de notificación"
+description: "Cómo elige la organización por qué medios avisa EDI en cada evento (push, correo, WhatsApp) y cómo cada usuario ajusta sus propias preferencias de notificación."
+sidebar:
+  order: 2
+---
+
+import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+
+**Canales de notificación** define, para toda la organización, qué eventos
+avisan y por qué medios: push, correo o WhatsApp. Cada usuario puede después
+apagar canales para sí mismo en sus
+[preferencias personales](#preferencias-personales).
+
+Está en el menú de usuario (tu nombre, abajo en la barra lateral), en
+**Canales de notificación**.
+
+## Quién puede usarlo
+
+| Para | Propietario de la cuenta | Administrador | Recepción |
+|---|---|---|---|
+| Ver y cambiar **Canales de notificación** | Sí | Sí | No |
+| Ajustar sus propias **Notificaciones** | Sí | Sí | Sí |
+
+## Elegir los canales de cada evento
+
+La tabla tiene una fila por evento y estas columnas:
+
+| Columna | Qué hace |
+|---|---|
+| **Evento** | Nombre del evento y a quién avisa. |
+| **Activo** | Enciende o apaga el evento completo. Los eventos obligatorios no se pueden apagar: el interruptor aparece bloqueado. |
+| **Push** | Notificación en el celular o en el navegador de cada destinatario. |
+| **Correo** | Aviso por correo electrónico. |
+| **WhatsApp** | Mensaje al teléfono de cada destinatario. |
+
+Un **—** en una columna quiere decir que ese evento no se envía por ese canal.
+Las casillas de canal se desactivan cuando apagas **Activo**.
+
+<Steps>
+
+1. Abre el menú de usuario y selecciona **Canales de notificación**.
+
+2. En cada evento, enciende o apaga **Activo**.
+
+3. Marca los canales por los que quieres que avise: **Push**, **Correo** o
+   **WhatsApp**.
+
+4. Selecciona **Guardar configuración**.
+
+</Steps>
+
+EDI confirma con *"Configuración de notificaciones guardada"*. El cambio aplica a
+todos los usuarios de la organización desde el siguiente aviso.
+
+## Los eventos
+
+| Evento | A quién avisa | Canales disponibles | ¿Obligatorio? |
+|---|---|---|---|
+| **Pago de suscripción rechazado** | Propietario de la cuenta y administradores | Push, WhatsApp | Sí |
+| **Pago de suscripción pendiente de autorizar** | Propietario de la cuenta y administradores | Push, WhatsApp | Sí |
+| **Prueba gratuita por terminar** | Propietario de la cuenta y administradores | Push, WhatsApp | No |
+| **Próxima renovación de la suscripción** | Propietario de la cuenta y administradores | Push, WhatsApp | No |
+| **Referencia a especialista creada** | Administradores | Push | No |
+| **Paciente en espera** | El profesional de la cita, cuando recepción marca **Llegó** | Push | No |
+
+Mientras nadie cambie la configuración, todos los eventos avisan por push,
+salvo **Próxima renovación de la suscripción**, que solo queda registrada dentro
+de la app. WhatsApp viene apagado en todos.
+
+Qué significa cada aviso de cobro y qué hacer al recibirlo está en
+[Suscripción](/docs/cuenta/suscripcion/#avisos-de-cobro).
+
+## Qué pasa después
+
+- **Los avisos dentro de la app siempre se registran**, aunque apagues todos los
+  canales de un evento. Solo apagar **Activo** detiene el evento por completo.
+- **WhatsApp** se envía al teléfono registrado de cada destinatario. Un usuario
+  sin teléfono no lo recibe.
+- **Push** llega solo a quien inició sesión en EDI y permitió las notificaciones
+  en su dispositivo.
+- Cada usuario recibe un canal solo si la organización lo encendió **y** él no lo
+  apagó en sus [preferencias personales](#preferencias-personales).
+
+<Aside type="caution">
+WhatsApp solo funciona cuando la plataforma tiene conectada su cuenta de
+WhatsApp Business. Si no está conectada, la casilla se puede marcar y guardar,
+pero el mensaje no sale. Si tu organización depende de WhatsApp, confirma con el
+equipo de EDI que esté conectado.
+</Aside>
+
+## Preferencias personales
+
+Cada usuario decide, para sí mismo, por qué canales quiere recibir los avisos
+que la organización tiene encendidos. Está en el menú de usuario, en
+**Notificaciones**, y la pantalla se llama **Preferencias de notificación**.
+
+<Steps>
+
+1. Abre el menú de usuario y selecciona **Notificaciones**.
+
+2. En la tabla, marca o desmarca los canales (**Push**, **Correo**, **SMS**,
+   **WhatsApp**) de cada categoría:
+
+   | Categoría | Qué avisos incluye |
+   |---|---|
+   | **Agenda** | **Paciente en espera**. |
+   | **Seguimientos** | **Referencia a especialista creada**. |
+   | **Reportes** | Avisos de reportes. |
+   | **Sistema** | Los avisos de cobro de la suscripción. |
+
+3. Si quieres, captura un **Horario de silencio** con **Desde** y **Hasta**:
+   en ese horario no recibes notificaciones push, salvo las urgentes.
+
+4. Selecciona **Guardar preferencias**.
+
+</Steps>
+
+Mientras no cambies nada, todos los canales están encendidos. Desmarcar un canal
+aquí no puede encender algo que la organización tenga apagado en
+[Canales de notificación](#elegir-los-canales-de-cada-evento).
+
+**Sonido de notificaciones**, arriba de la tabla, reproduce un sonido al recibir
+un aviso mientras tienes EDI abierto. Se guarda solo en el dispositivo donde lo
+cambias.
+
+<Aside type="note">
+Hoy ningún evento de EDI se envía por SMS, así que la columna **SMS** no tiene
+efecto todavía.
+</Aside>
+
+## Relacionado
+
+<LinkCard title="Suscripción" href="/docs/cuenta/suscripcion/" />
+<LinkCard title="Agenda: citas y sala de espera" href="/docs/agenda/citas/" />

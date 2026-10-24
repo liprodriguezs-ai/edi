@@ -7,9 +7,9 @@ namespace App\Notifications\Events;
 use App\Notifications\DispatchedNotification;
 
 /**
- * Observability stand-in for the `payment_due_reminder` business event.
+ * Observability stand-in for the `follow_up.referral_created` business event.
  *
  * Empty on purpose: its only job is to give Nightwatch a per-event class name.
  * Delivery is done by the configured channels, never by Laravel.
  */
-final class PaymentDueReminderNotification extends DispatchedNotification {}
+final class FollowUpReferralCreatedNotification extends DispatchedNotification {}

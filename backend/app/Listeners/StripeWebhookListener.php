@@ -11,6 +11,7 @@ use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Events\WebhookReceived;
 use Modules\SubscriptionPlan\Models\PlanModulePrice;
 use Modules\SubscriptionPlan\Models\TenantEntitlement;
+use Modules\SubscriptionPlan\Services\BillingNotificationService;
 use Modules\SubscriptionPlan\Services\EntitlementService;
 use Modules\SubscriptionPlan\Services\StripeSubscriptionStatuses;
 use Modules\Tenant\Models\Tenant;
@@ -54,6 +55,7 @@ class StripeWebhookListener
     public function __construct(
         private EntitlementService $entitlementService,
         private TrackingDispatcher $trackingDispatcher,
+        private BillingNotificationService $billingNotifications,
     ) {}
 
     public function handle(WebhookReceived $event): void
@@ -90,6 +92,10 @@ class StripeWebhookListener
                 'invoice.payment_succeeded' => $this->handleInvoicePaymentSucceeded($payload),
                 'invoice.payment_failed' => $this->handleInvoicePaymentFailed($payload),
                 'customer.subscription.deleted' => $this->handleSubscriptionDeleted($payload),
+                // Notification-only events (S3): they never change status or access.
+                'invoice.payment_action_required' => $this->handleInvoicePaymentActionRequired($payload),
+                'invoice.upcoming' => $this->handleInvoiceUpcoming($payload),
+                'customer.subscription.trial_will_end' => $this->handleTrialWillEnd($payload),
                 default => null,
             };
         } catch (Throwable $e) {
@@ -368,22 +374,132 @@ class StripeWebhookListener
     private function handleInvoicePaymentFailed(array $payload): void
     {
         $object = $payload['data']['object'] ?? [];
-
-        $tenant = $this->resolveTenantFromMetadata($object['subscription_details']['metadata'] ?? []);
+        $tenant = $this->resolveInvoiceTenant($object, 'invoice.payment_failed');
 
         if (! $tenant) {
-            $tenant = $this->resolveTenantFromCustomer($this->customerId($object));
+            return;
         }
 
+        $this->setTenantStatus($tenant, Tenant::STATUS_PENDIENTE_PAGO);
+
+        // Stripe emits payment_failed on EVERY Smart Retry of the same invoice; the
+        // in-app / WhatsApp notice goes out once per invoice (Stripe's own emails
+        // keep covering the retries). Central cache: tenancy is not initialized here.
+        $invoiceId = $this->stringOrNull($object['id'] ?? null);
+
+        if ($invoiceId !== null && ! Cache::add('stripe:payment_failed_notice:'.$invoiceId, true, now()->addDays(45))) {
+            return;
+        }
+
+        $invoiceUrl = $this->stringOrNull($object['hosted_invoice_url'] ?? null);
+
+        $tenant->run(fn () => $this->billingNotifications->notifySubscriptionPaymentFailed($invoiceUrl));
+    }
+
+    /**
+     * The bank requires the customer to authenticate the charge (SCA / 3D Secure).
+     * Notification only: the invoice stays open and Stripe's own retries and
+     * invoice.payment_failed drive the status.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function handleInvoicePaymentActionRequired(array $payload): void
+    {
+        $object = $payload['data']['object'] ?? [];
+        $tenant = $this->resolveInvoiceTenant($object, 'invoice.payment_action_required');
+
         if (! $tenant) {
-            Log::warning('invoice.payment_failed: tenant not resolvable', [
+            return;
+        }
+
+        $invoiceUrl = $this->stringOrNull($object['hosted_invoice_url'] ?? null);
+
+        $tenant->run(fn () => $this->billingNotifications->notifySubscriptionPaymentActionRequired($invoiceUrl));
+    }
+
+    /**
+     * A renewal invoice is coming (sent N days before, per the Dashboard's
+     * "upcoming renewal events" setting). Notification only.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function handleInvoiceUpcoming(array $payload): void
+    {
+        $object = $payload['data']['object'] ?? [];
+        $tenant = $this->resolveInvoiceTenant($object, 'invoice.upcoming');
+
+        if (! $tenant) {
+            return;
+        }
+
+        $amountDue = (int) ($object['amount_due'] ?? 0);
+
+        if ($amountDue <= 0) {
+            return; // Nothing will be charged (credit, 100% coupon): no reminder.
+        }
+
+        $renewsAt = $this->timestampOrNull($object['next_payment_attempt'] ?? $object['period_end'] ?? null);
+
+        $tenant->run(fn () => $this->billingNotifications->notifySubscriptionRenewalUpcoming($amountDue, $renewsAt));
+    }
+
+    /**
+     * The subscription trial ends in three days. Notification only.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function handleTrialWillEnd(array $payload): void
+    {
+        $object = $payload['data']['object'] ?? [];
+
+        $tenant = $this->resolveTenantFromMetadata($object['metadata'] ?? [])
+            ?? $this->resolveTenantFromCustomer($this->customerId($object));
+
+        if (! $tenant) {
+            Log::warning('customer.subscription.trial_will_end: tenant not resolvable', [
                 'customer' => $this->customerId($object),
             ]);
 
             return;
         }
 
-        $this->setTenantStatus($tenant, Tenant::STATUS_PENDIENTE_PAGO);
+        $trialEndsAt = $this->timestampOrNull($object['trial_end'] ?? null);
+
+        $tenant->run(fn () => $this->billingNotifications->notifySubscriptionTrialEnding($trialEndsAt));
+    }
+
+    /**
+     * Tenant of an invoice event: subscription metadata (both API shapes) first,
+     * then the Stripe customer → owning account owner → owned tenant.
+     *
+     * @param  array<string, mixed>  $object
+     */
+    private function resolveInvoiceTenant(array $object, string $eventType): ?Tenant
+    {
+        $tenant = $this->resolveTenantFromMetadata(
+            $object['subscription_details']['metadata']
+                ?? $object['parent']['subscription_details']['metadata']
+                ?? []
+        ) ?? $this->resolveTenantFromCustomer($this->customerId($object));
+
+        if (! $tenant) {
+            Log::warning($eventType.': tenant not resolvable', ['customer' => $this->customerId($object)]);
+        }
+
+        return $tenant;
+    }
+
+    private function stringOrNull(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    /**
+     * Unix seconds → Carbon (UTC), or null.
+     */
+    private function timestampOrNull(mixed $value): ?Carbon
+    {
+        return is_numeric($value) ? Carbon::createFromTimestamp((int) $value, 'UTC') : null;
     }
 
     /**

@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | List of channel drivers to use when dispatching notifications.
-    | Supported: "log", "firebase_push", "resend_email", "sms"
+    | Supported: "log", "firebase_push", "resend_email", "blade_email", "sms", "whatsapp"
     |
     | "log" (in-app) is always active. "firebase_push" is enabled by default so
     | push works out of the box once FIREBASE_CREDENTIALS is set — the channel

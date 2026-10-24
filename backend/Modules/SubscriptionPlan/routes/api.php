@@ -9,6 +9,7 @@ use Modules\SubscriptionPlan\Http\Controllers\PreferentialSwapController;
 use Modules\SubscriptionPlan\Http\Controllers\SubscriptionPaymentController;
 use Modules\SubscriptionPlan\Http\Controllers\TenantBillingController;
 use Modules\SubscriptionPlan\Http\Controllers\TenantEntitlementController;
+use Modules\SubscriptionPlan\Http\Controllers\TenantSubscriptionController;
 use Orion\Facades\Orion;
 
 // Public billing plan catalog + quoter for the landing pricing page. NO
@@ -44,6 +45,21 @@ Route::middleware('throttle:api')->group(function () {
     // tenancy; the owner gate (account.owner) lives in the controller.
     Route::middleware(['auth:sanctum', 'rejectRefreshToken', 'authActive', 'initializeTenancy'])->group(function () {
         Route::post('billing/checkout', [BillingCheckoutController::class, 'checkout']);
+    });
+
+    // Tenant self-service subscription management (read, Stripe customer portal,
+    // cancel/resume, interval and plan change). The api/config/subscription* prefix
+    // is allowlisted in EnsureSubscriptionActive so a blocked organization can still
+    // pay; manage.subscription and the account-owner gate live in the controller.
+    Route::middleware(['auth:sanctum', 'rejectRefreshToken', 'authActive', 'initializeTenancy'])->group(function () {
+        Route::get('config/subscription', [TenantSubscriptionController::class, 'summary']);
+        Route::get('config/subscription/portal', [TenantSubscriptionController::class, 'portal']);
+        Route::post('config/subscription/cancel', [TenantSubscriptionController::class, 'cancel']);
+        Route::post('config/subscription/resume', [TenantSubscriptionController::class, 'resume']);
+        Route::post('config/subscription/preview', [TenantSubscriptionController::class, 'preview']);
+        Route::post('config/subscription/change-interval', [TenantSubscriptionController::class, 'changeInterval']);
+        Route::post('config/subscription/change-billing-plan', [TenantSubscriptionController::class, 'changeBillingPlan']);
+        Route::post('config/subscription/change-billing-plan/preview', [TenantSubscriptionController::class, 'previewBillingPlanChange']);
     });
 
     // Manual billing for a organization (super admin): record a transfer/cash payment,
