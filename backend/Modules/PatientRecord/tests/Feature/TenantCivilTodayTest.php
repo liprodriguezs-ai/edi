@@ -6,10 +6,10 @@ namespace Modules\PatientRecord\Tests\Feature;
 
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\PatientRecord\Models\Patient;
 use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\Clinic\Models\PractitionerProfile;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Tenant\Models\Tenant;
 use Tests\Support\WithTenantSetup;
 use Tests\TestCase;
@@ -59,6 +59,27 @@ final class TenantCivilTodayTest extends TestCase
         $this->travelTo(Carbon::parse('2026-10-21T03:00:00Z'));
 
         return [$tenant, $token, $fx];
+    }
+
+    /**
+     * The 422 reads as Spanish UI copy: the field by its Spanish name and no
+     * ISO date ("El campo birth date debe ser ... 2026-10-20" was shown).
+     */
+    public function test_rejected_dates_explain_themselves_in_spanish(): void
+    {
+        [$tenant, $token, $fx] = $this->scenario();
+
+        $birth = $this->tenantRequest($token, $tenant)
+            ->putJson('/api/patient/'.$fx['patient_id'], ['birth_date' => '2026-10-21'])
+            ->assertStatus(422)
+            ->json('errors.birth_date.0');
+        $this->assertSame('La fecha de nacimiento no puede ser posterior a hoy.', $birth);
+
+        $visit = $this->tenantRequest($token, $tenant)
+            ->postJson('/api/visit', $fx + ['visit_date' => '2026-10-21'])
+            ->assertStatus(422)
+            ->json('errors.visit_date.0');
+        $this->assertSame('La fecha de la visita no puede ser posterior a hoy.', $visit);
     }
 
     public function test_a_visit_dated_on_the_utc_day_but_tenant_tomorrow_is_rejected(): void

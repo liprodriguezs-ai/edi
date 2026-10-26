@@ -92,9 +92,11 @@ return [
     */
 
     'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
-        ],
+        // Civil dates cannot be in the future; the ISO date of the rule is noise for the user.
+        'birth_date' => ['before_or_equal' => 'La fecha de nacimiento no puede ser posterior a hoy.'],
+        'visit_date' => ['before_or_equal' => 'La fecha de la visita no puede ser posterior a hoy.'],
+        'measured_on' => ['before_or_equal' => 'La fecha de medición no puede ser posterior a hoy.'],
+        'session_date' => ['before_or_equal' => 'La fecha de la sesión no puede ser posterior a hoy.'],
     ],
 
     /*
@@ -108,7 +110,70 @@ return [
     |
     */
 
-    'attributes' => [],
+    // Spanish names of the fields users fill in, so a 422 never shows the raw
+    // identifier ("El campo birth date ...").
+    'attributes' => [
+        'address' => 'dirección',
+        'age_group_id' => 'grupo de edad',
+        'appointment_type_id' => 'tipo de cita',
+        'birth_date' => 'fecha de nacimiento',
+        'birthdate' => 'fecha de nacimiento',
+        'birth_length_mm' => 'talla al nacer',
+        'birth_weight_grams' => 'peso al nacer',
+        'breastfeeding_months' => 'meses de lactancia',
+        'caregiver_id' => 'cuidador',
+        'caregiver_relationship_id' => 'parentesco',
+        'clues_code' => 'CLUES',
+        'curp' => 'CURP',
+        'date' => 'fecha',
+        'description' => 'descripción',
+        'due_date' => 'fecha límite',
+        'duration_minutes' => 'duración',
+        'education_level_id' => 'escolaridad',
+        'email' => 'correo electrónico',
+        'emergency_contact_name' => 'contacto de emergencia',
+        'emergency_contact_phone' => 'teléfono de emergencia',
+        'end_date' => 'fecha de fin',
+        'first_name' => 'nombre',
+        'follow_up_type_id' => 'tipo de seguimiento',
+        'gestational_age_weeks' => 'edad gestacional',
+        'head_circumference_mm' => 'perímetro cefálico',
+        'health_center_id' => 'centro de salud',
+        'height_mm' => 'talla',
+        'institutional_code' => 'código institucional',
+        'last_name' => 'apellido',
+        'last_name_maternal' => 'segundo apellido',
+        'last_name_paternal' => 'primer apellido',
+        'license_number' => 'cédula profesional',
+        'measured_on' => 'fecha de medición',
+        'mother_age_at_birth_years' => 'edad de la madre al parto',
+        'municipality_id' => 'municipio',
+        'name' => 'nombre',
+        'nicu_days' => 'días en UCIN',
+        'notes' => 'notas',
+        'occupation_id' => 'ocupación',
+        'password' => 'contraseña',
+        'password_confirmation' => 'confirmación de contraseña',
+        'patient_id' => 'paciente',
+        'phone' => 'teléfono',
+        'physical_receipt_number' => 'folio físico',
+        'population_type_id' => 'tipo de población',
+        'practitioner_id' => 'profesional',
+        'prenatal_visit_count' => 'consultas prenatales',
+        'referral_specialty_id' => 'especialidad',
+        'session_date' => 'fecha de la sesión',
+        'sex_id' => 'sexo',
+        'specialty' => 'especialidad',
+        'start_date' => 'fecha de inicio',
+        'starts_at' => 'fecha y hora',
+        'stimulation_group_id' => 'grupo de estimulación',
+        'stimulation_group_type_id' => 'tipo de grupo',
+        'timezone' => 'zona horaria',
+        'title' => 'título',
+        'user_id' => 'usuario',
+        'visit_date' => 'fecha de la visita',
+        'weight_grams' => 'peso',
+    ],
 
     // Reglas que faltaban: el API respondia 422 con la CLAVE cruda
     // ("validation.before_or_equal") en lugar de un mensaje legible.

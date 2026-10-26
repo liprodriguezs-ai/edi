@@ -4,6 +4,8 @@ namespace Modules\PatientRecord\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\PatientRecord\Models\Patient;
+use Modules\PatientRecord\Rules\BreastfeedingWithinAge;
 
 class BirthRecordCreateRequest extends FormRequest
 {
@@ -30,7 +32,7 @@ class BirthRecordCreateRequest extends FormRequest
             'nicu_days' => ['nullable', 'integer', 'between:0,365'],
             'mother_age_at_birth_years' => ['nullable', 'integer', 'between:10,60'],
             'early_breastfeeding' => ['nullable', 'boolean'],
-            'breastfeeding_months' => ['nullable', 'integer', 'between:0,71'],
+            'breastfeeding_months' => ['nullable', 'integer', 'between:0,71', new BreastfeedingWithinAge(Patient::find($this->input('patient_id')))],
         ];
     }
 

@@ -1,4 +1,5 @@
 import { patientFormSchema, patientFullName } from '@/modules/patient/schema'
+import { todayLocalDateString } from '@/shared/utils/dateHelper'
 import { describe, expect, it } from 'vitest'
 
 const validPayload = {
@@ -37,6 +38,16 @@ describe('patientFormSchema', () => {
   it('rejects a curp with fewer than 18 characters', () => {
     const result = patientFormSchema.safeParse({ ...validPayload, curp: 'GASO18051' })
     expect(result.success).toBe(false)
+  })
+
+  it('rejects a birth date after today with the same message as the server', () => {
+    const result = patientFormSchema.safeParse({ ...validPayload, birth_date: '2999-01-10' })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toBe('La fecha de nacimiento no puede ser posterior a hoy.')
+  })
+
+  it('accepts a birth date of today', () => {
+    expect(patientFormSchema.safeParse({ ...validPayload, birth_date: todayLocalDateString() }).success).toBe(true)
   })
 
   it('accepts an 18-character curp', () => {

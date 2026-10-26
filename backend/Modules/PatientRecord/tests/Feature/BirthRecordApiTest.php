@@ -43,6 +43,34 @@ final class BirthRecordApiTest extends TestCase
             ->assertStatus(422);
     }
 
+    /**
+     * A 6-month-old cannot have been breastfed for 12 months: the value is
+     * rejected on create and on update, and the age itself is accepted.
+     */
+    public function test_breastfeeding_cannot_exceed_the_age_of_the_patient(): void
+    {
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->makeUser($tenant)->createToken('test', ['*'])->plainTextToken;
+        $birthDate = now()->subMonthsNoOverflow(6)->subDays(10)->toDateString();
+        $patient = $this->inTenant($tenant, fn () => Patient::factory()->create(['birth_date' => $birthDate]));
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/birth_record', ['patient_id' => $patient->id, 'breastfeeding_months' => 12])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.breastfeeding_months.0', 'Los meses de lactancia no pueden superar la edad del paciente (6 meses).');
+
+        $id = $this->tenantRequest($token, $tenant)
+            ->postJson('/api/birth_record', ['patient_id' => $patient->id, 'breastfeeding_months' => 6])
+            ->assertCreated()
+            ->json('data.id');
+
+        $this->tenantRequest($token, $tenant)
+            ->patchJson('/api/birth_record/'.$id, ['breastfeeding_months' => 7])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['breastfeeding_months']);
+    }
+
     public function test_partial_capture_allowed_and_omitted_fields_stay_null(): void
     {
         $tenant = $this->makeTenant();

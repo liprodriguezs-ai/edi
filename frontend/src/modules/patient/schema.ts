@@ -1,11 +1,18 @@
 import type { IEntity } from '@/shared/interfaces/Entity'
+import { todayLocalDateString } from '@/shared/utils/dateHelper'
 import { z } from 'zod'
 
 export const patientFormSchema = z.object({
   first_name: z.string().min(1, 'El nombre es requerido'),
   last_name_paternal: z.string().min(1, 'El primer apellido es requerido'),
   last_name_maternal: z.string().optional(),
-  birth_date: z.string().min(1, 'La fecha de nacimiento es requerida'),
+  birth_date: z
+    .string()
+    .min(1, 'La fecha de nacimiento es requerida')
+    // Civil dates compare as strings; "today" is the tenant's, like the server rule.
+    .refine((v) => v <= todayLocalDateString(), {
+      message: 'La fecha de nacimiento no puede ser posterior a hoy.',
+    }),
   sex_id: z.string().min(1, 'El sexo es requerido'),
   curp: z
     .string()
