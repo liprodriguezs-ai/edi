@@ -14,7 +14,7 @@ describe('findingCopy', () => {
 
   it('interpolates context when available', () => {
     const copy = findingCopy('unknown_perinatal_input', { source_field: 'birth_weight_grams' })
-    expect(copy).toBe('El dato de peso al nacer no está disponible o no es plausible; no se tomó en cuenta en el cálculo.')
+    expect(copy).toBe('Sin dato plausible de peso al nacer registrado: cuenta la respuesta capturada en la prueba.')
   })
 
   it('never shows a raw field identifier to the evaluator', () => {

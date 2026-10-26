@@ -19,8 +19,8 @@ const FINDING_BUILDERS: Record<string, (_context: FindingContext) => string> = {
   unknown_perinatal_input: (context) => {
     const field = contextValue(context, 'source_field') ?? contextValue(context, 'field')
     return field
-      ? `El dato de ${sourceFieldLabel(field)} no está disponible o no es plausible; no se tomó en cuenta en el cálculo.`
-      : 'Un dato perinatal no está disponible o no es plausible; no se tomó en cuenta en el cálculo.'
+      ? `Sin dato plausible de ${sourceFieldLabel(field)} registrado: cuenta la respuesta capturada en la prueba.`
+      : 'Falta un dato perinatal plausible: cuenta la respuesta capturada en la prueba.'
   },
   auto_answer_overrode_manual: () =>
     'Una respuesta capturada manualmente fue sustituida por el valor derivado automáticamente.',
