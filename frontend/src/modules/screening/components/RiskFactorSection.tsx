@@ -28,8 +28,11 @@ export function RiskFactorSection({ riskFactors, answers, onChange }: RiskFactor
       </SectionLabel>
       <div className="divide-y divide-border border border-border bg-card">
         {riskFactors.map((factor) => {
-          const current =
-            answers[factor.risk_factor_id] === undefined ? undefined : answers[factor.risk_factor_id] ? 'yes' : 'no'
+          // A locked factor is answered by the server from the perinatal record.
+          const answer = factor.locked
+            ? (factor.locked_reason?.is_present ?? undefined)
+            : answers[factor.risk_factor_id]
+          const current = answer === undefined ? undefined : answer ? 'yes' : 'no'
           return (
             <div key={factor.risk_factor_id} className="px-4 py-3">
               <div className="flex items-center justify-between gap-4">
@@ -41,7 +44,13 @@ export function RiskFactorSection({ riskFactors, answers, onChange }: RiskFactor
                 </div>
 
                 {factor.locked ? (
-                  <Lock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span
+                    className="flex shrink-0 items-center gap-1.5 border border-border bg-muted px-3 py-1.5 text-[13px] font-semibold text-foreground"
+                    aria-label={`Respuesta derivada: ${current === 'yes' ? 'Sí' : current === 'no' ? 'No' : 'sin dato'}`}
+                  >
+                    <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                    {current === 'yes' ? 'Sí' : current === 'no' ? 'No' : '—'}
+                  </span>
                 ) : (
                   <RadioGroup
                     value={current ?? ''}

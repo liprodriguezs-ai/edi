@@ -142,6 +142,39 @@ final class ScreeningCreateTest extends TestCase
             ->assertJsonPath('code', 'VISIT_ALREADY_SCREENED');
     }
 
+    /**
+     * The capture shows the answer the system derived for a locked risk factor
+     * (32 weeks → "Sí"; 1650 g → "No"), not only a lock.
+     */
+    public function test_item_bank_carries_the_derived_answer_of_locked_risk_factors(): void
+    {
+        $this->seedPlatformRegistry();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(193, [
+            'gestational_age_weeks' => 32,
+            'birth_weight_grams' => 1650,
+            'mother_age_at_birth_years' => 17,
+        ]));
+
+        $response = $this->tenantRequest($token, $tenant)
+            ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
+            ->assertCreated();
+
+        $presentByKey = collect($response->json('item_bank.risk_factors'))
+            ->where('locked', true)
+            ->mapWithKeys(fn (array $factor): array => [$factor['locked_reason']['auto_derivation_key'] => $factor['locked_reason']['is_present']])
+            ->all();
+
+        $this->assertSame([
+            'gestational_age_lt_34_weeks' => true,
+            'birth_weight_lte_1500_g' => false,
+            'mother_age_lt_16_years' => false,
+        ], $presentByKey);
+    }
+
     public function test_item_bank_flags_head_circumference_locked_when_known(): void
     {
         $this->seedPlatformRegistry();

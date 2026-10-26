@@ -93,6 +93,25 @@ final class AutoAnswerDeriver
     }
 
     /**
+     * The yes/no a perinatal value derives for an auto-derived risk factor, or
+     * null when the value is unknown. The single place the thresholds live: the
+     * scoring and the capture (which shows the derived answer) both read it.
+     */
+    public static function riskFactorIsPresent(string $autoDerivationKey, ?int $value): ?bool
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return match ($autoDerivationKey) {
+            self::GESTATIONAL_AGE_KEY => $value < self::GESTATIONAL_AGE_THRESHOLD_WEEKS,
+            self::BIRTH_WEIGHT_KEY => $value <= self::BIRTH_WEIGHT_THRESHOLD_GRAMS,
+            self::MOTHER_AGE_KEY => $value < self::MOTHER_AGE_THRESHOLD_YEARS,
+            default => null,
+        };
+    }
+
+    /**
      * @return array<int, array{0: string, 1: ?bool, 2: string}> [risk_factor_code, derived_yes_no_or_null, source_field]
      */
     private function deriveRiskFactors(ScoringInput $input, RuleSet $ruleSet): array
@@ -100,18 +119,16 @@ final class AutoAnswerDeriver
         $derivations = [];
 
         foreach ([
-            self::GESTATIONAL_AGE_KEY => ['gestational_age_weeks', $input->gestationalAgeWeeks, self::GESTATIONAL_AGE_THRESHOLD_WEEKS, '<'],
-            self::BIRTH_WEIGHT_KEY => ['birth_weight_grams', $input->birthWeightGrams, self::BIRTH_WEIGHT_THRESHOLD_GRAMS, '<='],
-            self::MOTHER_AGE_KEY => ['mother_age_at_birth_years', $input->motherAgeAtBirthYears, self::MOTHER_AGE_THRESHOLD_YEARS, '<'],
-        ] as $autoDerivationKey => [$sourceField, $value, $threshold, $comparator]) {
+            self::GESTATIONAL_AGE_KEY => ['gestational_age_weeks', $input->gestationalAgeWeeks],
+            self::BIRTH_WEIGHT_KEY => ['birth_weight_grams', $input->birthWeightGrams],
+            self::MOTHER_AGE_KEY => ['mother_age_at_birth_years', $input->motherAgeAtBirthYears],
+        ] as $autoDerivationKey => [$sourceField, $value]) {
             $factor = $ruleSet->riskFactorByAutoDerivationKey($autoDerivationKey);
             if ($factor === null) {
                 continue;
             }
 
-            $derived = $value === null ? null : ($comparator === '<' ? $value < $threshold : $value <= $threshold);
-
-            $derivations[] = [$factor->code, $derived, $sourceField];
+            $derivations[] = [$factor->code, self::riskFactorIsPresent($autoDerivationKey, $value), $sourceField];
         }
 
         return $derivations;

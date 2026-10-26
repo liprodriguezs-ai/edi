@@ -83,6 +83,8 @@ export interface ILockedReason {
   auto_derivation_key: string
   source_field: string
   value: number
+  /** Risk factors only: the yes/no the server derives from `value` (null when unknown). */
+  is_present?: boolean | null
 }
 
 export interface IBankOption {

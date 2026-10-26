@@ -27,7 +27,7 @@ export function lockedReasonCopy(reason: ILockedReason | null | undefined): stri
   const label = SOURCE_LABELS[reason.source_field] ?? reason.source_field
   const unit = UNIT_SUFFIX[reason.source_field] ?? ''
 
-  return `Derivado automáticamente a partir de ${label} registrado (${reason.value}${unit}).`
+  return `Se deriva automáticamente del dato registrado (${label}: ${reason.value}${unit}).`
 }
 
 /** Spanish name of a perinatal/somatometry source field ("perímetro cefálico"); never the raw identifier. */

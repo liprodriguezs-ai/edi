@@ -18,6 +18,7 @@ use Modules\Screening\Models\Screening;
 use Modules\Screening\Models\ScreeningStatus;
 use Modules\Screening\Services\Scoring\AgeGroupResolver;
 use Modules\Screening\Services\Scoring\AgeResolver;
+use Modules\Screening\Services\Scoring\AutoAnswerDeriver;
 use Modules\Screening\Services\Scoring\Exceptions\ScreeningNotApplicableException;
 use Modules\Screening\Services\Scoring\Values\RuleSet;
 use Modules\Screening\Support\PerinatalPlausibilityFilter;
@@ -337,6 +338,7 @@ final class ScreeningApplicationService
             'auto_derivation_key' => $factor->auto_derivation_key,
             'source_field' => $sourceField,
             'value' => $plausibleValue,
+            'is_present' => AutoAnswerDeriver::riskFactorIsPresent($factor->auto_derivation_key, $plausibleValue),
         ]];
     }
 }
