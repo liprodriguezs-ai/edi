@@ -131,13 +131,13 @@ export const TenantList = () => {
   return (
     <div className='space-y-6'>
       <PageHeader
-        title='Tenants'
+        title='Organizaciones'
         description='Gestiona los espacios de trabajo del sistema'
         actions={
           <PermissionGuard permission='create.tenant'>
             <Button onClick={handleCreate} className='flex items-center gap-2'>
               <Plus className='h-4 w-4' />
-              Nuevo tenant
+              Nueva organización
             </Button>
           </PermissionGuard>
         }
@@ -149,7 +149,7 @@ export const TenantList = () => {
             paramsSearch={paramsSearch}
             onSearch={onSearch}
             onReset={onReset}
-            placeholder='Buscar tenants...'
+            placeholder='Buscar organizaciones...'
           />
 
           <section>
@@ -176,9 +176,6 @@ export const TenantList = () => {
                         </TableHead>
                         <TableHead scope='col' className='hidden lg:table-cell'>
                           Propietario
-                        </TableHead>
-                        <TableHead scope='col' className='hidden lg:table-cell'>
-                          Base de datos
                         </TableHead>
                         <TableHead scope='col' className='hidden md:table-cell'>
                           Fecha de creación

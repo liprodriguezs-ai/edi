@@ -77,7 +77,7 @@ export const PROVISION_MODE_CONFIG: Record<
   courtesy: {
     label: 'Cortesía (gratis)',
     description:
-      'Otorga acceso gratuito y permanente al plan que elijas. No se cobra nada y no vence. Úsalo para organizaciones exentos.',
+      'Otorga acceso gratuito y permanente al plan que elijas. No se cobra nada y no vence. Úsalo para organizaciones exentas.',
   },
   manual_paid: {
     label: 'Pago manual registrado',

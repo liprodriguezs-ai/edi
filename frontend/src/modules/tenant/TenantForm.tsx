@@ -95,7 +95,7 @@ export const TenantForm = ({ mode, entity, onSuccess, onCancel, formId }: IFormP
       <FieldGroup>
         <RequiredFieldsLegend />
         <FieldSet>
-          <FieldLegend>Información del Tenant</FieldLegend>
+          <FieldLegend>Información de la organización</FieldLegend>
           <FieldDescription>Datos del espacio de trabajo</FieldDescription>
           <FieldGroup>
             <Field>
@@ -104,7 +104,7 @@ export const TenantForm = ({ mode, entity, onSuccess, onCancel, formId }: IFormP
               </FieldLabel>
               <Input
                 id='tenant-name'
-                placeholder='Ingresa el nombre del tenant'
+                placeholder='Ingresa el nombre de la organización'
                 {...register('name')}
                 disabled={isSaving}
               />

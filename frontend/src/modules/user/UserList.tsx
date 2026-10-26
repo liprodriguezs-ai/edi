@@ -132,7 +132,7 @@ export const UserList = () => {
                         <TableHead scope='col'>Nombre</TableHead>
                         <TableHead scope='col'>Correo</TableHead>
                         <TableHead scope='col'>Rol</TableHead>
-                        {isSuperAdmin && <TableHead scope='col'>Tenant</TableHead>}
+                        {isSuperAdmin && <TableHead scope='col'>Organización</TableHead>}
                         <TableHead scope='col'>Teléfono</TableHead>
                         <TableHead scope='col'>Fecha de creación</TableHead>
                         <TableHead scope='col' className='text-right' />

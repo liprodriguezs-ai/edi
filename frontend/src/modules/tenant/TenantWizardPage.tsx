@@ -19,11 +19,11 @@ const USER_FORM_ID = 'wizard-user-form'
 
 const STEPS = [
   {
-    title: 'Datos del Tenant',
+    title: 'Datos de la organización',
     description: 'Información del espacio de trabajo',
     icon: IconBuilding,
   },
-  { title: 'Crear Usuario', description: 'Usuario administrador del tenant', icon: IconUser },
+  { title: 'Crear Usuario', description: 'Usuario administrador de la organización', icon: IconUser },
 ] as const
 
 export const TenantWizardPage = () => {
@@ -64,8 +64,8 @@ export const TenantWizardPage = () => {
   return (
     <div className='space-y-8'>
       <PageHeader
-        back={{ to: '/tenant', label: 'Volver a tenants' }}
-        title='Nuevo Tenant'
+        back={{ to: '/tenant', label: 'Volver a organizaciones' }}
+        title='Nueva organización'
         description='Configura el espacio de trabajo y su usuario administrador'
       />
 
@@ -156,7 +156,7 @@ export const TenantWizardPage = () => {
               Cancelar
             </Button>
             <Button type='submit' form={TENANT_FORM_ID} disabled={isSavingTenant}>
-              {isSavingTenant ? 'Creando tenant...' : 'Siguiente'}
+              {isSavingTenant ? 'Creando organización...' : 'Siguiente'}
             </Button>
           </>
         )}

@@ -3,7 +3,6 @@ import { cn } from '@/lib/utils'
 import { TenantStatusPill } from '@/modules/tenant/components/TenantStatusPill'
 import type { ITenant } from '@/modules/tenant/schema'
 import type { IUser } from '@/modules/user/schema'
-import { ObfuscatedText } from '@/shared/components/atoms/ObfuscatedText'
 import { ActionButtonGroup, type ActionOption } from '@/shared/components/molecules/ActionButtonGroup'
 import type { IEntityTableRowProps } from '@/shared/interfaces/list.types'
 import { checkMemoListProps } from '@/shared/interfaces/list.types'
@@ -50,9 +49,6 @@ export const TenantTableRow = memo<TenantTableRowProps>(
           {entity.owners?.length && entity.owners?.length > 0 ? entity.owners?.map((owner: IUser) => owner.full_name).join(', ') : '—'}
         </TableCell>
 
-        <TableCell className="hidden lg:table-cell text-muted-foreground">
-          <ObfuscatedText value={entity.tenancy_db_name} />
-        </TableCell>
         <TableCell className="hidden md:table-cell text-muted-foreground">
           {displayFormatDate(entity.created_at)}
         </TableCell>

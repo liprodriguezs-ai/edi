@@ -40,7 +40,7 @@ export function GlobalResultCard({ screening }: GlobalResultCardProps) {
 
         <div className="flex flex-wrap gap-4 pt-2 text-sm">
           <span>
-            <span className="text-muted-foreground">Signos de alerta: </span>
+            <span className="text-muted-foreground">Señales de alerta: </span>
             {screening.alert_sign_count ?? '—'}
           </span>
           <span>

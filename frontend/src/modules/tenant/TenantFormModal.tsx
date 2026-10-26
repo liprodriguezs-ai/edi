@@ -53,7 +53,7 @@ export const TenantFormModal = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={mode === CrudMode.EDIT ? 'Editar tenant' : 'Nuevo tenant'}
+      title={mode === CrudMode.EDIT ? 'Editar organización' : 'Nueva organización'}
       size="md"
       footer={footerActions}
     >
