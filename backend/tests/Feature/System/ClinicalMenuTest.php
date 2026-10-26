@@ -95,6 +95,10 @@ final class ClinicalMenuTest extends TestCase
         $users = $configuration->firstWhere('name', 'Usuarios');
         $this->assertNotNull($users, 'Usuarios must be listed under Configuración.');
         $this->assertSame('/user', $users['route']);
+        // One sub-group only: a second `group` value splits the sidebar list
+        // under technical headings ("CORE" / "EVALUACIÓN").
+        // Only routed entries are rendered by the sidebar.
+        $this->assertCount(1, $configuration->filter(fn (array $module): bool => filled($module['route'] ?? null))->pluck('group')->unique());
     }
 
     public function test_every_group_shows_an_icon(): void
