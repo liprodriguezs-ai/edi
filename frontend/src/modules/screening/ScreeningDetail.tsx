@@ -17,7 +17,11 @@ import { SemaphoreTable } from '@/modules/screening/components/SemaphoreTable'
 import { ScreeningNutritionalStatus } from '@/modules/nutrition/components/ScreeningNutritionalStatus'
 import { useScreeningDetail } from '@/modules/screening/hooks/useScreeningDetail'
 import { ScreeningResource } from '@/modules/screening/services/ScreeningResource'
-import { screeningStatusLabel, screeningStatusTone, screeningStepIndex } from '@/modules/screening/utils/statusCopy'
+import {
+  screeningStatusLabel,
+  screeningStatusTone,
+  screeningStepIndex,
+} from '@/modules/screening/utils/statusCopy'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
@@ -102,7 +106,10 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
     <div className='space-y-6'>
       <div className='space-y-3'>
         <PageHeader
-          back={{ to: `/patient/${screening.patient_id}?tab=pruebas`, label: 'Volver al expediente' }}
+          back={{
+            to: `/patient/${screening.patient_id}?tab=pruebas`,
+            label: 'Volver al expediente',
+          }}
           title={screening.patient ? patientFullName(screening.patient) : 'Prueba EDI'}
           description={
             <>
@@ -112,7 +119,9 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
           }
           meta={
             <>
-              <StatusPill tone={screeningStatusTone(statusKey)}>{screeningStatusLabel(statusKey)}</StatusPill>
+              <StatusPill tone={screeningStatusTone(statusKey)}>
+                {screeningStatusLabel(statusKey)}
+              </StatusPill>
               <span className='text-xs'>
                 Edad: {formatAgeDays(screening.chronological_age_days)}
                 {screening.corrected_age_days != null &&
@@ -127,13 +136,20 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
                   Descargar documento
                 </Button>
               )}
-              {statusKey === 'draft' && <Button onClick={() => navigate(applyPath)}>Continuar captura</Button>}
+              {statusKey === 'draft' && (
+                <Button onClick={() => navigate(applyPath)}>Continuar captura</Button>
+              )}
               {statusKey === 'scored' && (
                 <>
                   <Button variant='outline' onClick={() => setCorrectConfirmOpen(true)}>
                     Corregir respuestas
                   </Button>
-                  <CloseScreeningAction screeningId={screening.id} patient={screening.patient} onDone={invalidate} />
+                  <CloseScreeningAction
+                    screeningId={screening.id}
+                    patient={screening.patient}
+                    practitionerId={screening.visit?.practitioner?.id}
+                    onDone={invalidate}
+                  />
                 </>
               )}
               {statusKey === 'completed' && screening.patient && (

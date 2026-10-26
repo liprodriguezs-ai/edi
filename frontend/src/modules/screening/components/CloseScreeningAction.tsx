@@ -11,6 +11,8 @@ import { useState } from 'react'
 interface CloseScreeningActionProps {
   screeningId: string
   patient: NonNullable<AppointmentFormPrefill['patient']> | null | undefined
+  /** Practitioner of the screened visit: the default for the next appointment. */
+  practitionerId?: string | null
   /** Runs once the test is closed and, when offered, the appointment form is closed. */
   onDone: () => void
 }
@@ -19,12 +21,12 @@ interface CloseScreeningActionProps {
  * Step 3 in one action: closes the scored Prueba EDI (it becomes read-only) and
  * right away opens the next appointment with the date the server suggests.
  */
-export function CloseScreeningAction({ screeningId, patient, onDone }: CloseScreeningActionProps) {
+export function CloseScreeningAction({ screeningId, patient, practitionerId, onDone }: CloseScreeningActionProps) {
   const canClose = usePermissions('update.screening')
   const canBook = usePermissions('create.appointment')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [isClosing, setIsClosing] = useState(false)
-  const appointment = useNextAppointmentForm(patient ?? null, onDone)
+  const appointment = useNextAppointmentForm(patient ?? null, onDone, practitionerId)
   const offersAppointment = canBook && !!patient
 
   if (!canClose) return null

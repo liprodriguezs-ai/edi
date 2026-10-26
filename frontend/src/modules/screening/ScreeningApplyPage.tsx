@@ -90,7 +90,9 @@ export function ScreeningApplyPage() {
         ? '[data-incomplete]'
         : null
     if (!selector) return
-    document.querySelector<HTMLElement>(selector)?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+    document
+      .querySelector<HTMLElement>(selector)
+      ?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
   }, [alternateKeys, incompleteCount])
 
   // Switching views: the review starts at its top; going back to capture
@@ -102,7 +104,8 @@ export function ScreeningApplyPage() {
     }
     const target = pendingScrollRef.current
     pendingScrollRef.current = null
-    if (target) document.getElementById(target)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    if (target)
+      document.getElementById(target)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   }, [view])
 
   const goToSection = (anchorId: string) => {
@@ -155,14 +158,23 @@ export function ScreeningApplyPage() {
   const step = screeningStepIndex(statusKey, view)
   const detailPath = `/screening/${screening.id}`
 
-  const overview = buildCaptureOverview(bank, draft.answers, draft.riskFactorAnswers, draft.alternateRequired)
-  const progressPct = overview.total > 0 ? Math.round((overview.answered / overview.total) * 100) : 0
+  const overview = buildCaptureOverview(
+    bank,
+    draft.answers,
+    draft.riskFactorAnswers,
+    draft.alternateRequired
+  )
+  const progressPct =
+    overview.total > 0 ? Math.round((overview.answered / overview.total) * 100) : 0
 
   return (
     <div className='space-y-6 pb-24'>
       <div className='space-y-2'>
         <PageHeader
-          back={{ to: `/patient/${screening.patient_id}?tab=pruebas`, label: 'Volver al expediente' }}
+          back={{
+            to: `/patient/${screening.patient_id}?tab=pruebas`,
+            label: 'Volver al expediente',
+          }}
           title={screening.patient ? patientFullName(screening.patient) : 'Prueba EDI'}
           meta={
             <span className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5'>
@@ -197,8 +209,8 @@ export function ScreeningApplyPage() {
 
       {statusKey === 'scored' && !isResultPhase && (
         <Callout icon={TriangleAlert} tone='warning' className='text-sm'>
-          Esta prueba ya está calificada. Si cambias alguna respuesta, vuelve a borrador y tendrás que
-          calificarla de nuevo.
+          Esta prueba ya está calificada. Si cambias alguna respuesta, vuelve a borrador y tendrás
+          que calificarla de nuevo.
         </Callout>
       )}
 
@@ -242,11 +254,14 @@ export function ScreeningApplyPage() {
                   <CloseScreeningAction
                     screeningId={screening.id}
                     patient={screening.patient}
+                    practitionerId={screening.visit?.practitioner?.id}
                     onDone={() => navigate(detailPath)}
                   />
                 </>
               )}
-              {statusKey === 'completed' && screening.patient && <NextAppointmentButton patient={screening.patient} />}
+              {statusKey === 'completed' && screening.patient && (
+                <NextAppointmentButton patient={screening.patient} />
+              )}
             </div>
           </div>
         </div>

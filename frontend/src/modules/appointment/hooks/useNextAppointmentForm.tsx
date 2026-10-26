@@ -21,7 +21,9 @@ interface NextAppointmentForm {
  */
 export function useNextAppointmentForm(
   patient: AppointmentPatient | null,
-  onClosed?: () => void
+  onClosed?: () => void,
+  /** Default practitioner (who applied the screening); the staff can change it. */
+  practitionerId?: string | null
 ): NextAppointmentForm {
   const [prefill, setPrefill] = useState<AppointmentFormPrefill | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -31,10 +33,10 @@ export function useNextAppointmentForm(
     setIsLoading(true)
     try {
       const suggestion = await AppointmentResource.suggestion(patient.id)
-      setPrefill(suggestionToPrefill(suggestion, patient))
+      setPrefill({ ...suggestionToPrefill(suggestion, patient), practitionerId: practitionerId ?? undefined })
     } catch {
       toast.error('No se pudo obtener la fecha sugerida', 'Puedes elegir la fecha manualmente.')
-      setPrefill({ patient })
+      setPrefill({ patient, practitionerId: practitionerId ?? undefined })
     } finally {
       setIsLoading(false)
     }
