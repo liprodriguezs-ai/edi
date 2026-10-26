@@ -101,6 +101,18 @@ final class ClinicalMenuTest extends TestCase
         $this->assertCount(1, $configuration->filter(fn (array $module): bool => filled($module['route'] ?? null))->pluck('group')->unique());
     }
 
+    /**
+     * The sidebar splits a group under its modules' `group` values ("CORE" /
+     * "EVALUACIÓN") when they differ: every clinical group reads as one list.
+     */
+    public function test_every_group_is_a_single_list(): void
+    {
+        foreach (collect($this->clinicalMenuItems())->where('type', 'group') as $group) {
+            $routed = collect($group['modules'])->filter(fn (array $module): bool => filled($module['route'] ?? null));
+            $this->assertCount(1, $routed->pluck('group')->unique(), "Group {$group['label']} mixes module groups.");
+        }
+    }
+
     public function test_every_group_shows_an_icon(): void
     {
         foreach (collect($this->clinicalMenuItems())->where('type', 'group') as $group) {
