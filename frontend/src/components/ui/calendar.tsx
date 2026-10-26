@@ -10,6 +10,9 @@ import {
   type DayButton,
 } from 'react-day-picker'
 
+import { format } from 'date-fns'
+import { es } from 'date-fns/locale'
+
 import { cn } from '@/lib/utils'
 import { Button, buttonVariants } from '@/components/ui/button'
 
@@ -38,8 +41,8 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString('default', { month: 'short' }),
+        // Always Spanish: 'default' followed the browser language ("Jan").
+        formatMonthDropdown: (date) => format(date, 'LLL', { locale: es }),
         ...formatters,
       }}
       classNames={{

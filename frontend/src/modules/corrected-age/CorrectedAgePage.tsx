@@ -13,6 +13,7 @@ import {
 import { CorrectedAgeResource } from '@/modules/corrected-age/services/CorrectedAgeResource'
 import { formatApiErrorMessage, ApiError } from '@/shared/api/apiClient'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
+import { todayLocalDateString } from '@/shared/utils/dateHelper'
 import { SectionLabel } from '@/shared/components/atoms/SectionLabel'
 import { DescriptionItem, DescriptionList } from '@/shared/components/molecules/DescriptionList'
 import { Panel } from '@/shared/components/molecules/Panel'
@@ -22,6 +23,8 @@ import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+
+const CURRENT_YEAR = Number(todayLocalDateString().slice(0, 4))
 
 function groupLabel(group: CorrectedAgeGroup | null): string {
   if (!group) return 'Fuera del rango de la Prueba EDI'
@@ -87,6 +90,9 @@ export function CorrectedAgePage() {
                         id='corrected-age-birth-date'
                         value={field.value}
                         onChange={field.onChange}
+                        // A child of the Prueba EDI: born within the last 6 years.
+                        fromYear={CURRENT_YEAR - 6}
+                        toYear={CURRENT_YEAR}
                         clearable={false}
                         disabled={isCalculating}
                         placeholder='Elige la fecha'
