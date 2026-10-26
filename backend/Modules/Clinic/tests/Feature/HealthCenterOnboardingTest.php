@@ -71,7 +71,8 @@ final class HealthCenterOnboardingTest extends TestCase
             ->assertJsonPath('data.items.0.route', '/my-center')
             ->assertJsonPath('data.items.0.completed', false)
             ->json('data');
-        $this->assertCount(1, $checklist['items']);
+        // Center data + at least one practitioner (Tests\Feature\Dashboard\OnboardingChecklistTest).
+        $this->assertCount(2, $checklist['items']);
 
         $center = $this->tenantRequest($token, $tenant)->getJson('/api/health_center/me')->json('data');
 
@@ -88,6 +89,7 @@ final class HealthCenterOnboardingTest extends TestCase
             ->getJson('/api/dashboard/onboarding-checklist')
             ->assertOk()
             ->assertJsonPath('data.items.0.completed', true)
-            ->assertJsonPath('data.is_complete', true);
+            // Still pending: the organization has no practitioner yet.
+            ->assertJsonPath('data.is_complete', false);
     }
 }
