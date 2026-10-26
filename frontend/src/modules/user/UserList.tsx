@@ -36,7 +36,7 @@ const USER_PERMISSIONS = {
 } as const
 
 export const UserList = () => {
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useUserList()
+  const { getList, onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useUserList()
   const { entities, pagination, isLoading } = useUserStore(
     useShallow((s) => ({ entities: s.entities, pagination: s.pagination, isLoading: s.isLoading }))
   )
@@ -211,7 +211,11 @@ export const UserList = () => {
         mode={modalMode}
         entity={selectedEntity ?? undefined}
         onClose={handleModalClose}
-        onSuccess={handleModalClose}
+        // The saved user comes back without its roles/tenants: reload the rows.
+        onSuccess={() => {
+          handleModalClose()
+          void getList()
+        }}
       />
 
       <ConfirmDialog
