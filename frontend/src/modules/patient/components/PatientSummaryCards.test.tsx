@@ -46,6 +46,18 @@ function renderCards(props: Partial<Parameters<typeof PatientSummaryCards>[0]> =
 }
 
 describe('PatientSummaryCards', () => {
+  // Front desk cannot read tests nor follow-ups: saying "Sin Pruebas EDI
+  // calificadas" there was false, and "Ver pruebas" led to a blank page.
+  it('leaves out the cards the user is not allowed to read', () => {
+    renderCards({ lastScreening: null, openFollowUps: [], canReadScreenings: false, canReadFollowUps: false })
+
+    expect(screen.getByText('Próxima cita')).toBeInTheDocument()
+    expect(screen.queryByText('Última Prueba EDI')).not.toBeInTheDocument()
+    expect(screen.queryByText('Sin Pruebas EDI calificadas')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver pruebas' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Seguimientos abiertos')).not.toBeInTheDocument()
+  })
+
   it('shows the next appointment, the last EDI result and the open follow-ups', () => {
     renderCards()
 

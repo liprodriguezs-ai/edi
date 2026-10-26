@@ -7,8 +7,17 @@ import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { Panel } from '@/shared/components/molecules/Panel'
 import { patientFullName } from '@/modules/patient/schema'
 import { useRecordRoute } from '@/modules/patient/recordContext'
-import { recordPanelPermission, useRecordPanel, type RecordPanelKind } from '@/modules/patient/recordPanels'
-import { DEFAULT_RECORD_SECTION, NEW_TEST_PARAM, recordSectionLabel, type RecordSection } from '@/modules/patient/recordSections'
+import {
+  recordPanelPermission,
+  useRecordPanel,
+  type RecordPanelKind,
+} from '@/modules/patient/recordPanels'
+import {
+  DEFAULT_RECORD_SECTION,
+  NEW_TEST_PARAM,
+  recordSectionLabel,
+  type RecordSection,
+} from '@/modules/patient/recordSections'
 import { BirthRecordForm } from '@/modules/patient/components/BirthRecordForm'
 import { PatientDataSection } from '@/modules/patient/components/PatientDataSection'
 import { PatientFormSheet } from '@/modules/patient/components/PatientFormSheet'
@@ -57,6 +66,11 @@ import { Navigate, useParams, useSearchParams } from 'react-router-dom'
  * "Nueva Prueba EDI" starts it straight by age. The dialog only opens when the
  * user has no practitioner profile to register today's visit with.
  */
+/** A section opened by URL without read access says so instead of rendering blank. */
+const NO_ACCESS = (
+  <p className='py-6 text-sm text-muted-foreground'>No tienes acceso a esta sección.</p>
+)
+
 export function PatientDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -78,7 +92,10 @@ export function PatientDetailPage() {
   const patientQuery = usePatient(patientId)
   const patient = patientQuery.data ?? null
   const screenings = usePatientScreenings(patientId, Boolean(id) && permissions.readScreenings)
-  const nextAppointment = usePatientNextAppointment(patientId, Boolean(id) && permissions.readAppointments)
+  const nextAppointment = usePatientNextAppointment(
+    patientId,
+    Boolean(id) && permissions.readAppointments
+  )
   const followUps = usePatientFollowUps(patientId, Boolean(id) && permissions.readFollowUps)
 
   const section: RecordSection = route?.section ?? DEFAULT_RECORD_SECTION
@@ -104,7 +121,11 @@ export function PatientDetailPage() {
 
   if (!patient) {
     return (
-      <EntityNotFound title='No se encontró el expediente' backTo='/patient' backLabel='Volver a pacientes' />
+      <EntityNotFound
+        title='No se encontró el expediente'
+        backTo='/patient'
+        backLabel='Volver a pacientes'
+      />
     )
   }
 
@@ -121,6 +142,8 @@ export function PatientDetailPage() {
         lastScreening={lastScreening}
         openFollowUps={(followUps.data ?? []).filter(isOpenFollowUp)}
         isLoading={screenings.isLoading}
+        canReadScreenings={permissions.readScreenings}
+        canReadFollowUps={permissions.readFollowUps}
       />
     ),
     datos: () => <PatientDataSection patient={patient} />,
@@ -130,7 +153,7 @@ export function PatientDetailPage() {
       </Panel>
     ),
     pruebas: () => (
-      <PermissionGuard permission='read.screening'>
+      <PermissionGuard permission='read.screening' fallback={NO_ACCESS}>
         {isChosenTestRequested ? (
           <ChosenGroupStep
             onStart={(ageGroupId) => void startTest('chosen', { ageGroupId })}
@@ -147,18 +170,22 @@ export function PatientDetailPage() {
       </PermissionGuard>
     ),
     nutricion: () => (
-      <PermissionGuard permission='read.nutritional_assessment'>
+      <PermissionGuard permission='read.nutritional_assessment' fallback={NO_ACCESS}>
         <PatientNutritionTab patientId={id} />
       </PermissionGuard>
     ),
     citas: () => (
-      <PermissionGuard permission='read.appointment'>
+      <PermissionGuard permission='read.appointment' fallback={NO_ACCESS}>
         <PatientAppointmentsPanel patient={patient} />
       </PermissionGuard>
     ),
     seguimientos: () => (
-      <PermissionGuard permission='read.follow_up'>
-        <PatientFollowUpsPanel patientId={id} followUps={followUps.data ?? []} isLoading={followUps.isLoading} />
+      <PermissionGuard permission='read.follow_up' fallback={NO_ACCESS}>
+        <PatientFollowUpsPanel
+          patientId={id}
+          followUps={followUps.data ?? []}
+          isLoading={followUps.isLoading}
+        />
       </PermissionGuard>
     ),
     visitas: () => <PatientVisitsPanel patientId={id} />,
@@ -189,7 +216,10 @@ export function PatientDetailPage() {
         actions={
           <div className='flex flex-wrap gap-2'>
             <PermissionGuard permission='update.patient'>
-              <Button variant='outline' onClick={() => openPanel({ kind: 'editar-paciente', ref: null })}>
+              <Button
+                variant='outline'
+                onClick={() => openPanel({ kind: 'editar-paciente', ref: null })}
+              >
                 <Pencil className='size-4' aria-hidden />
                 Editar
               </Button>
