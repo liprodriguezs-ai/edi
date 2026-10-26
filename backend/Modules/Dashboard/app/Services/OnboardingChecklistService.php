@@ -3,6 +3,7 @@
 namespace Modules\Dashboard\Services;
 
 use App\Models\User;
+use Modules\Clinic\Models\PractitionerProfile;
 use Modules\Clinic\Services\CurrentHealthCenter;
 
 class OnboardingChecklistService
@@ -10,7 +11,7 @@ class OnboardingChecklistService
     /**
      * Required total (informational constant; optional items excluded).
      */
-    public const REQUIRED_TOTAL = 1;
+    public const REQUIRED_TOTAL = 2;
 
     /**
      * Returns the full checklist payload for the given user.
@@ -84,6 +85,15 @@ class OnboardingChecklistService
                 route: '/my-center',
                 required: true,
                 completed: $this->healthCenterIsComplete(),
+            ),
+            $this->item(
+                id: 'practitioner',
+                title: 'Profesionales que aplican la Prueba EDI',
+                description: 'Registra al menos un profesional de salud.',
+                details: 'Cada Prueba EDI se firma con el profesional que la aplica: sin uno registrado no se puede empezar ninguna.',
+                route: '/practitioner',
+                required: true,
+                completed: PractitionerProfile::query()->exists(),
             ),
         ];
     }

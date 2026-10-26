@@ -84,6 +84,19 @@ final class ClinicalMenuTest extends TestCase
         $this->assertNotContains('Visitas', $allNames);
     }
 
+    /**
+     * The organization administrator invites the staff of the center: without a
+     * menu entry the users screen was reachable only by typing /user.
+     */
+    public function test_the_administrator_manages_users_from_configuration(): void
+    {
+        $configuration = collect(collect($this->clinicalMenuItems())->firstWhere('label', 'Configuración')['modules'] ?? []);
+
+        $users = $configuration->firstWhere('name', 'Usuarios');
+        $this->assertNotNull($users, 'Usuarios must be listed under Configuración.');
+        $this->assertSame('/user', $users['route']);
+    }
+
     public function test_every_group_shows_an_icon(): void
     {
         foreach (collect($this->clinicalMenuItems())->where('type', 'group') as $group) {

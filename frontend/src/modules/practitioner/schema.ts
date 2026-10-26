@@ -12,7 +12,7 @@ export interface IPractitionerProfile extends IEntity {
   license_number: string
   specialty: string
   health_center_id: string
-  user?: { id: string; name?: string } | null
+  user?: { id: string; name?: string; full_name?: string } | null
   health_center?: { id: string; name: string } | null
 }
 

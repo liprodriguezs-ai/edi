@@ -101,6 +101,8 @@ export interface CatalogFormProps<T extends IEntity, V extends FieldValues> {
   entity: T | null
   isOpen: boolean
   onClose: () => void
+  /** Runs after a successful create/update (e.g. to reload rows that render relations). */
+  onSaved?: () => void
 }
 
 export function CatalogFormModal<T extends IEntity & { name?: string }, V extends FieldValues>(
@@ -122,6 +124,7 @@ function CatalogFormSheet<T extends IEntity & { name?: string }, V extends Field
   entity,
   isOpen,
   onClose,
+  onSaved,
 }: CatalogFormProps<T, V>) {
   const { store, resource, schema, fields, buildDefaults, newLabel, editLabel } = config
   const isSaving = store((s) => s.isSaving)
@@ -171,6 +174,7 @@ function CatalogFormSheet<T extends IEntity & { name?: string }, V extends Field
   const doSubmit = handleSubmit(async (values) => {
     const result = await crud.submit(values as V)
     if (result) {
+      onSaved?.()
       onClose()
     }
   })
@@ -334,7 +338,7 @@ export function CatalogCrudModule<T extends IEntity & { name?: string }, V exten
   } = config
   const getName = config.renderName ?? ((entity: T) => entity.name ?? '')
 
-  const { onPageChanged, onRemove, onSearch, onReset, onReport, isExporting, paramsSearch } =
+  const { getList, onPageChanged, onRemove, onSearch, onReset, onReport, isExporting, paramsSearch } =
     useBaseList<T>({
       store: store as () => never,
       resource,
@@ -392,6 +396,13 @@ export function CatalogCrudModule<T extends IEntity & { name?: string }, V exten
   }, [])
 
   const showActions = permissions.canEdit || permissions.canDelete
+
+  // The saved entity comes back without the relations the rows render (e.g. the
+  // practitioner's user), so a list that includes relations reloads after saving.
+  const rendersRelations = Boolean(config.initialSearch?.includes?.length)
+  const handleSaved = useCallback(() => {
+    if (rendersRelations) void getList()
+  }, [rendersRelations, getList])
 
   return (
     <div className='space-y-6'>
@@ -567,6 +578,7 @@ export function CatalogCrudModule<T extends IEntity & { name?: string }, V exten
         entity={selectedEntity}
         isOpen={modalOpen}
         onClose={handleModalClose}
+        onSaved={handleSaved}
       />
 
       <ConfirmDialog

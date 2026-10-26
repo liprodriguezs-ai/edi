@@ -15,17 +15,18 @@ vi.mock('@/shared/auth/sessionStore', () => ({
   },
 }))
 
+const DEFAULT_PRACTITIONERS = [
+  { id: 'pp-2', name: 'Otro', user_id: 'u-2', user: { id: 'u-2', name: 'Dr. Ruiz' } },
+  { id: 'pp-1', name: 'Yo', user_id: 'u-1', user: { id: 'u-1', name: 'Dra. López' } },
+]
+let mockPractitioners: object[] = DEFAULT_PRACTITIONERS
+
 vi.mock('@/shared/hooks/useCatalogs', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/shared/hooks/useCatalogs')>()
   return {
     ...original,
     useCatalogs: () => ({
-      catalogs: {
-        [original.CatalogType.PRACTITIONER_PROFILE]: [
-          { id: 'pp-2', name: 'Otro', user_id: 'u-2', user: { id: 'u-2', name: 'Dr. Ruiz' } },
-          { id: 'pp-1', name: 'Yo', user_id: 'u-1', user: { id: 'u-1', name: 'Dra. López' } },
-        ],
-      },
+      catalogs: { [original.CatalogType.PRACTITIONER_PROFILE]: mockPractitioners },
       isLoading: false,
     }),
   }
@@ -67,12 +68,34 @@ function renderDialog(openScreening: IScreening | null = null) {
 }
 
 beforeEach(() => {
+  mockPractitioners = DEFAULT_PRACTITIONERS
   vi.mocked(VisitResource.search).mockReset()
   vi.mocked(VisitResource.create).mockReset()
   vi.mocked(ScreeningResource.findByVisitId).mockReset()
 })
 
 describe('NewScreeningDialog', () => {
+  it('tells a new center to register a practitioner instead of offering an empty list', async () => {
+    mockPractitioners = []
+    vi.mocked(VisitResource.search).mockResolvedValue({ data: [], meta: { total: 0 } } as never)
+
+    renderDialog()
+
+    expect(await screen.findByText(/no hay profesionales registrados/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /registrar profesional/i })).toHaveAttribute('href', '/practitioner')
+  })
+
+  it('names each practitioner with the full name of the user', async () => {
+    mockPractitioners = [
+      { id: 'pp-1', name: 'Yo', user_id: 'u-1', user: { id: 'u-1', name: 'Mariana', full_name: 'Mariana López Hernández' } },
+    ]
+    vi.mocked(VisitResource.search).mockResolvedValue({ data: [], meta: { total: 0 } } as never)
+
+    renderDialog()
+
+    expect(await screen.findByText('Mariana López Hernández')).toBeInTheDocument()
+  })
+
   it("reuses today's visit when it has no test yet", async () => {
     vi.mocked(VisitResource.search).mockResolvedValue({ data: [{ id: 'v-today', receipt_number: 'V-2026-000418', visit_date: TODAY }, { id: 'v-old', receipt_number: 'V-2026-000100', visit_date: '2026-04-14' }] } as never)
     vi.mocked(ScreeningResource.findByVisitId).mockResolvedValue(null)

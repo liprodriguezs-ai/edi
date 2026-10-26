@@ -20,7 +20,7 @@ export const PractitionerListPage = () => (
     resource={PractitionerResource}
     schema={practitionerFormSchema}
     nameLabel="Profesional"
-    renderName={(p) => p.user?.name ?? '—'}
+    renderName={(p) => p.user?.full_name ?? p.user?.name ?? '—'}
     buildDefaults={(entity) => ({
       user_id: entity?.user_id ?? '',
       license_number: entity?.license_number ?? '',

@@ -18,7 +18,7 @@ import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { tenantToday } from '@/shared/utils/tenantTime'
 import { TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from 'zustand'
 
 interface NewScreeningPatient {
@@ -35,7 +35,10 @@ interface NewScreeningDialogProps {
   onClose: () => void
 }
 
-type PractitionerItem = ICatalogItem & { user_id?: string | null; user?: { id?: string; name?: string } | null }
+type PractitionerItem = ICatalogItem & {
+  user_id?: string | null
+  user?: { id?: string; name?: string; full_name?: string } | null
+}
 
 type DialogTodayState = { kind: 'loading' } | TodayState
 
@@ -194,12 +197,21 @@ function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }
                   value={practitionerId}
                   onChange={(value) => setChosenPractitionerId((value as string | null) ?? null)}
                   options={practitioners}
-                  getOptionLabel={(item) => item.user?.name || item.name || 'Profesional'}
+                  getOptionLabel={(item) => item.user?.full_name || item.user?.name || item.name || 'Profesional'}
                   isLoading={isLoadingCatalogs}
                   isDisabled={isStarting}
                   placeholder='Seleccionar…'
                 />
-                <FieldDescription>Por defecto, tu perfil de profesional.</FieldDescription>
+                {!isLoadingCatalogs && practitioners.length === 0 ? (
+                  <Callout icon={TriangleAlert} tone='warning'>
+                    No hay profesionales registrados en tu organización. Cada Prueba EDI se registra con quien la aplica.{' '}
+                    <Link to='/practitioner' className='font-medium underline underline-offset-2'>
+                      Registrar profesional
+                    </Link>
+                  </Callout>
+                ) : (
+                  <FieldDescription>Por defecto, tu perfil de profesional.</FieldDescription>
+                )}
               </Field>
             </>
           )}

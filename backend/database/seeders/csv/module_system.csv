@@ -1,5 +1,6 @@
 module_id,system_id,sort_order,group_label,group_icon
 a8bf21f8-c77c-4e8e-8870-3cce32a7f97b,af21b731-78d5-4ca1-9bc0-4b4e4bdeadf2,0,,
+a8bf21f8-c77c-4e8e-8870-3cce32a7f97b,b266838b-4cb0-4eb1-aa76-242cf96df41a,29,Configuración,IconSettings
 5b36b0c1-5ae7-479c-b459-58a06e7880f2,af21b731-78d5-4ca1-9bc0-4b4e4bdeadf2,1,,
 043403a0-c0ab-4832-af4b-314e6b7ec161,af21b731-78d5-4ca1-9bc0-4b4e4bdeadf2,2,,
 026e9fec-53e2-45e3-8cb1-0f7ca09f28bb,af21b731-78d5-4ca1-9bc0-4b4e4bdeadf2,3,,
