@@ -267,3 +267,36 @@ describe('ScreeningApplyPage — grupo, a elección y láminas', () => {
     }
   })
 })
+
+/**
+ * A patient outside 1 month – 5 years 11 months: the way back leads to where the
+ * user started (the patient record), not to the global Prueba EDI report.
+ */
+describe('ScreeningApplyPage — not applicable', () => {
+  beforeEach(() => {
+    useScreeningDraftStore.getState().reset()
+    vi.mocked(ScreeningResource.createDraft).mockReset()
+  })
+
+  it('goes back to the patient record it came from', async () => {
+    vi.mocked(ScreeningResource.createDraft).mockRejectedValue(
+      new ApiError('La prueba EDI aplica de 1 mes a 5 años 11 meses de edad.', 422, {
+        message: 'La prueba EDI aplica de 1 mes a 5 años 11 meses de edad.',
+        code: 'SCREENING_NOT_APPLICABLE',
+      })
+    )
+
+    render(
+      <MemoryRouter initialEntries={['/patient/c-1', '/screening/apply/visit-1']} initialIndex={1}>
+        <Routes>
+          <Route path='/screening/apply/:visitId' element={<ScreeningApplyPage />} />
+          <Route path='/patient/:id' element={<div>patient record</div>} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    const back = await screen.findByRole('button', { name: 'Volver' })
+    back.click()
+    expect(await screen.findByText('patient record')).toBeInTheDocument()
+  })
+})

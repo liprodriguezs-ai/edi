@@ -28,7 +28,7 @@ import { useWarnBeforeUnload } from '@/shared/hooks/useWarnBeforeUnload'
 import { formatAgeDays } from '@/shared/utils/ageFormat'
 import { Skeleton } from 'boneyard-js/react'
 import { useEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Callout } from '@/shared/components/atoms/Callout'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { SectionLabel } from '@/shared/components/atoms/SectionLabel'
@@ -47,6 +47,7 @@ import { Lock, TriangleAlert } from 'lucide-react'
 export function ScreeningApplyPage() {
   const { visitId, id } = useParams<{ visitId?: string; id?: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const chosenAgeGroupId = searchParams.get(CHOSEN_GROUP_PARAM) ?? undefined
 
@@ -127,8 +128,10 @@ export function ScreeningApplyPage() {
         variant='error'
         title='Prueba EDI no aplicable'
         description={notApplicableMessage ?? undefined}
-        backTo='/screening'
-        backLabel='Volver a Prueba EDI'
+        // Back to where the test was started (the patient record); a direct
+        // link with no history falls back to the patient list.
+        onBack={() => (location.key === 'default' ? navigate('/patient') : navigate(-1))}
+        backLabel='Volver'
       />
     )
   }
