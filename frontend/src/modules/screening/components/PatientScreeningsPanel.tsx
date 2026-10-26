@@ -1,6 +1,10 @@
 import { Button } from '@/components/ui/button'
 import type { IScreening } from '@/modules/screening/schema'
-import { canContinueApplication, screeningStatusLabel, screeningStatusTone } from '@/modules/screening/utils/statusCopy'
+import {
+  canContinueApplication,
+  screeningStatusLabel,
+  screeningStatusTone,
+} from '@/modules/screening/utils/statusCopy'
 import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { ResultColorPill } from '@/shared/components/atoms/ResultColorPill'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
@@ -11,6 +15,7 @@ import { formatAgeDays } from '@/shared/utils/ageFormat'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { ClipboardCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 interface PatientScreeningsPanelProps {
   screenings: IScreening[]
@@ -28,7 +33,11 @@ function newestFirst(a: IScreening, b: IScreening): number {
  * state and result, the way back into an open capture, and "Nueva Prueba EDI".
  * Scoring, closing, verifying and annulling live in each test's own screens.
  */
-export function PatientScreeningsPanel({ screenings, isLoading, onNew }: PatientScreeningsPanelProps) {
+export function PatientScreeningsPanel({
+  screenings,
+  isLoading,
+  onNew,
+}: PatientScreeningsPanelProps) {
   const sorted = [...screenings].sort(newestFirst)
 
   return (
@@ -56,14 +65,20 @@ export function PatientScreeningsPanel({ screenings, isLoading, onNew }: Patient
             return (
               <li key={item.id} className='flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3'>
                 <div className='min-w-40 flex-1 basis-40'>
-                  <p className='font-semibold'>{displayFormatDate(item.visit?.visit_date, 'mediumDate')}</p>
-                  <p className='font-mono text-xs text-muted-foreground'>{item.visit?.receipt_number}</p>
+                  <p className='font-semibold'>
+                    {displayFormatDate(item.visit?.visit_date, 'mediumDate')}
+                  </p>
+                  <p className='font-mono text-xs text-muted-foreground'>
+                    {item.visit?.receipt_number}
+                  </p>
                 </div>
                 <div className='min-w-36 basis-36 text-sm'>
                   <p>{formatAgeDays(item.chronological_age_days)}</p>
                   <p className='text-muted-foreground'>{item.applied_age_group?.name ?? '—'}</p>
                 </div>
-                <StatusPill tone={screeningStatusTone(statusKey)}>{screeningStatusLabel(statusKey)}</StatusPill>
+                <StatusPill tone={screeningStatusTone(statusKey)}>
+                  {screeningStatusLabel(statusKey)}
+                </StatusPill>
                 <div className='min-w-28'>
                   {item.result_color ? (
                     <ResultColorPill colorKey={item.result_color.key} />
@@ -72,9 +87,14 @@ export function PatientScreeningsPanel({ screenings, isLoading, onNew }: Patient
                   )}
                 </div>
                 <span className='min-w-36 flex-1 basis-36 text-sm text-muted-foreground'>
-                  {item.visit?.practitioner?.user?.name ?? '—'}
+                  {practitionerName(item.visit?.practitioner, '—')}
                 </span>
-                <Button asChild size='sm' variant={open ? 'default' : 'outline'} className='min-w-36'>
+                <Button
+                  asChild
+                  size='sm'
+                  variant={open ? 'default' : 'outline'}
+                  className='min-w-36'
+                >
                   <Link to={open ? `/screening/${item.id}/apply` : `/screening/${item.id}`}>
                     {open ? 'Continuar captura' : 'Ver resultado'}
                   </Link>

@@ -18,6 +18,7 @@ import { ClipboardCheck } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 /**
  * Bitácora global de visitas (worklist). Las visitas se REGISTRAN desde el
@@ -98,7 +99,7 @@ export function VisitListPage() {
                   <TableCell className='font-mono font-medium'>{visit.receipt_number}</TableCell>
                   <TableCell>{visit.patient ? patientFullName(visit.patient) : '—'}</TableCell>
                   <TableCell className='hidden md:table-cell'>
-                    {visit.practitioner?.user?.name ?? '—'}
+                    {practitionerName(visit.practitioner, '—')}
                   </TableCell>
                   <TableCell className='font-mono tabular-nums'>
                     {displayFormatDate(visit.visit_date, 'mediumDate')}
@@ -120,7 +121,7 @@ export function VisitListPage() {
               renderCardTitle={(visit) => visit.receipt_number}
               renderCardFields={(visit) => [
                 { label: 'Paciente', value: visit.patient ? patientFullName(visit.patient) : '—' },
-                { label: 'Profesional', value: visit.practitioner?.user?.name ?? '—' },
+                { label: 'Profesional', value: practitionerName(visit.practitioner, '—') },
                 {
                   label: 'Fecha',
                   value: (

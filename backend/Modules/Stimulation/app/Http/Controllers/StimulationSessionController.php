@@ -23,6 +23,7 @@ class StimulationSessionController extends Controller
             'stimulation_group',
             'visit',
             'practitioner',
+            'practitioner.user',
             'integration_dynamic',
             'core_dynamic',
             'core_stimulation_area',

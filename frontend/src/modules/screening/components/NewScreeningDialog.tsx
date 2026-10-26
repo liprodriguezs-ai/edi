@@ -20,6 +20,7 @@ import { TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from 'zustand'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 interface NewScreeningPatient {
   id: string
@@ -54,7 +55,12 @@ export function NewScreeningDialog(props: NewScreeningDialogProps) {
   return <NewScreeningDialogBody {...props} />
 }
 
-function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }: NewScreeningDialogProps) {
+function NewScreeningDialogBody({
+  patient,
+  openScreening,
+  initialMode,
+  onClose,
+}: NewScreeningDialogProps) {
   const navigate = useNavigate()
   const timeZone = useTenantTimeZone()
   const today = tenantToday(timeZone)
@@ -112,7 +118,9 @@ function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }
               visit_date: today,
             })
       const query =
-        mode === 'chosen' && ageGroupId ? `?${new URLSearchParams({ [CHOSEN_GROUP_PARAM]: ageGroupId }).toString()}` : ''
+        mode === 'chosen' && ageGroupId
+          ? `?${new URLSearchParams({ [CHOSEN_GROUP_PARAM]: ageGroupId }).toString()}`
+          : ''
       onClose()
       navigate(`/screening/apply/${visit.id}${query}`)
     } catch (err) {
@@ -146,14 +154,16 @@ function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }
             Cancelar
           </Button>
           {inProgress ? (
-            <Button
-              type='button'
-              onClick={() => continueTest(inProgress.id)}
-            >
+            <Button type='button' onClick={() => continueTest(inProgress.id)}>
               Continuar captura
             </Button>
           ) : (
-            <Button type='button' onClick={() => void start()} disabled={!canStart} loading={isStarting}>
+            <Button
+              type='button'
+              onClick={() => void start()}
+              disabled={!canStart}
+              loading={isStarting}
+            >
               Empezar Prueba EDI
             </Button>
           )}
@@ -164,7 +174,8 @@ function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }
         <InlineLoading name='new-screening-today' className='py-3' />
       ) : inProgress ? (
         <p className='text-sm text-muted-foreground'>
-          Este paciente ya tiene una Prueba EDI empezada hoy. Continúa esa captura en lugar de abrir otra.
+          Este paciente ya tiene una Prueba EDI empezada hoy. Continúa esa captura en lugar de abrir
+          otra.
         </p>
       ) : (
         <FieldGroup>
@@ -173,9 +184,15 @@ function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }
               <div className='flex flex-wrap items-center justify-between gap-3'>
                 <p className='text-sm'>
                   Este paciente tiene una Prueba EDI sin terminar del{' '}
-                  {displayFormatDate(olderOpen.visit?.visit_date, 'mediumDate')}. Puedes continuarla o empezar una nueva.
+                  {displayFormatDate(olderOpen.visit?.visit_date, 'mediumDate')}. Puedes continuarla
+                  o empezar una nueva.
                 </p>
-                <Button type='button' size='sm' variant='outline' onClick={() => continueTest(olderOpen.id)}>
+                <Button
+                  type='button'
+                  size='sm'
+                  variant='outline'
+                  onClick={() => continueTest(olderOpen.id)}
+                >
                   Continuar esa prueba
                 </Button>
               </div>
@@ -183,11 +200,14 @@ function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }
           )}
           {todayState.kind === 'free-visit' ? (
             <p className='text-sm text-muted-foreground'>
-              Se usará la visita de hoy <span className='font-mono text-foreground'>{todayState.visit.receipt_number}</span>.
+              Se usará la visita de hoy{' '}
+              <span className='font-mono text-foreground'>{todayState.visit.receipt_number}</span>.
             </p>
           ) : (
             <>
-              <p className='text-sm text-muted-foreground'>Se registrará la visita de hoy para este paciente.</p>
+              <p className='text-sm text-muted-foreground'>
+                Se registrará la visita de hoy para este paciente.
+              </p>
               <Field>
                 <FieldLabel htmlFor='new-screening-practitioner' required>
                   Profesional que aplica
@@ -197,14 +217,15 @@ function NewScreeningDialogBody({ patient, openScreening, initialMode, onClose }
                   value={practitionerId}
                   onChange={(value) => setChosenPractitionerId((value as string | null) ?? null)}
                   options={practitioners}
-                  getOptionLabel={(item) => item.user?.full_name || item.user?.name || item.name || 'Profesional'}
+                  getOptionLabel={(item) => practitionerName(item, 'Profesional')}
                   isLoading={isLoadingCatalogs}
                   isDisabled={isStarting}
                   placeholder='Seleccionar…'
                 />
                 {!isLoadingCatalogs && practitioners.length === 0 ? (
                   <Callout icon={TriangleAlert} tone='warning'>
-                    No hay profesionales registrados en tu organización. Cada Prueba EDI se registra con quien la aplica.{' '}
+                    No hay profesionales registrados en tu organización. Cada Prueba EDI se registra
+                    con quien la aplica.{' '}
                     <Link to='/practitioner' className='font-medium underline underline-offset-2'>
                       Registrar profesional
                     </Link>

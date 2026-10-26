@@ -1,5 +1,12 @@
 import { Button } from '@/components/ui/button'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldGrid,
+} from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -25,6 +32,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Info } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 export type AppointmentFormMode = 'book' | 'walk_in'
 
@@ -62,7 +70,7 @@ export function AppointmentFormSheet(props: AppointmentFormSheetProps) {
 type PractitionerOption = ICatalogItem & { user?: { name?: string } | null }
 
 function practitionerLabel(option: PractitionerOption): string {
-  return option.user?.name || option.name || ''
+  return practitionerName(option)
 }
 
 function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFormSheetProps) {
@@ -74,7 +82,9 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   // Remote SearchSelect only knows the label of what `selectedOptions` holds, so
   // remember every searched patient and hand back the picked one.
   const searchedPatients = useRef(new Map<string, IPatient>())
-  const [pickedPatient, setPickedPatient] = useState<IPatient | null>((prefill?.patient as IPatient | undefined) ?? null)
+  const [pickedPatient, setPickedPatient] = useState<IPatient | null>(
+    (prefill?.patient as IPatient | undefined) ?? null
+  )
 
   const searchPatients = useCallback(async (term: string) => {
     const patients = await PatientResource.searchByTerm(term)
@@ -88,7 +98,10 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   })
 
   const appointmentTypes = useMemo(
-    () => (catalogs[CatalogType.APPOINTMENT_TYPE] ?? []) as Array<ICatalogItem & { default_duration_minutes?: number }>,
+    () =>
+      (catalogs[CatalogType.APPOINTMENT_TYPE] ?? []) as Array<
+        ICatalogItem & { default_duration_minutes?: number }
+      >,
     [catalogs]
   )
 
@@ -131,7 +144,9 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
 
     const startsAt = tenantDateTimeLocalToUtc(values.starts_at_local, timeZone)
     if (!startsAt.ok) {
-      setError('starts_at_local', { message: 'La hora no existe en la zona horaria de la clínica.' })
+      setError('starts_at_local', {
+        message: 'La hora no existe en la zona horaria de la clínica.',
+      })
       return null
     }
 
@@ -184,13 +199,24 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
           ? 'El paciente pasa directo a la sala de espera del profesional.'
           : 'La visita y su folio se generan cuando inicia la atención.'
       }
-      size="lg"
+      size='lg'
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="min-w-[80px]">
+          <Button
+            type='button'
+            variant='outline'
+            onClick={onClose}
+            disabled={isSaving}
+            className='min-w-[80px]'
+          >
             Cancelar
           </Button>
-          <Button type="button" onClick={() => void doSubmit()} loading={isSaving} className="min-w-[100px]">
+          <Button
+            type='button'
+            onClick={() => void doSubmit()}
+            loading={isSaving}
+            className='min-w-[100px]'
+          >
             {isSaving ? 'Guardando…' : submitLabel}
           </Button>
         </>
@@ -204,22 +230,22 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
       >
         <RequiredFieldsLegend />
         {prefill?.hint && (
-          <Callout icon={Info} tone="info" className="mb-4">
+          <Callout icon={Info} tone='info' className='mb-4'>
             {prefill.hint}
           </Callout>
         )}
         <FieldGroup>
           <FieldGrid>
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="appointment-patient_id" required>
+            <Field className='col-span-12'>
+              <FieldLabel htmlFor='appointment-patient_id' required>
                 Paciente
               </FieldLabel>
               <Controller
-                name="patient_id"
+                name='patient_id'
                 control={control}
                 render={({ field }) => (
                   <SearchSelect<IPatient>
-                    id="appointment-patient_id"
+                    id='appointment-patient_id'
                     value={field.value || null}
                     onChange={(v) => {
                       const id = (v as string | null) ?? ''
@@ -231,54 +257,56 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
                     getOptionLabel={(patient) => patientFullName(patient)}
                     isDisabled={isSaving || Boolean(prefill?.patient)}
                     invalid={Boolean(errors.patient_id)}
-                    placeholder="Buscar por nombre o CURP…"
+                    placeholder='Buscar por nombre o CURP…'
                   />
                 )}
               />
               <FieldError>{errors.patient_id?.message}</FieldError>
             </Field>
 
-            <Field className="col-span-12 @md:col-span-6">
-              <FieldLabel htmlFor="appointment-appointment_type_id" required>
+            <Field className='col-span-12 @md:col-span-6'>
+              <FieldLabel htmlFor='appointment-appointment_type_id' required>
                 Tipo de cita
               </FieldLabel>
               <Controller
-                name="appointment_type_id"
+                name='appointment_type_id'
                 control={control}
                 render={({ field }) => (
                   <SearchSelect<ICatalogItem>
-                    id="appointment-appointment_type_id"
+                    id='appointment-appointment_type_id'
                     value={field.value || null}
                     onChange={(v) => handleTypeChange((v as string | null) ?? '')}
                     options={appointmentTypes}
                     isDisabled={isSaving}
                     isLoading={isLoadingCatalogs}
                     invalid={Boolean(errors.appointment_type_id)}
-                    placeholder="Seleccionar…"
+                    placeholder='Seleccionar…'
                   />
                 )}
               />
               <FieldError>{errors.appointment_type_id?.message}</FieldError>
             </Field>
 
-            <Field className="col-span-12 @md:col-span-6">
-              <FieldLabel htmlFor="appointment-practitioner_id" required>
+            <Field className='col-span-12 @md:col-span-6'>
+              <FieldLabel htmlFor='appointment-practitioner_id' required>
                 Profesional
               </FieldLabel>
               <Controller
-                name="practitioner_id"
+                name='practitioner_id'
                 control={control}
                 render={({ field }) => (
                   <SearchSelect<PractitionerOption>
-                    id="appointment-practitioner_id"
+                    id='appointment-practitioner_id'
                     value={field.value || null}
                     onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={(catalogs[CatalogType.PRACTITIONER_PROFILE] ?? []) as PractitionerOption[]}
+                    options={
+                      (catalogs[CatalogType.PRACTITIONER_PROFILE] ?? []) as PractitionerOption[]
+                    }
                     getOptionLabel={practitionerLabel}
                     isDisabled={isSaving}
                     isLoading={isLoadingCatalogs}
                     invalid={Boolean(errors.practitioner_id)}
-                    placeholder="Seleccionar…"
+                    placeholder='Seleccionar…'
                   />
                 )}
               />
@@ -287,13 +315,13 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
 
             {!isWalkIn && (
               <>
-                <Field className="col-span-12 @md:col-span-8">
-                  <FieldLabel htmlFor="appointment-starts_at_local" required>
+                <Field className='col-span-12 @md:col-span-8'>
+                  <FieldLabel htmlFor='appointment-starts_at_local' required>
                     Fecha y hora
                   </FieldLabel>
                   <Input
-                    id="appointment-starts_at_local"
-                    type="datetime-local"
+                    id='appointment-starts_at_local'
+                    type='datetime-local'
                     step={300}
                     disabled={isSaving}
                     aria-invalid={Boolean(errors.starts_at_local)}
@@ -302,14 +330,14 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
                   <FieldDescription>Hora de la clínica.</FieldDescription>
                   <FieldError>{errors.starts_at_local?.message}</FieldError>
                 </Field>
-                <Field className="col-span-12 @md:col-span-4">
-                  <FieldLabel htmlFor="appointment-duration_minutes" required>
+                <Field className='col-span-12 @md:col-span-4'>
+                  <FieldLabel htmlFor='appointment-duration_minutes' required>
                     Duración (min)
                   </FieldLabel>
                   <Input
-                    id="appointment-duration_minutes"
-                    type="number"
-                    inputMode="numeric"
+                    id='appointment-duration_minutes'
+                    type='number'
+                    inputMode='numeric'
                     min={5}
                     max={480}
                     step={5}
@@ -325,12 +353,12 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
               </>
             )}
 
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="appointment-notes">Notas</FieldLabel>
+            <Field className='col-span-12'>
+              <FieldLabel htmlFor='appointment-notes'>Notas</FieldLabel>
               <Textarea
-                id="appointment-notes"
+                id='appointment-notes'
                 rows={3}
-                placeholder="Ej. traer cartilla de vacunación"
+                placeholder='Ej. traer cartilla de vacunación'
                 disabled={isSaving}
                 {...register('notes')}
               />

@@ -27,6 +27,7 @@ import {
 import { CalendarClock, CircleCheck, DoorOpen, Play, UserX, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 type AppointmentActions = ReturnType<typeof useAppointmentActions>
 
@@ -56,7 +57,9 @@ function AppointmentDetailBody({
   const timeZone = useTenantTimeZone()
   const [panel, setPanel] = useState<Panel>('none')
   const [reason, setReason] = useState('')
-  const [newStart, setNewStart] = useState(() => utcToTenantDateTimeLocal(appointment.starts_at, timeZone))
+  const [newStart, setNewStart] = useState(() =>
+    utcToTenantDateTimeLocal(appointment.starts_at, timeZone)
+  )
   const [panelError, setPanelError] = useState<string | null>(null)
 
   const statusKey = appointmentStatusKey(appointment)
@@ -64,8 +67,10 @@ function AppointmentDetailBody({
   const isToday = day === tenantToday(timeZone)
   const hasStarted = !isInstantAtOrAfter(appointment.starts_at)
   const allowed = availableActions(appointment, isToday, hasStarted)
-  const patientName = appointment.patient ? patientFullName(appointment.patient) : 'Paciente sin nombre'
-  const practitionerName = appointment.practitioner?.user?.name ?? 'Sin profesional'
+  const patientName = appointment.patient
+    ? patientFullName(appointment.patient)
+    : 'Paciente sin nombre'
+  const practitionerLabel = practitionerName(appointment.practitioner, 'Sin profesional')
 
   const busy =
     actions.confirm.isPending ||
@@ -93,7 +98,9 @@ function AppointmentDetailBody({
       setPanelError('La hora no existe en la zona horaria de la clínica.')
       return
     }
-    closeAfter(actions.reschedule.mutateAsync({ id: appointment.id, payload: { starts_at: startsAt.value } }))
+    closeAfter(
+      actions.reschedule.mutateAsync({ id: appointment.id, payload: { starts_at: startsAt.value } })
+    )
   }
 
   // A finished appointment (attended, cancelled...) has no transitions left: render no
@@ -111,54 +118,54 @@ function AppointmentDetailBody({
       <>
         {allowed.start && canStart && (
           <Button
-            className="w-full"
+            className='w-full'
             disabled={busy}
             onClick={() => closeAfter(actions.start.mutateAsync(appointment.id))}
           >
-            <Play className="size-4" aria-hidden />
+            <Play className='size-4' aria-hidden />
             Iniciar atención
           </Button>
         )}
-        <div className="grid grid-cols-2 gap-2">
+        <div className='grid grid-cols-2 gap-2'>
           {allowed.arrive && (
             <Button
-              variant="outline"
+              variant='outline'
               disabled={busy}
               onClick={() => closeAfter(actions.arrive.mutateAsync(appointment.id))}
             >
-              <DoorOpen className="size-4" aria-hidden />
+              <DoorOpen className='size-4' aria-hidden />
               Llegó
             </Button>
           )}
           {allowed.confirm && (
             <Button
-              variant="outline"
+              variant='outline'
               disabled={busy}
               onClick={() => closeAfter(actions.confirm.mutateAsync(appointment.id))}
             >
-              <CircleCheck className="size-4" aria-hidden />
+              <CircleCheck className='size-4' aria-hidden />
               Confirmar
             </Button>
           )}
           {allowed.reschedule && (
-            <Button variant="outline" disabled={busy} onClick={() => setPanel('reschedule')}>
-              <CalendarClock className="size-4" aria-hidden />
+            <Button variant='outline' disabled={busy} onClick={() => setPanel('reschedule')}>
+              <CalendarClock className='size-4' aria-hidden />
               Reprogramar
             </Button>
           )}
           {allowed.noShow && (
             <Button
-              variant="outline"
+              variant='outline'
               disabled={busy}
               onClick={() => closeAfter(actions.noShow.mutateAsync(appointment.id))}
             >
-              <UserX className="size-4" aria-hidden />
+              <UserX className='size-4' aria-hidden />
               No asistió
             </Button>
           )}
           {allowed.cancel && (
-            <Button variant="outline" disabled={busy} onClick={() => setPanel('cancel')}>
-              <X className="size-4" aria-hidden />
+            <Button variant='outline' disabled={busy} onClick={() => setPanel('cancel')}>
+              <X className='size-4' aria-hidden />
               Cancelar
             </Button>
           )}
@@ -179,57 +186,69 @@ function AppointmentDetailBody({
       }
       footer={footer}
     >
-      <div className="space-y-5 py-2 text-sm">
-        <div className="flex items-center gap-2">
+      <div className='space-y-5 py-2 text-sm'>
+        <div className='flex items-center gap-2'>
           <StatusPill tone={appointmentStatusTone(statusKey)}>
             {appointment.appointment_status?.name ?? 'Agendada'}
           </StatusPill>
-          {appointment.is_walk_in && <StatusPill tone="n">Sin cita</StatusPill>}
+          {appointment.is_walk_in && <StatusPill tone='n'>Sin cita</StatusPill>}
         </div>
 
-        <DescriptionList columns={2} variant="plain">
-          <DescriptionItem label="Tipo" value={appointment.appointment_type?.name ?? '—'} />
-          <DescriptionItem label="Profesional" value={practitionerName} />
+        <DescriptionList columns={2} variant='plain'>
+          <DescriptionItem label='Tipo' value={appointment.appointment_type?.name ?? '—'} />
+          <DescriptionItem label='Profesional' value={practitionerLabel} />
           {appointment.arrived_at && (
-            <DescriptionItem label="Llegó" value={formatTenantTime(appointment.arrived_at, timeZone)} />
+            <DescriptionItem
+              label='Llegó'
+              value={formatTenantTime(appointment.arrived_at, timeZone)}
+            />
           )}
           {appointment.visit?.receipt_number && (
-            <DescriptionItem label="Folio" value={appointment.visit.receipt_number} mono />
+            <DescriptionItem label='Folio' value={appointment.visit.receipt_number} mono />
           )}
           {appointment.cancellation_reason && (
-            <DescriptionItem label="Motivo" value={appointment.cancellation_reason} className="@lg:col-span-2" />
+            <DescriptionItem
+              label='Motivo'
+              value={appointment.cancellation_reason}
+              className='@lg:col-span-2'
+            />
           )}
           {appointment.notes && (
             <DescriptionItem
-              label="Notas"
-              value={<span className="whitespace-pre-line">{appointment.notes}</span>}
-              className="@lg:col-span-2"
+              label='Notas'
+              value={<span className='whitespace-pre-line'>{appointment.notes}</span>}
+              className='@lg:col-span-2'
             />
           )}
         </DescriptionList>
 
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link className="text-[var(--b)] underline-offset-4 hover:underline" to={`/patient/${appointment.patient_id}`}>
+        <div className='flex flex-wrap gap-x-4 gap-y-2'>
+          <Link
+            className='text-[var(--b)] underline-offset-4 hover:underline'
+            to={`/patient/${appointment.patient_id}`}
+          >
             Ver expediente
           </Link>
-          {statusKey === 'fulfilled' && appointment.visit_id && appointment.appointment_type?.key === 'screening' && (
-            <Link
-              className="text-[var(--b)] underline-offset-4 hover:underline"
-              to={`/screening/apply/${appointment.visit_id}`}
-            >
-              Abrir captura del EDI
-            </Link>
-          )}
+          {statusKey === 'fulfilled' &&
+            appointment.visit_id &&
+            appointment.appointment_type?.key === 'screening' && (
+              <Link
+                className='text-[var(--b)] underline-offset-4 hover:underline'
+                to={`/screening/apply/${appointment.visit_id}`}
+              >
+                Abrir captura del EDI
+              </Link>
+            )}
         </div>
 
         {panel === 'reschedule' && (
           <Field>
-            <FieldLabel htmlFor="appointment-reschedule" required>
+            <FieldLabel htmlFor='appointment-reschedule' required>
               Nueva fecha y hora
             </FieldLabel>
             <Input
-              id="appointment-reschedule"
-              type="datetime-local"
+              id='appointment-reschedule'
+              type='datetime-local'
               step={300}
               value={newStart}
               onChange={(event) => {
@@ -238,11 +257,16 @@ function AppointmentDetailBody({
               }}
             />
             <FieldError>{panelError}</FieldError>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setPanel('none')} disabled={busy}>
+            <div className='flex justify-end gap-2'>
+              <Button variant='outline' size='sm' onClick={() => setPanel('none')} disabled={busy}>
                 Volver
               </Button>
-              <Button size="sm" onClick={submitReschedule} loading={actions.reschedule.isPending} disabled={busy}>
+              <Button
+                size='sm'
+                onClick={submitReschedule}
+                loading={actions.reschedule.isPending}
+                disabled={busy}
+              >
                 Guardar cambio
               </Button>
             </div>
@@ -252,12 +276,12 @@ function AppointmentDetailBody({
 
       <ConfirmDialog
         isOpen={panel === 'cancel'}
-        title="Cancelar cita"
+        title='Cancelar cita'
         description={`${patientName} · ${formatDateOnly(day)}`}
-        confirmLabel="Cancelar cita"
-        cancelLabel="Volver"
+        confirmLabel='Cancelar cita'
+        cancelLabel='Volver'
         destructive
-        loadingLabel="Cancelando…"
+        loadingLabel='Cancelando…'
         isLoading={busy}
         onConfirm={submitCancel}
         onCancel={() => {
@@ -266,18 +290,18 @@ function AppointmentDetailBody({
         }}
       >
         <Field>
-          <FieldLabel htmlFor="appointment-cancel-reason" required>
+          <FieldLabel htmlFor='appointment-cancel-reason' required>
             Motivo de la cancelación
           </FieldLabel>
           <Textarea
-            id="appointment-cancel-reason"
+            id='appointment-cancel-reason'
             rows={3}
             value={reason}
             onChange={(event) => {
               setReason(event.target.value)
               setPanelError(null)
             }}
-            placeholder="Ej. la familia pidió cambiar el día"
+            placeholder='Ej. la familia pidió cambiar el día'
           />
           <FieldError>{panelError}</FieldError>
         </Field>

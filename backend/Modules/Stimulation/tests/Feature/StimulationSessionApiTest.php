@@ -93,6 +93,32 @@ final class StimulationSessionApiTest extends TestCase
         });
     }
 
+    /**
+     * The session list names the practitioner: it needs the practitioner's user,
+     * which was not an allowed include and rendered "—".
+     */
+    public function test_the_list_can_name_the_practitioner(): void
+    {
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->adminToken($tenant);
+
+        [$patient, $practitioner] = $this->inTenant($tenant, fn () => [$this->makePatient(), $this->makePractitioner()]);
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/stimulation_session', [
+                'patient_id' => $patient->id,
+                'session_date' => $this->tenantToday(),
+                'practitioner_id' => $practitioner->id,
+            ])
+            ->assertCreated();
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/stimulation_session/search', ['includes' => [['relation' => 'practitioner.user']]])
+            ->assertOk()
+            ->assertJsonPath('data.0.practitioner.user.id', $practitioner->user_id);
+    }
+
     public function test_catalog_reference_from_another_tenant_is_rejected(): void
     {
         [$tenantA, $tokenA, $tenantB] = $this->twoTenants();

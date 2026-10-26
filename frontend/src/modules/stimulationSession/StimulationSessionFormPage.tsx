@@ -15,7 +15,10 @@ import {
   type IStimulationSession,
   type StimulationSessionFormValues,
 } from '@/modules/stimulationSession/schema'
-import { CollapsibleSection, SuggestField } from '@/modules/stimulationSession/components/FormHelpers'
+import {
+  CollapsibleSection,
+  SuggestField,
+} from '@/modules/stimulationSession/components/FormHelpers'
 import { MassageGrid } from '@/modules/stimulationSession/components/MassageGrid'
 import { StimulationSessionResource } from '@/modules/stimulationSession/services/StimulationSessionResource'
 import { useStimulationSessionStore } from '@/modules/stimulationSession/store/stimulationSessionStore'
@@ -33,6 +36,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Controller, useForm, useFieldArray, type DefaultValues } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { todayLocalDateString } from '@/shared/utils/dateHelper'
+import { practitionerName, type PractitionerLike } from '@/shared/utils/practitionerName'
 
 /**
  * REQ-SS-001/002/003 — session form: subject selector (individual patient via
@@ -69,9 +73,15 @@ export function StimulationSessionFormPage() {
   const crud = useBaseCrud<IStimulationSession, StimulationSessionFormValues>({
     store: useStimulationSessionStore,
     resource: {
-      save: (data) => StimulationSessionResource.create(buildSessionPayload(data as StimulationSessionFormValues) as never),
+      save: (data) =>
+        StimulationSessionResource.create(
+          buildSessionPayload(data as StimulationSessionFormValues) as never
+        ),
       update: (entityId, data) =>
-        StimulationSessionResource.update(entityId, buildSessionPayload(data as StimulationSessionFormValues) as never),
+        StimulationSessionResource.update(
+          entityId,
+          buildSessionPayload(data as StimulationSessionFormValues) as never
+        ),
     },
     mode,
     entityId: id,
@@ -157,7 +167,9 @@ export function StimulationSessionFormPage() {
   const isSaving = crud.store.isSaving
 
   const hasMovement = (bodyZoneId: string, movementId: string) =>
-    movementsField.fields.some((f) => f.body_zone_id === bodyZoneId && f.massage_movement_id === movementId)
+    movementsField.fields.some(
+      (f) => f.body_zone_id === bodyZoneId && f.massage_movement_id === movementId
+    )
 
   const toggleMovement = (bodyZoneId: string, movementId: string) => {
     const index = movementsField.fields.findIndex(
@@ -170,7 +182,8 @@ export function StimulationSessionFormPage() {
     }
   }
 
-  const hasRelaxationZone = (bodyZoneId: string) => relaxationField.fields.some((f) => f.body_zone_id === bodyZoneId)
+  const hasRelaxationZone = (bodyZoneId: string) =>
+    relaxationField.fields.some((f) => f.body_zone_id === bodyZoneId)
 
   const toggleRelaxationZone = (bodyZoneId: string) => {
     const index = relaxationField.fields.findIndex((f) => f.body_zone_id === bodyZoneId)
@@ -200,14 +213,16 @@ export function StimulationSessionFormPage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className='max-w-4xl space-y-6'>
       <PageHeader
-        title={mode === CrudMode.EDIT ? 'Editar sesión de estimulación' : 'Nueva sesión de estimulación'}
-        description="Registra la sesión con sus cuatro secciones oficiales"
+        title={
+          mode === CrudMode.EDIT ? 'Editar sesión de estimulación' : 'Nueva sesión de estimulación'
+        }
+        description='Registra la sesión con sus cuatro secciones oficiales'
       />
 
       <form
-        className="space-y-6"
+        className='space-y-6'
         onSubmit={(e) => {
           e.preventDefault()
           void doSubmit(e)
@@ -215,28 +230,30 @@ export function StimulationSessionFormPage() {
       >
         <RequiredFieldsLegend />
 
-        <div className="border border-border bg-card">
-          <section className="px-4 py-4">
-            <h3 className="mb-4 text-[15px] font-semibold tracking-tight">Sujeto y datos generales</h3>
+        <div className='border border-border bg-card'>
+          <section className='px-4 py-4'>
+            <h3 className='mb-4 text-[15px] font-semibold tracking-tight'>
+              Sujeto y datos generales
+            </h3>
             <FieldGroup>
               <FieldGrid>
-                <Field className="col-span-12">
+                <Field className='col-span-12'>
                   <FieldLabel required>Tipo de sesión</FieldLabel>
                   <Controller
-                    name="subject_type"
+                    name='subject_type'
                     control={control}
                     render={({ field }) => (
                       <RadioGroup
                         value={field.value}
                         onValueChange={field.onChange}
-                        className="flex gap-6"
+                        className='flex gap-6'
                         disabled={isSaving}
                       >
-                        <label className="flex items-center gap-2 text-sm">
-                          <RadioGroupItem value="patient" /> Individual
+                        <label className='flex items-center gap-2 text-sm'>
+                          <RadioGroupItem value='patient' /> Individual
                         </label>
-                        <label className="flex items-center gap-2 text-sm">
-                          <RadioGroupItem value="group" /> Grupal
+                        <label className='flex items-center gap-2 text-sm'>
+                          <RadioGroupItem value='group' /> Grupal
                         </label>
                       </RadioGroup>
                     )}
@@ -245,16 +262,16 @@ export function StimulationSessionFormPage() {
 
                 {subjectType === 'patient' ? (
                   <>
-                    <Field className="col-span-12 sm:col-span-6">
-                      <FieldLabel htmlFor="session-patient_id" required>
+                    <Field className='col-span-12 sm:col-span-6'>
+                      <FieldLabel htmlFor='session-patient_id' required>
                         Paciente
                       </FieldLabel>
                       <Controller
-                        name="patient_id"
+                        name='patient_id'
                         control={control}
                         render={({ field }) => (
                           <SearchSelect<IPatient>
-                            id="session-patient_id"
+                            id='session-patient_id'
                             value={field.value || null}
                             onChange={(v) => field.onChange((v as string | null) ?? '')}
                             loadOptions={(term) => PatientResource.searchByTerm(term)}
@@ -262,49 +279,56 @@ export function StimulationSessionFormPage() {
                             getOptionLabel={(c) => patientFullName(c)}
                             isDisabled={isSaving}
                             invalid={Boolean(errors.patient_id)}
-                            placeholder="Buscar paciente…"
+                            placeholder='Buscar paciente…'
                           />
                         )}
                       />
                       <FieldError>{errors.patient_id?.message}</FieldError>
                     </Field>
-                    <Field className="col-span-12 sm:col-span-6">
-                      <FieldLabel htmlFor="session-visit_id">Visita relacionada (opcional)</FieldLabel>
+                    <Field className='col-span-12 sm:col-span-6'>
+                      <FieldLabel htmlFor='session-visit_id'>
+                        Visita relacionada (opcional)
+                      </FieldLabel>
                       <Controller
-                        name="visit_id"
+                        name='visit_id'
                         control={control}
                         render={({ field }) => (
                           <SearchSelect<ICatalogItem>
-                            id="session-visit_id"
+                            id='session-visit_id'
                             value={field.value || null}
                             onChange={(v) => field.onChange((v as string | null) ?? '')}
-                            options={patientVisits.map((v) => ({ id: v.id, name: v.receipt_number }))}
+                            options={patientVisits.map((v) => ({
+                              id: v.id,
+                              name: v.receipt_number,
+                            }))}
                             isClearable
                             isDisabled={isSaving || !patientId}
-                            placeholder={patientId ? 'Sin visita' : 'Selecciona un paciente primero'}
+                            placeholder={
+                              patientId ? 'Sin visita' : 'Selecciona un paciente primero'
+                            }
                           />
                         )}
                       />
                     </Field>
                   </>
                 ) : (
-                  <Field className="col-span-12 sm:col-span-6">
-                    <FieldLabel htmlFor="session-stimulation_group_id" required>
+                  <Field className='col-span-12 sm:col-span-6'>
+                    <FieldLabel htmlFor='session-stimulation_group_id' required>
                       Grupo
                     </FieldLabel>
                     <Controller
-                      name="stimulation_group_id"
+                      name='stimulation_group_id'
                       control={control}
                       render={({ field }) => (
                         <SearchSelect<ICatalogItem>
-                          id="session-stimulation_group_id"
+                          id='session-stimulation_group_id'
                           value={field.value || null}
                           onChange={(v) => field.onChange((v as string | null) ?? '')}
                           options={catalogs[CatalogType.STIMULATION_GROUP] ?? []}
                           isLoading={isLoadingCatalogs}
                           isDisabled={isSaving}
                           invalid={Boolean(errors.patient_id)}
-                          placeholder="Seleccionar…"
+                          placeholder='Seleccionar…'
                         />
                       )}
                     />
@@ -312,14 +336,14 @@ export function StimulationSessionFormPage() {
                   </Field>
                 )}
 
-                <Field className="col-span-12 sm:col-span-6">
-                  <FieldLabel htmlFor="session-session_date" required>
+                <Field className='col-span-12 sm:col-span-6'>
+                  <FieldLabel htmlFor='session-session_date' required>
                     Fecha de la sesión
                   </FieldLabel>
                   <Input
-                    id="session-session_date"
-                    type="date"
-                    className="font-mono tabular-nums"
+                    id='session-session_date'
+                    type='date'
+                    className='font-mono tabular-nums'
                     disabled={isSaving}
                     max={todayLocalDateString()}
                     {...register('session_date')}
@@ -327,24 +351,24 @@ export function StimulationSessionFormPage() {
                   <FieldError>{errors.session_date?.message}</FieldError>
                 </Field>
 
-                <Field className="col-span-12 sm:col-span-6">
-                  <FieldLabel htmlFor="session-practitioner_id" required>
+                <Field className='col-span-12 sm:col-span-6'>
+                  <FieldLabel htmlFor='session-practitioner_id' required>
                     Profesional
                   </FieldLabel>
                   <Controller
-                    name="practitioner_id"
+                    name='practitioner_id'
                     control={control}
                     render={({ field }) => (
                       <SearchSelect<ICatalogItem>
-                        id="session-practitioner_id"
+                        id='session-practitioner_id'
                         value={field.value || null}
                         onChange={(v) => field.onChange((v as string | null) ?? '')}
                         options={catalogs[CatalogType.PRACTITIONER_PROFILE] ?? []}
                         isLoading={isLoadingCatalogs}
                         isDisabled={isSaving}
                         invalid={Boolean(errors.practitioner_id)}
-                        getOptionLabel={(o) => (o as { user?: { name?: string } }).user?.name || o.name || ''}
-                        placeholder="Seleccionar…"
+                        getOptionLabel={(o) => practitionerName(o as PractitionerLike)}
+                        placeholder='Seleccionar…'
                       />
                     )}
                   />
@@ -354,163 +378,182 @@ export function StimulationSessionFormPage() {
             </FieldGroup>
           </section>
 
-        <CollapsibleSection title="Integración" defaultOpen>
-          <FieldGrid>
-            <Field className="col-span-12 sm:col-span-6">
-              <FieldLabel htmlFor="session-integration_dynamic_id">Dinámica</FieldLabel>
-              <Controller
-                name="integration_dynamic_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="session-integration_dynamic_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.STIMULATION_DYNAMIC] ?? []}
-                    isLoading={isLoadingCatalogs}
-                    isClearable
-                    isDisabled={isSaving}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-            </Field>
-            <SuggestField
-              id="session-integration_material"
-              label="Material"
-              register={register('integration_material')}
-              suggestions={materialOptions}
-              disabled={isSaving}
-            />
-            <SuggestField
-              id="session-integration_song"
-              label="Canción"
-              register={register('integration_song')}
-              suggestions={songOptions}
-              disabled={isSaving}
-            />
-          </FieldGrid>
-        </CollapsibleSection>
-
-        <CollapsibleSection title="Preparación (masaje)">
-          <div className="space-y-4">
-            <SuggestField
-              id="session-preparation_song"
-              label="Canción"
-              register={register('preparation_song')}
-              suggestions={songOptions}
-              disabled={isSaving}
-            />
-            <MassageGrid
-              bodyZones={bodyZones}
-              massageMovements={massageMovements}
-              hasMovement={hasMovement}
-              toggleMovement={toggleMovement}
-              disabled={isSaving}
-            />
-            <FieldError>{errors.movements?.message}</FieldError>
-          </div>
-        </CollapsibleSection>
-
-        <CollapsibleSection title="Actividad central">
-          <FieldGrid>
-            <Field className="col-span-12 sm:col-span-6">
-              <FieldLabel htmlFor="session-core_stimulation_area_id">Área de estimulación</FieldLabel>
-              <Controller
-                name="core_stimulation_area_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="session-core_stimulation_area_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.STIMULATION_AREA] ?? []}
-                    isLoading={isLoadingCatalogs}
-                    isClearable
-                    isDisabled={isSaving}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-            </Field>
-            <Field className="col-span-12 sm:col-span-6">
-              <FieldLabel htmlFor="session-core_dynamic_id">Dinámica</FieldLabel>
-              <Controller
-                name="core_dynamic_id"
-                control={control}
-                render={({ field }) => (
-                  <SearchSelect<ICatalogItem>
-                    id="session-core_dynamic_id"
-                    value={field.value || null}
-                    onChange={(v) => field.onChange((v as string | null) ?? '')}
-                    options={catalogs[CatalogType.STIMULATION_DYNAMIC] ?? []}
-                    isLoading={isLoadingCatalogs}
-                    isClearable
-                    isDisabled={isSaving}
-                    placeholder="Seleccionar…"
-                  />
-                )}
-              />
-            </Field>
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="session-core_activity">Descripción de la actividad</FieldLabel>
-              <Textarea id="session-core_activity" disabled={isSaving} {...register('core_activity')} />
-            </Field>
-            <SuggestField
-              id="session-core_material"
-              label="Material"
-              register={register('core_material')}
-              suggestions={materialOptions}
-              disabled={isSaving}
-            />
-            <SuggestField
-              id="session-core_song"
-              label="Canción"
-              register={register('core_song')}
-              suggestions={songOptions}
-              disabled={isSaving}
-            />
-          </FieldGrid>
-        </CollapsibleSection>
-
-        <CollapsibleSection title="Relajación">
-          <FieldGrid>
-            <Field className="col-span-12">
-              <FieldLabel>Zonas relajadas</FieldLabel>
-              <div className="flex flex-wrap gap-3">
-                {bodyZones.map((zone) => (
-                  <label key={zone.id} className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked={hasRelaxationZone(zone.id)}
-                      onCheckedChange={() => toggleRelaxationZone(zone.id)}
-                      disabled={isSaving}
+          <CollapsibleSection title='Integración' defaultOpen>
+            <FieldGrid>
+              <Field className='col-span-12 sm:col-span-6'>
+                <FieldLabel htmlFor='session-integration_dynamic_id'>Dinámica</FieldLabel>
+                <Controller
+                  name='integration_dynamic_id'
+                  control={control}
+                  render={({ field }) => (
+                    <SearchSelect<ICatalogItem>
+                      id='session-integration_dynamic_id'
+                      value={field.value || null}
+                      onChange={(v) => field.onChange((v as string | null) ?? '')}
+                      options={catalogs[CatalogType.STIMULATION_DYNAMIC] ?? []}
+                      isLoading={isLoadingCatalogs}
+                      isClearable
+                      isDisabled={isSaving}
+                      placeholder='Seleccionar…'
                     />
-                    {zone.name}
-                  </label>
-                ))}
-              </div>
-              <FieldError>{errors.relaxation_zones?.message}</FieldError>
-            </Field>
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="session-relaxation_notes">Notas</FieldLabel>
-              <Textarea id="session-relaxation_notes" disabled={isSaving} {...register('relaxation_notes')} />
-            </Field>
-          </FieldGrid>
-        </CollapsibleSection>
+                  )}
+                />
+              </Field>
+              <SuggestField
+                id='session-integration_material'
+                label='Material'
+                register={register('integration_material')}
+                suggestions={materialOptions}
+                disabled={isSaving}
+              />
+              <SuggestField
+                id='session-integration_song'
+                label='Canción'
+                register={register('integration_song')}
+                suggestions={songOptions}
+                disabled={isSaving}
+              />
+            </FieldGrid>
+          </CollapsibleSection>
 
-          <section className="border-t border-border px-4 py-6">
+          <CollapsibleSection title='Preparación (masaje)'>
+            <div className='space-y-4'>
+              <SuggestField
+                id='session-preparation_song'
+                label='Canción'
+                register={register('preparation_song')}
+                suggestions={songOptions}
+                disabled={isSaving}
+              />
+              <MassageGrid
+                bodyZones={bodyZones}
+                massageMovements={massageMovements}
+                hasMovement={hasMovement}
+                toggleMovement={toggleMovement}
+                disabled={isSaving}
+              />
+              <FieldError>{errors.movements?.message}</FieldError>
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection title='Actividad central'>
+            <FieldGrid>
+              <Field className='col-span-12 sm:col-span-6'>
+                <FieldLabel htmlFor='session-core_stimulation_area_id'>
+                  Área de estimulación
+                </FieldLabel>
+                <Controller
+                  name='core_stimulation_area_id'
+                  control={control}
+                  render={({ field }) => (
+                    <SearchSelect<ICatalogItem>
+                      id='session-core_stimulation_area_id'
+                      value={field.value || null}
+                      onChange={(v) => field.onChange((v as string | null) ?? '')}
+                      options={catalogs[CatalogType.STIMULATION_AREA] ?? []}
+                      isLoading={isLoadingCatalogs}
+                      isClearable
+                      isDisabled={isSaving}
+                      placeholder='Seleccionar…'
+                    />
+                  )}
+                />
+              </Field>
+              <Field className='col-span-12 sm:col-span-6'>
+                <FieldLabel htmlFor='session-core_dynamic_id'>Dinámica</FieldLabel>
+                <Controller
+                  name='core_dynamic_id'
+                  control={control}
+                  render={({ field }) => (
+                    <SearchSelect<ICatalogItem>
+                      id='session-core_dynamic_id'
+                      value={field.value || null}
+                      onChange={(v) => field.onChange((v as string | null) ?? '')}
+                      options={catalogs[CatalogType.STIMULATION_DYNAMIC] ?? []}
+                      isLoading={isLoadingCatalogs}
+                      isClearable
+                      isDisabled={isSaving}
+                      placeholder='Seleccionar…'
+                    />
+                  )}
+                />
+              </Field>
+              <Field className='col-span-12'>
+                <FieldLabel htmlFor='session-core_activity'>Descripción de la actividad</FieldLabel>
+                <Textarea
+                  id='session-core_activity'
+                  disabled={isSaving}
+                  {...register('core_activity')}
+                />
+              </Field>
+              <SuggestField
+                id='session-core_material'
+                label='Material'
+                register={register('core_material')}
+                suggestions={materialOptions}
+                disabled={isSaving}
+              />
+              <SuggestField
+                id='session-core_song'
+                label='Canción'
+                register={register('core_song')}
+                suggestions={songOptions}
+                disabled={isSaving}
+              />
+            </FieldGrid>
+          </CollapsibleSection>
+
+          <CollapsibleSection title='Relajación'>
+            <FieldGrid>
+              <Field className='col-span-12'>
+                <FieldLabel>Zonas relajadas</FieldLabel>
+                <div className='flex flex-wrap gap-3'>
+                  {bodyZones.map((zone) => (
+                    <label key={zone.id} className='flex items-center gap-2 text-sm'>
+                      <Checkbox
+                        checked={hasRelaxationZone(zone.id)}
+                        onCheckedChange={() => toggleRelaxationZone(zone.id)}
+                        disabled={isSaving}
+                      />
+                      {zone.name}
+                    </label>
+                  ))}
+                </div>
+                <FieldError>{errors.relaxation_zones?.message}</FieldError>
+              </Field>
+              <Field className='col-span-12'>
+                <FieldLabel htmlFor='session-relaxation_notes'>Notas</FieldLabel>
+                <Textarea
+                  id='session-relaxation_notes'
+                  disabled={isSaving}
+                  {...register('relaxation_notes')}
+                />
+              </Field>
+            </FieldGrid>
+          </CollapsibleSection>
+
+          <section className='border-t border-border px-4 py-6'>
             <Field>
-              <FieldLabel htmlFor="session-observations">Observaciones generales</FieldLabel>
-              <Textarea id="session-observations" disabled={isSaving} {...register('observations')} />
+              <FieldLabel htmlFor='session-observations'>Observaciones generales</FieldLabel>
+              <Textarea
+                id='session-observations'
+                disabled={isSaving}
+                {...register('observations')}
+              />
             </Field>
           </section>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => navigate('/stimulation-session')} disabled={isSaving}>
+        <div className='flex justify-end gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            onClick={() => navigate('/stimulation-session')}
+            disabled={isSaving}
+          >
             Cancelar
           </Button>
-          <Button type="submit" loading={isSaving}>
+          <Button type='submit' loading={isSaving}>
             {isSaving ? 'Guardando…' : 'Guardar'}
           </Button>
         </div>

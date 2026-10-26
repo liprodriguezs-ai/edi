@@ -19,6 +19,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 /**
  * REQ-XC-005 — no `useCatalogs` here (list scope); catalogs load only when
@@ -27,15 +28,20 @@ import { useShallow } from 'zustand/react/shallow'
 export function StimulationSessionListPage() {
   const navigate = useNavigate()
 
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useBaseList<IStimulationSession>({
-    store: useStimulationSessionStore,
-    resource: StimulationSessionResource,
-    autoInit: true,
-    initialSearch: {
-      sort: [{ field: 'session_date', direction: 'desc' }],
-      includes: [{ relation: 'patient' }, { relation: 'stimulation_group' }, { relation: 'practitioner' }],
-    },
-  })
+  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } =
+    useBaseList<IStimulationSession>({
+      store: useStimulationSessionStore,
+      resource: StimulationSessionResource,
+      autoInit: true,
+      initialSearch: {
+        sort: [{ field: 'session_date', direction: 'desc' }],
+        includes: [
+          { relation: 'patient' },
+          { relation: 'stimulation_group' },
+          { relation: 'practitioner.user' },
+        ],
+      },
+    })
 
   const { entities, pagination, isLoading } = useStimulationSessionStore(
     useShallow((s) => ({ entities: s.entities, pagination: s.pagination, isLoading: s.isLoading }))
@@ -63,22 +69,30 @@ export function StimulationSessionListPage() {
     session.patient ? patientFullName(session.patient) : (session.stimulation_group?.name ?? '—')
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       <PageHeader
-        title="Sesiones de Estimulación"
-        description="Sesiones individuales y grupales de estimulación temprana"
+        title='Sesiones de Estimulación'
+        description='Sesiones individuales y grupales de estimulación temprana'
         actions={
-          <PermissionGuard permission="create.stimulation_session">
-            <Button onClick={() => navigate('/stimulation-session/new')} className="flex items-center gap-2">
-              <Plus className="h-4 w-4" />
+          <PermissionGuard permission='create.stimulation_session'>
+            <Button
+              onClick={() => navigate('/stimulation-session/new')}
+              className='flex items-center gap-2'
+            >
+              <Plus className='h-4 w-4' />
               Nueva sesión
             </Button>
           </PermissionGuard>
         }
       />
 
-      <section className="space-y-6">
-        <SearchList paramsSearch={paramsSearch} onSearch={onSearch} onReset={onReset} placeholder="Buscar…" />
+      <section className='space-y-6'>
+        <SearchList
+          paramsSearch={paramsSearch}
+          onSearch={onSearch}
+          onReset={onReset}
+          placeholder='Buscar…'
+        />
 
         {isLoading ? (
           <TableLoadingState />
@@ -88,35 +102,37 @@ export function StimulationSessionListPage() {
           <>
             <ResponsiveDataTable<IStimulationSession>
               rows={entities}
-              breakpoint="lg"
+              breakpoint='lg'
               onRowClick={(session) => navigate(`/stimulation-session/${session.id}/edit`)}
               header={
                 <TableHeader>
                   <TableRow>
-                    <TableHead scope="col">Sujeto</TableHead>
-                    <TableHead scope="col">Fecha</TableHead>
-                    <TableHead scope="col" className="hidden md:table-cell">
+                    <TableHead scope='col'>Sujeto</TableHead>
+                    <TableHead scope='col'>Fecha</TableHead>
+                    <TableHead scope='col' className='hidden md:table-cell'>
                       Profesional
                     </TableHead>
-                    {permissions.canDelete && <TableHead scope="col" className="text-right" />}
+                    {permissions.canDelete && <TableHead scope='col' className='text-right' />}
                   </TableRow>
                 </TableHeader>
               }
               renderRow={(session) => (
-                <TableRow key={session.id} className="cursor-pointer">
-                  <TableCell className="font-medium">{subjectLabel(session)}</TableCell>
+                <TableRow key={session.id} className='cursor-pointer'>
+                  <TableCell className='font-medium'>{subjectLabel(session)}</TableCell>
                   <TableCell>{displayFormatDate(session.session_date, 'mediumDate')}</TableCell>
-                  <TableCell className="hidden md:table-cell">{session.practitioner?.user?.name ?? '—'}</TableCell>
+                  <TableCell className='hidden md:table-cell'>
+                    {practitionerName(session.practitioner, '—')}
+                  </TableCell>
                   {permissions.canDelete && (
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <TableCell className='text-right' onClick={(e) => e.stopPropagation()}>
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8 text-destructive hover:text-destructive"
+                        variant='ghost'
+                        size='icon'
+                        className='size-8 text-destructive hover:text-destructive'
                         onClick={() => setToDelete(session)}
                         aria-label={`Eliminar sesión de ${subjectLabel(session)}`}
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className='size-4' />
                       </Button>
                     </TableCell>
                   )}
@@ -125,19 +141,19 @@ export function StimulationSessionListPage() {
               renderCardTitle={(session) => subjectLabel(session)}
               renderCardFields={(session) => [
                 { label: 'Fecha', value: displayFormatDate(session.session_date, 'mediumDate') },
-                { label: 'Profesional', value: session.practitioner?.user?.name ?? '—' },
+                { label: 'Profesional', value: practitionerName(session.practitioner, '—') },
               ]}
               renderActions={
                 permissions.canDelete
                   ? (session) => (
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8 text-destructive hover:text-destructive"
+                        variant='ghost'
+                        size='icon'
+                        className='size-8 text-destructive hover:text-destructive'
                         onClick={() => setToDelete(session)}
                         aria-label={`Eliminar sesión de ${subjectLabel(session)}`}
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 className='size-4' />
                       </Button>
                     )
                   : undefined
@@ -150,7 +166,7 @@ export function StimulationSessionListPage() {
 
       <ConfirmDialog
         isOpen={Boolean(toDelete)}
-        variant="delete"
+        variant='delete'
         entityName={toDelete ? subjectLabel(toDelete) : undefined}
         isLoading={isDeleting}
         onConfirm={handleDeleteConfirm}

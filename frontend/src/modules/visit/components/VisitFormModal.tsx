@@ -13,6 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { todayLocalDateString } from '@/shared/utils/dateHelper'
+import { practitionerName, type PractitionerLike } from '@/shared/utils/practitionerName'
 
 interface VisitFormModalProps {
   isOpen: boolean
@@ -76,14 +77,25 @@ function VisitFormSheet({ patientId, onClose, onCreated }: VisitFormModalProps) 
     <Modal
       isOpen
       onClose={onClose}
-      title="Nueva visita"
-      size="lg"
+      title='Nueva visita'
+      size='lg'
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="min-w-[80px]">
+          <Button
+            type='button'
+            variant='outline'
+            onClick={onClose}
+            disabled={isSaving}
+            className='min-w-[80px]'
+          >
             Cancelar
           </Button>
-          <Button type="button" onClick={() => void doSubmit()} loading={isSaving} className="min-w-[100px]">
+          <Button
+            type='button'
+            onClick={() => void doSubmit()}
+            loading={isSaving}
+            className='min-w-[100px]'
+          >
             Registrar
           </Button>
         </>
@@ -98,43 +110,46 @@ function VisitFormSheet({ patientId, onClose, onCreated }: VisitFormModalProps) 
         <RequiredFieldsLegend />
         <FieldGroup>
           <FieldGrid>
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="visit-visit_date" required>
+            <Field className='col-span-12'>
+              <FieldLabel htmlFor='visit-visit_date' required>
                 Fecha de la visita
               </FieldLabel>
-              <Input id="visit-visit_date" type="date" disabled={isSaving} {...register('visit_date')} />
+              <Input
+                id='visit-visit_date'
+                type='date'
+                disabled={isSaving}
+                {...register('visit_date')}
+              />
               <FieldError>{errors.visit_date?.message}</FieldError>
             </Field>
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="visit-practitioner_id" required>
+            <Field className='col-span-12'>
+              <FieldLabel htmlFor='visit-practitioner_id' required>
                 Profesional
               </FieldLabel>
               <Controller
-                name="practitioner_id"
+                name='practitioner_id'
                 control={control}
                 render={({ field }) => (
                   <SearchSelect<ICatalogItem>
-                    id="visit-practitioner_id"
+                    id='visit-practitioner_id'
                     value={field.value || null}
                     onChange={(v) => field.onChange((v as string | null) ?? '')}
                     options={catalogs[CatalogType.PRACTITIONER_PROFILE] ?? []}
                     isDisabled={isSaving}
                     isLoading={isLoadingCatalogs}
                     invalid={Boolean(errors.practitioner_id)}
-                    placeholder="Seleccionar…"
-                    getOptionLabel={(option) =>
-                      (option as { user?: { name?: string } }).user?.name || option.name || ''
-                    }
+                    placeholder='Seleccionar…'
+                    getOptionLabel={(option) => practitionerName(option as PractitionerLike)}
                   />
                 )}
               />
               <FieldError>{errors.practitioner_id?.message}</FieldError>
             </Field>
-            <Field className="col-span-12">
-              <FieldLabel htmlFor="visit-physical_receipt_number">Folio físico (papel)</FieldLabel>
+            <Field className='col-span-12'>
+              <FieldLabel htmlFor='visit-physical_receipt_number'>Folio físico (papel)</FieldLabel>
               <Input
-                id="visit-physical_receipt_number"
-                placeholder="Opcional"
+                id='visit-physical_receipt_number'
+                placeholder='Opcional'
                 disabled={isSaving}
                 {...register('physical_receipt_number')}
               />

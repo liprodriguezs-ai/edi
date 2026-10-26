@@ -14,6 +14,7 @@ import {
 } from '@/shared/utils/tenantTime'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 interface PatientSummaryCardsProps {
   patientId: string
@@ -80,7 +81,7 @@ export function PatientSummaryCards({
             </p>
             <p className='text-sm text-muted-foreground'>
               {nextAppointment.appointment_type?.name ?? 'Cita'} ·{' '}
-              {nextAppointment.practitioner?.user?.name ?? 'Sin profesional'}
+              {practitionerName(nextAppointment.practitioner, 'Sin profesional')}
             </p>
           </>
         ) : (

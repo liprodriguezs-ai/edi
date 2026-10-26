@@ -9,6 +9,7 @@ import { Panel } from '@/shared/components/molecules/Panel'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 /** "Visitas" section of the patient record, with "Nueva visita" in a side panel. */
 export function PatientVisitsPanel({ patientId }: { patientId: string }) {
@@ -48,7 +49,11 @@ export function PatientVisitsPanel({ patientId }: { patientId: string }) {
         title='Visitas'
         actions={
           <PermissionGuard permission='create.visit'>
-            <Button size='sm' onClick={() => setIsFormOpen(true)} className='flex items-center gap-1.5'>
+            <Button
+              size='sm'
+              onClick={() => setIsFormOpen(true)}
+              className='flex items-center gap-1.5'
+            >
               <Plus className='h-4 w-4' />
               Nueva visita
             </Button>
@@ -58,16 +63,23 @@ export function PatientVisitsPanel({ patientId }: { patientId: string }) {
         {isLoading ? (
           <InlineLoading name='patient-visits' className='px-4 py-3' />
         ) : visits.length === 0 ? (
-          <InlineEmpty className='px-4 py-3'>Este paciente aún no tiene visitas registradas.</InlineEmpty>
+          <InlineEmpty className='px-4 py-3'>
+            Este paciente aún no tiene visitas registradas.
+          </InlineEmpty>
         ) : (
           <ul className='divide-y divide-border'>
             {visits.map((visit) => (
-              <li key={visit.id} className='flex flex-wrap items-center justify-between gap-2 px-4 py-2.5'>
+              <li
+                key={visit.id}
+                className='flex flex-wrap items-center justify-between gap-2 px-4 py-2.5'
+              >
                 <span className='font-mono font-medium'>{visit.receipt_number}</span>
                 <span className='font-mono text-sm tabular-nums text-muted-foreground'>
                   {displayFormatDate(visit.visit_date, 'mediumDate')}
                 </span>
-                <span className='text-sm text-muted-foreground'>{visit.practitioner?.user?.name ?? '—'}</span>
+                <span className='text-sm text-muted-foreground'>
+                  {practitionerName(visit.practitioner, '—')}
+                </span>
               </li>
             ))}
           </ul>

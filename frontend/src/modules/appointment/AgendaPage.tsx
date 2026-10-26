@@ -1,5 +1,8 @@
 import { Button } from '@/components/ui/button'
-import { AgendaCalendar, type AgendaPractitioner } from '@/modules/appointment/components/AgendaCalendar'
+import {
+  AgendaCalendar,
+  type AgendaPractitioner,
+} from '@/modules/appointment/components/AgendaCalendar'
 import { AgendaLegend } from '@/modules/appointment/components/AgendaLegend'
 import { AgendaListView } from '@/modules/appointment/components/AgendaListView'
 import { AgendaTodaySummary } from '@/modules/appointment/components/AgendaTodaySummary'
@@ -11,7 +14,11 @@ import {
   type AppointmentFormPrefill,
 } from '@/modules/appointment/components/AppointmentFormSheet'
 import { WaitingRoomPanel } from '@/modules/appointment/components/WaitingRoomPanel'
-import { useAgendaAppointments, useAppointmentActions, useWaitingRoom } from '@/modules/appointment/hooks/useAgenda'
+import {
+  useAgendaAppointments,
+  useAppointmentActions,
+  useWaitingRoom,
+} from '@/modules/appointment/hooks/useAgenda'
 import type { IAppointment } from '@/modules/appointment/schema'
 import { agendaRange, type AgendaView } from '@/modules/appointment/utils/agendaView'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
@@ -32,6 +39,7 @@ import {
 } from '@/shared/utils/tenantTime'
 import { CalendarPlus, DoorOpen, MoonStar } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 type PractitionerItem = ICatalogItem & {
   user?: { name?: string } | null
@@ -87,16 +95,25 @@ export function AgendaPage() {
   const actions = useAppointmentActions()
 
   const practitioners = useMemo<AgendaPractitioner[]>(() => {
-    return practitionerItems.map((item) => ({ id: item.id, name: item.user?.name || item.name || 'Profesional' }))
+    return practitionerItems.map((item) => ({
+      id: item.id,
+      name: practitionerName(item, 'Profesional'),
+    }))
   }, [practitionerItems])
 
-  const openBooking = useCallback((prefill?: AppointmentFormPrefill) => setForm({ mode: 'book', prefill }), [])
+  const openBooking = useCallback(
+    (prefill?: AppointmentFormPrefill) => setForm({ mode: 'book', prefill }),
+    []
+  )
 
   const handleSelectSlot = useCallback(
     (start: Date, practitionerId?: string) => {
       const startsAt = tenantWallDateToUtc(start, timeZone)
       if (startsAt.ok && !isInstantAtOrAfter(startsAt.value)) {
-        toast.error('Ese horario ya pasó', 'Elige un hueco a partir de ahora o usa “Registrar sin cita”.')
+        toast.error(
+          'Ese horario ya pasó',
+          'Elige un hueco a partir de ahora o usa “Registrar sin cita”.'
+        )
         return
       }
       openBooking({ startsAtLocal: wallDateToDateTimeLocal(start), practitionerId })
@@ -115,7 +132,10 @@ export function AgendaPage() {
         id: appointment.id,
         payload: {
           starts_at: startsAt.value,
-          practitioner_id: practitionerId && practitionerId !== appointment.practitioner_id ? practitionerId : undefined,
+          practitioner_id:
+            practitionerId && practitionerId !== appointment.practitioner_id
+              ? practitionerId
+              : undefined,
         },
       })
     },
@@ -135,26 +155,31 @@ export function AgendaPage() {
   return (
     // Desktop: the agenda takes the rest of the viewport (inset margin + content
     // padding = 4rem) and the calendar scrolls inside its card, like a calendar app.
-    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-var(--header-height)-4rem)] lg:min-h-[640px]">
+    <div className='flex flex-col gap-4 lg:h-[calc(100dvh-var(--header-height)-4rem)] lg:min-h-[640px]'>
       <PageHeader
-        title="Agenda"
-        meta={<AgendaTodaySummary appointments={todayAgenda.data ?? []} isLoading={todayAgenda.isLoading} />}
+        title='Agenda'
+        meta={
+          <AgendaTodaySummary
+            appointments={todayAgenda.data ?? []}
+            isLoading={todayAgenda.isLoading}
+          />
+        }
         actions={
           <>
             {closeDayAllowed && (
-              <Button variant="ghost" onClick={() => setConfirmCloseDay(true)}>
-                <MoonStar className="size-4" aria-hidden />
+              <Button variant='ghost' onClick={() => setConfirmCloseDay(true)}>
+                <MoonStar className='size-4' aria-hidden />
                 Cerrar día
               </Button>
             )}
             {permissions.canCreate && (
               <>
-                <Button variant="outline" onClick={() => setForm({ mode: 'walk_in' })}>
-                  <DoorOpen className="size-4" aria-hidden />
+                <Button variant='outline' onClick={() => setForm({ mode: 'walk_in' })}>
+                  <DoorOpen className='size-4' aria-hidden />
                   Registrar sin cita
                 </Button>
                 <Button onClick={() => openBooking()}>
-                  <CalendarPlus className="size-4" aria-hidden />
+                  <CalendarPlus className='size-4' aria-hidden />
                   Agendar cita
                 </Button>
               </>
@@ -163,22 +188,28 @@ export function AgendaPage() {
         }
       />
 
-      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className='grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]'>
         <section
-          aria-label="Calendario de citas"
-          className="order-2 flex min-w-0 flex-col border border-border bg-card lg:order-1 lg:min-h-0"
+          aria-label='Calendario de citas'
+          className='order-2 flex min-w-0 flex-col border border-border bg-card lg:order-1 lg:min-h-0'
         >
-          <AgendaToolbar view={view} day={viewedDay} today={today} onViewChange={setView} onDayChange={goToDay} />
+          <AgendaToolbar
+            view={view}
+            day={viewedDay}
+            today={today}
+            onViewChange={setView}
+            onDayChange={goToDay}
+          />
           {agenda.isError ? (
-            <div className="p-6">
+            <div className='p-6'>
               <EntityNotFound
-                variant="error"
-                title="No se pudo cargar la agenda"
+                variant='error'
+                title='No se pudo cargar la agenda'
                 onRetry={() => void agenda.refetch()}
               />
             </div>
           ) : view === 'list' ? (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className='min-h-0 flex-1 overflow-y-auto'>
               <AgendaListView
                 appointments={agenda.data ?? []}
                 timeZone={timeZone}
@@ -209,7 +240,7 @@ export function AgendaPage() {
           )}
         </section>
         <WaitingRoomPanel
-          className="order-1 lg:order-2"
+          className='order-1 lg:order-2'
           appointments={waitingRoom.data ?? []}
           isLoading={waitingRoom.isLoading}
           canStart={canStart}
@@ -236,9 +267,9 @@ export function AgendaPage() {
 
       <ConfirmDialog
         isOpen={confirmCloseDay}
-        title="¿Cerrar el día?"
-        description="Las citas de este día que no llegaron y cuya hora ya pasó se marcarán como “No asistió”. Los pacientes en sala de espera no cambian."
-        confirmLabel="Cerrar día"
+        title='¿Cerrar el día?'
+        description='Las citas de este día que no llegaron y cuya hora ya pasó se marcarán como “No asistió”. Los pacientes en sala de espera no cambian.'
+        confirmLabel='Cerrar día'
         isLoading={actions.closeDay.isPending}
         onConfirm={() =>
           actions.closeDay.mutate(

@@ -1,9 +1,15 @@
 import { Button } from '@/components/ui/button'
 import { AppointmentDetailSheet } from '@/modules/appointment/components/AppointmentDetailSheet'
-import { AppointmentFormSheet, type AppointmentFormPrefill } from '@/modules/appointment/components/AppointmentFormSheet'
+import {
+  AppointmentFormSheet,
+  type AppointmentFormPrefill,
+} from '@/modules/appointment/components/AppointmentFormSheet'
 import { AppointmentRowAction } from '@/modules/appointment/components/AppointmentRowAction'
 import { useAppointmentActions } from '@/modules/appointment/hooks/useAgenda'
-import { suggestionToPrefill, useAppointmentSuggestion } from '@/modules/appointment/hooks/useAppointmentSuggestion'
+import {
+  suggestionToPrefill,
+  useAppointmentSuggestion,
+} from '@/modules/appointment/hooks/useAppointmentSuggestion'
 import type { IAppointment } from '@/modules/appointment/schema'
 import { AppointmentResource } from '@/modules/appointment/services/AppointmentResource'
 import { appointmentStatusTone } from '@/modules/appointment/utils/appointmentStatus'
@@ -14,10 +20,16 @@ import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
 import { Panel } from '@/shared/components/molecules/Panel'
 import { useMultiplePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
-import { formatDateOnly, formatTenantTime, instantToTenantCivilDate, tenantToday } from '@/shared/utils/tenantTime'
+import {
+  formatDateOnly,
+  formatTenantTime,
+  instantToTenantCivilDate,
+  tenantToday,
+} from '@/shared/utils/tenantTime'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock, CalendarPlus } from 'lucide-react'
 import { useState } from 'react'
+import { practitionerName } from '@/shared/utils/practitionerName'
 
 interface PatientAppointmentsPanelProps {
   patient: NonNullable<AppointmentFormPrefill['patient']>
@@ -69,12 +81,19 @@ export function PatientAppointmentsPanel({ patient }: PatientAppointmentsPanelPr
   const renderRow = (appointment: IAppointment) => {
     const day = instantToTenantCivilDate(appointment.starts_at, timeZone)
     return (
-      <li key={appointment.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-        <span className="font-mono text-sm tabular-nums">
+      <li
+        key={appointment.id}
+        className='flex flex-wrap items-center justify-between gap-2 px-4 py-2.5'
+      >
+        <span className='font-mono text-sm tabular-nums'>
           {formatDateOnly(day)} · {formatTenantTime(appointment.starts_at, timeZone)}
         </span>
-        <span className="text-sm text-muted-foreground">{appointment.appointment_type?.name ?? '—'}</span>
-        <span className="text-sm text-muted-foreground">{appointment.practitioner?.user?.name ?? '—'}</span>
+        <span className='text-sm text-muted-foreground'>
+          {appointment.appointment_type?.name ?? '—'}
+        </span>
+        <span className='text-sm text-muted-foreground'>
+          {practitionerName(appointment.practitioner, '—')}
+        </span>
         <StatusPill tone={appointmentStatusTone(appointment.appointment_status?.key)}>
           {appointment.appointment_status?.name ?? 'Agendada'}
         </StatusPill>
@@ -92,20 +111,25 @@ export function PatientAppointmentsPanel({ patient }: PatientAppointmentsPanelPr
   }
 
   return (
-    <div className="space-y-4">
+    <div className='space-y-4'>
       {canCreate && suggestion.data && (
-        <Callout icon={CalendarClock} tone="info">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-sm font-semibold">
+        <Callout icon={CalendarClock} tone='info'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <div className='min-w-0 space-y-0.5'>
+              <p className='text-sm font-semibold'>
                 {suggestion.data.suggested_date
                   ? `Próxima cita sugerida: ${formatDateOnly(suggestion.data.suggested_date)}`
                   : 'Sin revaloración de rutina'}
               </p>
-              <p className="text-sm text-[var(--ink-2)]">{suggestion.data.reason}</p>
+              <p className='text-sm text-[var(--ink-2)]'>{suggestion.data.reason}</p>
             </div>
-            <Button size="sm" onClick={() => suggestion.data && setPrefill(suggestionToPrefill(suggestion.data, patient))}>
-              <CalendarPlus className="size-4" aria-hidden />
+            <Button
+              size='sm'
+              onClick={() =>
+                suggestion.data && setPrefill(suggestionToPrefill(suggestion.data, patient))
+              }
+            >
+              <CalendarPlus className='size-4' aria-hidden />
               Agendar
             </Button>
           </div>
@@ -113,23 +137,23 @@ export function PatientAppointmentsPanel({ patient }: PatientAppointmentsPanelPr
       )}
 
       <Panel
-        padding="none"
-        title="Citas"
+        padding='none'
+        title='Citas'
         actions={
           canCreate && (
-            <Button size="sm" variant="outline" onClick={() => setPrefill({ patient })}>
-              <CalendarPlus className="size-4" aria-hidden />
+            <Button size='sm' variant='outline' onClick={() => setPrefill({ patient })}>
+              <CalendarPlus className='size-4' aria-hidden />
               Agendar cita
             </Button>
           )
         }
       >
-        {upcoming.isLoading && <InlineLoading name="patient-appointments" className="px-4 py-3" />}
+        {upcoming.isLoading && <InlineLoading name='patient-appointments' className='px-4 py-3' />}
         {!upcoming.isLoading && (upcoming.data ?? []).length === 0 && (
-          <InlineEmpty className="px-4 py-3">Este paciente no tiene citas registradas.</InlineEmpty>
+          <InlineEmpty className='px-4 py-3'>Este paciente no tiene citas registradas.</InlineEmpty>
         )}
         {!upcoming.isLoading && (upcoming.data ?? []).length > 0 && (
-          <ul className="divide-y divide-border">{(upcoming.data ?? []).map(renderRow)}</ul>
+          <ul className='divide-y divide-border'>{(upcoming.data ?? []).map(renderRow)}</ul>
         )}
       </Panel>
 
@@ -143,7 +167,7 @@ export function PatientAppointmentsPanel({ patient }: PatientAppointmentsPanelPr
 
       <AppointmentFormSheet
         isOpen={prefill !== null}
-        mode="book"
+        mode='book'
         prefill={prefill ?? undefined}
         onClose={() => setPrefill(null)}
       />
