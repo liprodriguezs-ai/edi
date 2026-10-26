@@ -81,16 +81,16 @@ export function parseInstant(value: string): Temporal.Instant | null {
 
 function renderCivilDate(date: Temporal.PlainDate): string {
   const month = es.localize.month((date.month - 1) as Month, { width: 'abbreviated' })
-  return `${month} ${date.day}, ${date.year}`
+  return `${date.day} ${month} ${date.year}`
 }
 
-/** Formatea una fecha civil estricta `YYYY-MM-DD` (`oct 21, 2026`), sin zona. */
+/** Formatea una fecha civil estricta `YYYY-MM-DD` (`21 oct 2026`), sin zona. */
 export function formatDateOnly(value: string): string {
   if (!CIVIL_DATE.test(value)) throw new RangeError('Expected an ISO civil date')
   return renderCivilDate(Temporal.PlainDate.from(value, { overflow: 'reject' }))
 }
 
-/** Formatea un instante en la zona del tenant (`oct 20, 2026 21:00`). */
+/** Formatea un instante en la zona del tenant (`20 oct 2026 21:00`). */
 export function formatTenantInstant(
   value: string,
   timeZone: string,

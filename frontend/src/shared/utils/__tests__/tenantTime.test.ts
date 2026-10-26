@@ -71,23 +71,23 @@ describe('toCivilDate', () => {
 
 describe('formatDateOnly', () => {
   it('formatea una fecha civil en español sin corrimiento', () => {
-    expect(formatDateOnly('2026-10-21')).toBe('oct 21, 2026')
+    expect(formatDateOnly('2026-10-21')).toBe('21 oct 2026')
   })
 })
 
 describe('formatTenantInstant', () => {
   it('convierte un instante UTC a la zona del tenant', () => {
-    expect(formatTenantInstant('2026-10-21T03:00:00.000000Z', MX)).toBe('oct 20, 2026 21:00')
+    expect(formatTenantInstant('2026-10-21T03:00:00.000000Z', MX)).toBe('20 oct 2026 21:00')
     expect(formatTenantInstant('2026-10-21T03:00:00.000000Z', MX, 'mediumDate')).toBe(
-      'oct 20, 2026'
+      '20 oct 2026'
     )
     expect(formatTenantInstant('2026-10-21T03:00:00.000000Z', 'Asia/Tokyo')).toBe(
-      'oct 21, 2026 12:00'
+      '21 oct 2026 12:00'
     )
   })
 
   it('interpreta un datetime sin offset como UTC (almacenamiento UTC)', () => {
-    expect(formatTenantInstant('2026-10-21 03:00:00', MX)).toBe('oct 20, 2026 21:00')
+    expect(formatTenantInstant('2026-10-21 03:00:00', MX)).toBe('20 oct 2026 21:00')
   })
 })
 

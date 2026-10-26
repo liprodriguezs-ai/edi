@@ -22,8 +22,8 @@ describe('AuditDiffModal — fechas', () => {
 
     render(<AuditDiffModal isOpen audit={AUDIT} onClose={() => {}} />)
 
-    expect(screen.getByText('oct 21, 2026 12:00')).toBeInTheDocument()
-    expect(screen.getByText('oct 21, 2026')).toBeInTheDocument()
-    expect(screen.getByText('oct 20, 2026')).toBeInTheDocument()
+    expect(screen.getByText('21 oct 2026 12:00')).toBeInTheDocument()
+    expect(screen.getByText('21 oct 2026')).toBeInTheDocument()
+    expect(screen.getByText('20 oct 2026')).toBeInTheDocument()
   })
 })

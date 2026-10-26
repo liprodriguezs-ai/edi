@@ -28,7 +28,7 @@ describe('zona horaria de la sesión', () => {
     sessionStore.getState().setSession({ profile: makeProfile('Asia/Tokyo'), token: 'tok' })
 
     expect(getTenantTimeZone()).toBe('Asia/Tokyo')
-    expect(displayFormatDate('2026-10-21T03:00:00Z')).toBe('oct 21, 2026 12:00')
+    expect(displayFormatDate('2026-10-21T03:00:00Z')).toBe('21 oct 2026 12:00')
   })
 
   it('setProfile cambia la zona y clearSession vuelve a la del navegador', () => {

@@ -99,8 +99,8 @@ describe('zona horaria del tenant', () => {
   it('muestra un instante UTC en la zona del tenant', () => {
     setTenantTimeZone('America/Mexico_City')
 
-    expect(displayFormatDate('2026-10-21T03:00:00.000000Z', 'medium')).toBe('oct 20, 2026 21:00')
-    expect(displayFormatDate('2026-10-21T03:00:00.000000Z', 'mediumDate')).toBe('oct 20, 2026')
+    expect(displayFormatDate('2026-10-21T03:00:00.000000Z', 'medium')).toBe('20 oct 2026 21:00')
+    expect(displayFormatDate('2026-10-21T03:00:00.000000Z', 'mediumDate')).toBe('20 oct 2026')
   })
 
   it.each(['Pacific/Honolulu', 'Asia/Tokyo', 'America/Mexico_City'])(
@@ -108,8 +108,8 @@ describe('zona horaria del tenant', () => {
     (zone) => {
       setTenantTimeZone(zone)
 
-      expect(displayFormatDate('2026-10-21', 'mediumDate')).toBe('oct 21, 2026')
-      expect(displayFormatDate('2026-10-21T00:00:00.000000Z', 'mediumDate')).toBe('oct 21, 2026')
+      expect(displayFormatDate('2026-10-21', 'mediumDate')).toBe('21 oct 2026')
+      expect(displayFormatDate('2026-10-21T00:00:00.000000Z', 'mediumDate')).toBe('21 oct 2026')
       expect(formatDateForInput('2026-10-21T00:00:00.000000Z')).toBe('2026-10-21')
     }
   )
