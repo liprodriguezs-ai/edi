@@ -32,7 +32,7 @@ type DueWindow = 'overdue' | 'next_7_days' | 'all'
  */
 export function FollowUpList() {
   const navigate = useNavigate()
-  const { onSearch, onReset, onPageChanged, paramsSearch } = useFollowUpList()
+  const { onSearch, onReset, onPageChanged, paramsSearch, isFiltered } = useFollowUpList()
   const { entities, pagination, isLoading } = useFollowUpStore()
 
   const [statusFilter, setStatusFilter] = useState<string[]>([])
@@ -138,7 +138,7 @@ export function FollowUpList() {
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<IFollowUp>

@@ -30,7 +30,7 @@ const ROLE_PERMISSIONS = {
 type IRoleRuntime = IRole & { description?: string; uuid?: string }
 
 export const RoleList = () => {
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useRoleList()
+  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } = useRoleList()
   const { entities, pagination, isLoading } = useRoleStore(
     useShallow((s) => ({ entities: s.entities, pagination: s.pagination, isLoading: s.isLoading }))
   )
@@ -101,7 +101,7 @@ export const RoleList = () => {
             {isLoading ? (
               <TableLoadingState />
             ) : entities.length === 0 ? (
-              <TableEmptyState />
+              <TableEmptyState filtered={isFiltered} />
             ) : (
               <>
                 <ResponsiveDataTable<IRole>

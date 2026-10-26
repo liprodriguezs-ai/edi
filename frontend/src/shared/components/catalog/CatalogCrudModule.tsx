@@ -338,7 +338,7 @@ export function CatalogCrudModule<T extends IEntity & { name?: string }, V exten
   } = config
   const getName = config.renderName ?? ((entity: T) => entity.name ?? '')
 
-  const { getList, onPageChanged, onRemove, onSearch, onReset, onReport, isExporting, paramsSearch } =
+  const { getList, onPageChanged, onRemove, onSearch, onReset, onReport, isExporting, paramsSearch, isFiltered } =
     useBaseList<T>({
       store: store as () => never,
       resource,
@@ -447,7 +447,7 @@ export function CatalogCrudModule<T extends IEntity & { name?: string }, V exten
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<T>

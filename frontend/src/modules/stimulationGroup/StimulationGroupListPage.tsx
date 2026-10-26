@@ -25,7 +25,7 @@ import { useShallow } from 'zustand/react/shallow'
 export function StimulationGroupListPage() {
   const navigate = useNavigate()
 
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, getList } = useBaseList<IStimulationGroup>({
+  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, getList, isFiltered } = useBaseList<IStimulationGroup>({
     store: useStimulationGroupStore,
     resource: StimulationGroupResource,
     autoInit: true,
@@ -86,7 +86,7 @@ export function StimulationGroupListPage() {
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<IStimulationGroup>

@@ -28,7 +28,7 @@ const COLOR_REQUEST = { [CatalogType.RESULT_COLOR]: { _sort: 'sort_order' } }
  */
 export function ScreeningList() {
   const navigate = useNavigate()
-  const { onPageChanged, onSearch, onReset, paramsSearch } = useScreeningList()
+  const { onPageChanged, onSearch, onReset, paramsSearch, isFiltered } = useScreeningList()
   const { entities, pagination, isLoading } = useScreeningStore()
 
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -108,7 +108,7 @@ export function ScreeningList() {
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<IScreening>

@@ -29,7 +29,7 @@ const BILLING_PACKAGE_PERMISSIONS = {
 } as const
 
 export const BillingPackageList = () => {
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useBillingPackageList()
+  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } = useBillingPackageList()
   const { entities, pagination, isLoading } = useBillingPackageStore(
     useShallow((s) => ({ entities: s.entities, pagination: s.pagination, isLoading: s.isLoading }))
   )
@@ -111,7 +111,7 @@ export const BillingPackageList = () => {
             {isLoading ? (
               <TableLoadingState />
             ) : entities.length === 0 ? (
-              <TableEmptyState />
+              <TableEmptyState filtered={isFiltered} />
             ) : (
               <>
                 <ResponsiveDataTable<IBillingPackage>

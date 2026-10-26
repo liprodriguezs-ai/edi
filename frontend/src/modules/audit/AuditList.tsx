@@ -19,7 +19,7 @@ import { Download, FileDiff } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 export const AuditList = () => {
-  const { onPageChanged, onSearch, onReset, onReport, isExporting, paramsSearch } = useAuditList()
+  const { onPageChanged, onSearch, onReset, onReport, isExporting, paramsSearch, isFiltered } = useAuditList()
   const { entities, pagination, isLoading } = useAuditStore()
 
   const [auditForDiff, setAuditForDiff] = useState<IAudit | null>(null)
@@ -67,7 +67,7 @@ export const AuditList = () => {
           {isLoading ? (
             <TableLoadingState />
           ) : entities.length === 0 ? (
-            <TableEmptyState />
+            <TableEmptyState filtered={isFiltered} />
           ) : (
             <>
               <ResponsiveDataTable<IAudit>

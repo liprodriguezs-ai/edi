@@ -28,7 +28,7 @@ import { practitionerName } from '@/shared/utils/practitionerName'
 export function StimulationSessionListPage() {
   const navigate = useNavigate()
 
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } =
+  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } =
     useBaseList<IStimulationSession>({
       store: useStimulationSessionStore,
       resource: StimulationSessionResource,
@@ -97,7 +97,7 @@ export function StimulationSessionListPage() {
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<IStimulationSession>

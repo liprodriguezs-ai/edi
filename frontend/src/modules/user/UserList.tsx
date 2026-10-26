@@ -36,7 +36,7 @@ const USER_PERMISSIONS = {
 } as const
 
 export const UserList = () => {
-  const { getList, onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useUserList()
+  const { getList, onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } = useUserList()
   const { entities, pagination, isLoading } = useUserStore(
     useShallow((s) => ({ entities: s.entities, pagination: s.pagination, isLoading: s.isLoading }))
   )
@@ -120,7 +120,7 @@ export const UserList = () => {
             {isLoading ? (
               <TableLoadingState />
             ) : entities.length === 0 ? (
-              <TableEmptyState />
+              <TableEmptyState filtered={isFiltered} />
             ) : (
               <>
                 <ResponsiveDataTable<IUser>

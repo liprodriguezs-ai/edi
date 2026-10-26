@@ -27,7 +27,7 @@ import { useShallow } from 'zustand/react/shallow'
 export function PatientListPage() {
   const navigate = useNavigate()
 
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useBaseList<IPatient>({
+  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } = useBaseList<IPatient>({
     store: usePatientStore,
     resource: PatientResource,
     autoInit: true,
@@ -99,7 +99,7 @@ export function PatientListPage() {
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<IPatient>

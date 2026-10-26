@@ -294,9 +294,16 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
     }
   }, 'baseList')
 
+  // A search term or more filters than the list starts with: the empty state
+  // then suggests adjusting them; otherwise the list is simply still empty.
+  const baseFilterCount = config.initialSearch?.filters?.length ?? 0
+  const isFiltered =
+    Boolean(paramsSearch.search?.value?.trim()) || (paramsSearch.filters?.length ?? 0) > baseFilterCount
+
   return {
     store,
     paramsSearch,
+    isFiltered,
     setParamsSearch,
 
     getList,

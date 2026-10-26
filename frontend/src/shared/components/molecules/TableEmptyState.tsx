@@ -9,6 +9,11 @@ interface TableEmptyStateProps {
   onAction?: () => void
   className?: string
   icon?: 'plus' | 'search' | 'default'
+  /**
+   * Whether a search or filter is active. `false` says the list is still empty
+   * instead of suggesting to adjust filters nobody applied.
+   */
+  filtered?: boolean
 }
 
 /**
@@ -17,8 +22,11 @@ interface TableEmptyStateProps {
  * jerarquía por tipografía. El acento índigo solo aparece en la acción.
  */
 export const TableEmptyState = ({
-  title = 'No se encontraron resultados',
-  description = 'Intenta ajustar tus filtros o agregar un nuevo registro para comenzar.',
+  filtered,
+  title = filtered === false ? 'Aún no hay registros' : 'No se encontraron resultados',
+  description = filtered === false
+    ? 'Cuando agregues el primero, aparecerá aquí.'
+    : 'Intenta ajustar tus filtros o agregar un nuevo registro para comenzar.',
   actionLabel,
   onAction,
   className,

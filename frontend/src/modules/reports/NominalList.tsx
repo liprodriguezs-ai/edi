@@ -25,7 +25,7 @@ const COLOR_REQUEST = { [CatalogType.RESULT_COLOR]: { _sort: 'sort_order' } }
  * via `useBaseList().onReport()` (the house `/customReport` mechanism).
  */
 export function NominalList() {
-  const { onPageChanged, onSearch, onReset, onReport, isExporting, paramsSearch } =
+  const { onPageChanged, onSearch, onReset, onReport, isExporting, paramsSearch, isFiltered } =
     useNominalReportList()
   const { entities, pagination, isLoading } = useNominalReportStore()
 
@@ -93,7 +93,7 @@ export function NominalList() {
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<IScreening>

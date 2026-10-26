@@ -28,7 +28,7 @@ import { practitionerName } from '@/shared/utils/practitionerName'
 export function VisitListPage() {
   const navigate = useNavigate()
 
-  const { onPageChanged, onSearch, onReset, paramsSearch } = useBaseList<IVisit>({
+  const { onPageChanged, onSearch, onReset, paramsSearch, isFiltered } = useBaseList<IVisit>({
     store: useVisitStore,
     resource: VisitResource,
     autoInit: true,
@@ -74,7 +74,7 @@ export function VisitListPage() {
         {isLoading ? (
           <TableLoadingState />
         ) : entities.length === 0 ? (
-          <TableEmptyState />
+          <TableEmptyState filtered={isFiltered} />
         ) : (
           <>
             <ResponsiveDataTable<IVisit>

@@ -36,7 +36,7 @@ const TENANT_PERMISSIONS = {
 
 export const TenantList = () => {
   const navigate = useNavigate()
-  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch } = useTenantList()
+  const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } = useTenantList()
   const { entities, pagination, isLoading } = useTenantStore(
     useShallow((s) => ({ entities: s.entities, pagination: s.pagination, isLoading: s.isLoading }))
   )
@@ -159,7 +159,7 @@ export const TenantList = () => {
               </div>
             ) : entities.length === 0 ? (
               <div>
-                <TableEmptyState />
+                <TableEmptyState filtered={isFiltered} />
               </div>
             ) : (
               <>
