@@ -256,6 +256,8 @@ export interface IScreening extends IEntity {
     first_name: string
     last_name_paternal: string
     last_name_maternal?: string | null
+    /** Civil `YYYY-MM-DD`: the ages of the test are worded from it and the visit date. */
+    birth_date?: string | null
     // curp is optional: present when the nominal listing (edi-reports-and-indicators)
     // requests the `patient` relation, not sent by every screening consumer.
     curp?: string | null

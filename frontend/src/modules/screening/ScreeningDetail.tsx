@@ -33,7 +33,7 @@ import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { Skeleton } from 'boneyard-js/react'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { formatAgeDays } from '@/shared/utils/ageFormat'
+import { screeningAgeLabels } from '@/modules/screening/utils/screeningAge'
 
 interface ScreeningDetailProps {
   screeningId: string
@@ -98,6 +98,7 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
   }
 
   const statusKey = screening.screening_status?.key
+  const ages = screeningAgeLabels(screening, screening.patient?.birth_date)
   const canPrintDocument = statusKey === 'scored' || statusKey === 'completed'
   const step = screeningStepIndex(statusKey)
   const applyPath = `/screening/${screening.id}/apply`
@@ -123,9 +124,8 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
                 {screeningStatusLabel(statusKey)}
               </StatusPill>
               <span className='text-xs'>
-                Edad: {formatAgeDays(screening.chronological_age_days)}
-                {screening.corrected_age_days != null &&
-                  ` · corregida: ${formatAgeDays(screening.corrected_age_days)}`}
+                Edad: {ages.chronological ?? '—'}
+                {ages.corrected != null && ` · corregida: ${ages.corrected}`}
               </span>
             </>
           }

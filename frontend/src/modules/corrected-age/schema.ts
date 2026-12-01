@@ -1,4 +1,4 @@
-import { formatAgeDays } from '@/shared/utils/ageFormat'
+import { formatMonthsAndDays } from '@/shared/utils/ageFormat'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { z } from 'zod'
 
@@ -56,9 +56,9 @@ export function notApplicableReasonCopy(reason: CorrectedAgeNotApplicableReason 
   return reason ? REASON_COPY[reason] : 'No aplica la corrección por prematurez.'
 }
 
-/** "3 meses 4 días" — months of 30 days, the convention of the EDI tables. */
+/** "3 meses 6 días": the calendar months the server counted (the ones that choose the group). */
 export function formatAgeBreakdown(age: AgeBreakdown): string {
-  return formatAgeDays(age.days)
+  return formatMonthsAndDays(age.months, age.remaining_days)
 }
 
 /** The Prueba EDI starts at 1 month of corrected age (DGIS: "Prueba 1, un mes de edad -corregida-"). */

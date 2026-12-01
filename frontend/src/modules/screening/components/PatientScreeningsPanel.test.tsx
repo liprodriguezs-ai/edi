@@ -34,7 +34,7 @@ function renderPanel(screenings: IScreening[]) {
   const onNew = vi.fn()
   render(
     <MemoryRouter>
-      <PatientScreeningsPanel screenings={screenings} isLoading={false} onNew={onNew} />
+      <PatientScreeningsPanel screenings={screenings} birthDate='2024-01-01' isLoading={false} onNew={onNew} />
     </MemoryRouter>
   )
   return { onNew }
@@ -51,7 +51,8 @@ describe('PatientScreeningsPanel', () => {
     const rows = screen.getAllByRole('listitem')
     expect(rows.map((row) => within(row).getByText(/V-/).textContent)).toEqual(['V-new', 'V-mid', 'V-old'])
     expect(within(rows[0]).getByText('Borrador')).toBeInTheDocument()
-    expect(within(rows[0]).getByText('18 meses 14 días')).toBeInTheDocument()
+    // Worded from the birth date and the visit date in calendar units (QA C1/D9).
+    expect(within(rows[0]).getByText('2 años 9 meses 20 días')).toBeInTheDocument()
     expect(within(rows[1]).getByText('Cerrada')).toBeInTheDocument()
   })
 

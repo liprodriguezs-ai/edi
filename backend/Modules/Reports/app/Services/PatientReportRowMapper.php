@@ -2,8 +2,8 @@
 
 namespace Modules\Reports\Services;
 
-use Modules\PatientRecord\Support\AgeLabel;
 use Carbon\CarbonImmutable;
+use Modules\PatientRecord\Support\AgeLabel;
 use QCH\Core\Support\TenantTime;
 use stdClass;
 
@@ -136,10 +136,7 @@ class PatientReportRowMapper
 
     private function correctedAgeLabel(CarbonImmutable $visitDate, int $correctedDays): string
     {
-        $age = $visitDate->subDays($correctedDays)->diff($visitDate);
-        $months = $age->y * 12 + $age->m;
-
-        return "{$months} mes(es) y {$age->d} día(s)";
+        return AgeLabel::between($visitDate->subDays($correctedDays)->toDateString(), $visitDate->toDateString());
     }
 
     private function fullName(?string $first, ?string $paternal, ?string $maternal): string

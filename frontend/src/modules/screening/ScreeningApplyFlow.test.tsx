@@ -138,8 +138,13 @@ describe('ScreeningApplyPage — capture flow', () => {
   })
 
   it('shows the age in months and days', async () => {
-    renderResume({ chronological_age_days: 102 })
+    renderResume({
+      chronological_age_days: 104,
+      patient: { id: 'c-1', first_name: 'Ana', last_name_paternal: 'Pérez', birth_date: '2026-07-13' },
+      visit: { id: 'v-1', receipt_number: 'V-1', visit_date: '2026-10-25' },
+    })
 
+    // Calendar months from the dates, not 104 / 30 (QA C1/D9).
     expect(await screen.findByText('3 meses 12 días')).toBeInTheDocument()
   })
 

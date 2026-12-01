@@ -51,7 +51,7 @@ final class NutritionalAssessmentApiTest extends TestCase
             ->assertCreated();
 
         $response->assertJsonPath('data.age_months', 24)
-            ->assertJsonPath('data.age_label', '2 año(s), 0 mes(es) y 0 día(s)')
+            ->assertJsonPath('data.age_label', '2 años')
             ->assertJsonPath('data.weight_for_height_status.key', 'mild_malnutrition')
             ->assertJsonPath('data.weight_for_age_status.key', 'moderate_malnutrition')
             ->assertJsonPath('data.height_for_age_status.key', 'short_stature');
@@ -217,7 +217,7 @@ final class NutritionalAssessmentApiTest extends TestCase
             ]))
             ->assertOk()
             ->assertJsonPath('data.age_months', 24)
-            ->assertJsonPath('data.age_label', '2 año(s), 0 mes(es) y 0 día(s)')
+            ->assertJsonPath('data.age_label', '2 años')
             ->assertJsonPath('data.weight_for_height_status.key', 'mild_malnutrition')
             ->assertJsonPath('data.weight_for_height_status.name', 'Desnutrición leve')
             ->assertJsonPath('data.weight_for_age_status.key', 'moderate_malnutrition')
@@ -274,6 +274,6 @@ final class NutritionalAssessmentApiTest extends TestCase
                 'filters' => [['field' => 'patient_id', 'value' => $fx['patient']->id]],
             ])
             ->assertOk()
-            ->assertJsonPath('data.0.age_label', '2 año(s), 2 mes(es) y 15 día(s)');
+            ->assertJsonPath('data.0.age_label', '2 años 2 meses 15 días');
     }
 }

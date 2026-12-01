@@ -22,7 +22,7 @@ const ASSESSMENT = {
   screening_id: null,
   measured_on: '2025-01-10',
   age_months: 24,
-  age_label: '2 año(s), 0 mes(es) y 3 día(s)',
+  age_label: '2 años 3 días',
   weight_grams: 9700,
   height_mm: 810,
   notes: null,
@@ -53,7 +53,7 @@ describe('nutrition components', () => {
     expect(screen.getByText('Talla baja')).toBeInTheDocument()
     expect(screen.getByText('9.70 kg')).toBeInTheDocument()
     expect(screen.getByText('81.0 cm')).toBeInTheDocument()
-    expect(screen.getByText('2 año(s), 0 mes(es) y 3 día(s)')).toBeInTheDocument()
+    expect(screen.getByText('2 años 3 días')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Registrar medición/ })).toBeInTheDocument()
 
     const [url, body] = vi.mocked(apiClient.post).mock.calls[0]

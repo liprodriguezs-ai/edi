@@ -50,7 +50,7 @@ describe('PatientRecordNav', () => {
     renderNav('/patient/p-1')
 
     expect(screen.getByText('María Fernanda López Ruiz')).toBeInTheDocument()
-    expect(screen.getByText('14 meses 25 días · Femenino')).toBeInTheDocument()
+    expect(screen.getByText('1 año 2 meses 19 días · Femenino')).toBeInTheDocument()
     expect(screen.getByText('ML')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Volver a pacientes' })).toHaveAttribute('href', '/patient')
     expect(screen.getByRole('link', { name: 'Estado nutricional' })).toHaveAttribute(

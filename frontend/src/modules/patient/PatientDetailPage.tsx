@@ -44,8 +44,8 @@ import { SameDayScreeningDialog } from '@/modules/screening/components/SameDaySc
 import { ChosenGroupStep } from '@/modules/screening/components/ChosenGroupStep'
 import { useMultiplePermissions, usePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
-import { formatAgeDays } from '@/shared/utils/ageFormat'
-import { civilDaysBetween, tenantToday } from '@/shared/utils/tenantTime'
+import { formatCivilAge } from '@/shared/utils/ageFormat'
+import { tenantToday } from '@/shared/utils/tenantTime'
 import { CalendarPlus, ClipboardCheck, Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
@@ -132,7 +132,7 @@ export function PatientDetailPage() {
 
   const lastScreening = lastScoredScreening(screenings.data ?? [])
   const openScreening = latestOpenScreening(screenings.data ?? [])
-  const ageDays = civilDaysBetween(patient.birth_date, tenantToday(timeZone))
+  const ageLabel = formatCivilAge(patient.birth_date, tenantToday(timeZone))
 
   const sectionContent: Record<RecordSection, () => ReactNode> = {
     resumen: () => (
@@ -164,6 +164,7 @@ export function PatientDetailPage() {
         ) : (
           <PatientScreeningsPanel
             screenings={screenings.data ?? []}
+            birthDate={patient.birth_date}
             isLoading={screenings.isLoading}
             onNew={() => void startTest('age')}
           />
@@ -203,7 +204,7 @@ export function PatientDetailPage() {
         title={recordSectionLabel(section)}
         description={
           <>
-            {patientFullName(patient)} · {formatAgeDays(ageDays)}
+            {patientFullName(patient)} · {ageLabel}
           </>
         }
         meta={

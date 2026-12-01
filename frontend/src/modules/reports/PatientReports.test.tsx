@@ -50,7 +50,7 @@ const ROW: IEdiConcentrateRow = {
   curp: 'PELA200101MDFRPN09',
   record_number: 1,
   birth_date: '2024-09-01',
-  age_label: '2 año(s), 1 mes(es) y 20 día(s)',
+  age_label: '2 años 1 mes 20 días',
   age_months: 25,
   health_center_name: 'Centro Norte',
   caregiver_name: 'Rosa Luna Paz',

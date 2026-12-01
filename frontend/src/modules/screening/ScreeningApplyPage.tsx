@@ -25,7 +25,7 @@ import { screeningStepIndex, type CaptureView } from '@/modules/screening/utils/
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { useWarnBeforeUnload } from '@/shared/hooks/useWarnBeforeUnload'
-import { formatAgeDays } from '@/shared/utils/ageFormat'
+import { screeningAgeLabels } from '@/modules/screening/utils/screeningAge'
 import { Skeleton } from 'boneyard-js/react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -155,6 +155,7 @@ export function ScreeningApplyPage() {
   const isResultPhase = draft.scorePhase === 'result'
   const isScoring = draft.scorePhase === 'scoring'
   const statusKey = screening.screening_status?.key
+  const ages = screeningAgeLabels(screening, screening.patient?.birth_date)
   const step = screeningStepIndex(statusKey, view)
   const detailPath = `/screening/${screening.id}`
 
@@ -180,13 +181,13 @@ export function ScreeningApplyPage() {
             <span className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5'>
               <span>Edad</span>
               <span className='font-medium text-foreground'>
-                {formatAgeDays(screening.chronological_age_days)}
+                {ages.chronological ?? '—'}
               </span>
-              {screening.corrected_age_days != null && (
+              {ages.corrected != null && (
                 <>
                   <span>· corregida</span>
                   <span className='font-medium text-foreground'>
-                    {formatAgeDays(screening.corrected_age_days)}
+                    {ages.corrected}
                   </span>
                 </>
               )}

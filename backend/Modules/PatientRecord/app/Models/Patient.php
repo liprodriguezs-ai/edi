@@ -2,7 +2,6 @@
 
 namespace Modules\PatientRecord\Models;
 
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\PatientRecord\Database\Factories\PatientFactory;
 use Modules\PatientRecord\Services\PatientRecordNumberService;
+use Modules\PatientRecord\Support\AgeLabel;
 use QCH\Core\Models\BaseModel;
 use QCH\Core\Models\GlobalObserver;
 use QCH\Core\Support\TenantTime;
@@ -98,16 +98,7 @@ class Patient extends BaseModel
                 return null;
             }
 
-            $age = CarbonImmutable::parse($this->birth_date->format('Y-m-d'))
-                ->diff(CarbonImmutable::parse(TenantTime::today()));
-
-            $parts = array_filter([
-                $age->y > 0 ? $age->y.' '.($age->y === 1 ? 'año' : 'años') : null,
-                $age->m > 0 ? $age->m.' '.($age->m === 1 ? 'mes' : 'meses') : null,
-                $age->d > 0 ? $age->d.' '.($age->d === 1 ? 'día' : 'días') : null,
-            ]);
-
-            return $parts === [] ? '0 días' : implode(' ', $parts);
+            return AgeLabel::between($this->birth_date->format('Y-m-d'), TenantTime::today());
         });
     }
 

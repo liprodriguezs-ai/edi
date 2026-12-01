@@ -20,8 +20,8 @@ import { patientFullName, type IPatient } from '@/modules/patient/schema'
 import { useCloseMobileSidebar } from '@/shared/hooks/useCloseMobileSidebar'
 import { useMultiplePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
-import { formatAgeDays } from '@/shared/utils/ageFormat'
-import { civilDaysBetween, tenantToday } from '@/shared/utils/tenantTime'
+import { formatCivilAge } from '@/shared/utils/ageFormat'
+import { tenantToday } from '@/shared/utils/tenantTime'
 
 const NAV_PERMISSIONS = {
   'read.screening': 'read.screening',
@@ -38,7 +38,7 @@ function initials(patient: IPatient): string {
 /** Name on top (next to the initials), age and sex on their own line below. */
 function PatientCard({ patient }: { patient: IPatient }) {
   const timeZone = useTenantTimeZone()
-  const age = formatAgeDays(civilDaysBetween(patient.birth_date, tenantToday(timeZone)))
+  const age = formatCivilAge(patient.birth_date, tenantToday(timeZone))
   const details = [age, patient.sex?.name].filter(Boolean).join(' · ')
 
   return (

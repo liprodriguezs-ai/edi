@@ -11,7 +11,7 @@ import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { InlineEmpty } from '@/shared/components/molecules/InlineEmpty'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
 import { Panel } from '@/shared/components/molecules/Panel'
-import { formatAgeDays } from '@/shared/utils/ageFormat'
+import { screeningAgeLabels } from '@/modules/screening/utils/screeningAge'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { ClipboardCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -19,6 +19,8 @@ import { practitionerName } from '@/shared/utils/practitionerName'
 
 interface PatientScreeningsPanelProps {
   screenings: IScreening[]
+  /** The patient's birth date: each test's age is worded from it and the visit date. */
+  birthDate: string
   isLoading: boolean
   onNew: () => void
 }
@@ -35,6 +37,7 @@ function newestFirst(a: IScreening, b: IScreening): number {
  */
 export function PatientScreeningsPanel({
   screenings,
+  birthDate,
   isLoading,
   onNew,
 }: PatientScreeningsPanelProps) {
@@ -73,7 +76,7 @@ export function PatientScreeningsPanel({
                   </p>
                 </div>
                 <div className='min-w-36 basis-36 text-sm'>
-                  <p>{formatAgeDays(item.chronological_age_days)}</p>
+                  <p>{screeningAgeLabels(item, birthDate).chronological ?? '—'}</p>
                   <p className='text-muted-foreground'>{item.applied_age_group?.name ?? '—'}</p>
                 </div>
                 <StatusPill tone={screeningStatusTone(statusKey)}>
