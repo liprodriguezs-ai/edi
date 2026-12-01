@@ -96,6 +96,9 @@ día(s)". Depende de C1. *Recomiendo*: una sola función en toda la app.
 
 **D10. "Registrar sin cita" no permite crear al paciente** si no existe ("Sin resultados").
 Es lo normal en una primera consulta. *Recomiendo*: botón "Nuevo paciente" en el desplegable.
+*Resuelto (2026-12-01)*: debajo del buscador de paciente (en "Registrar sin cita" y en
+"Agendar cita") hay un enlace "¿No aparece? Nuevo paciente". Abre el alta de paciente y, al
+guardar, el paciente queda seleccionado. Sólo lo ve quien puede crear pacientes.
 
 **D11. "Talla al nacer (mm)".** En consulta se mide en centímetros. *Recomiendo*: capturar en
 cm y guardar en mm (como ya se hace con peso/talla de la prueba).

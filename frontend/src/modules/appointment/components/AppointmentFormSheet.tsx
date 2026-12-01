@@ -16,6 +16,7 @@ import {
   type IAppointment,
 } from '@/modules/appointment/schema'
 import { AppointmentResource } from '@/modules/appointment/services/AppointmentResource'
+import { PatientFormSheet } from '@/modules/patient/components/PatientFormSheet'
 import { patientFullName, type IPatient } from '@/modules/patient/schema'
 import { PatientResource } from '@/modules/patient/services/PatientResource'
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
@@ -24,12 +25,13 @@ import { Modal } from '@/shared/components/Modal'
 import { RequiredFieldsLegend } from '@/shared/components/RequiredFieldsLegend'
 import { SearchSelect } from '@/shared/components/SearchSelect'
 import { CatalogType, useCatalogs, type ICatalogItem } from '@/shared/hooks/useCatalogs'
+import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import { toast } from '@/shared/hooks/useToast'
 import { tenantDateTimeLocalToUtc } from '@/shared/utils/tenantTime'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { Info } from 'lucide-react'
+import { Info, UserPlus } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { practitionerName } from '@/shared/utils/practitionerName'
@@ -85,6 +87,10 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   const [pickedPatient, setPickedPatient] = useState<IPatient | null>(
     (prefill?.patient as IPatient | undefined) ?? null
   )
+
+  // QA 2026-10-25 D10: a first visit has no patient to find yet.
+  const canCreatePatient = usePermissions('create.patient')
+  const [isCreatingPatient, setIsCreatingPatient] = useState(false)
 
   const searchPatients = useCallback(async (term: string) => {
     const patients = await PatientResource.searchByTerm(term)
@@ -187,6 +193,12 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
     }
   })
 
+  const selectNewPatient = (patient: IPatient) => {
+    searchedPatients.current.set(patient.id, patient)
+    setPickedPatient(patient)
+    setValue('patient_id', patient.id, { shouldValidate: true })
+  }
+
   const submitLabel = isWalkIn ? 'Registrar llegada' : 'Agendar'
 
   return (
@@ -262,6 +274,19 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
                 )}
               />
               <FieldError>{errors.patient_id?.message}</FieldError>
+              {canCreatePatient && !prefill?.patient && (
+                <Button
+                  type='button'
+                  variant='link'
+                  size='sm'
+                  className='h-auto justify-start p-0'
+                  onClick={() => setIsCreatingPatient(true)}
+                  disabled={isSaving}
+                >
+                  <UserPlus aria-hidden />
+                  ¿No aparece? Nuevo paciente
+                </Button>
+              )}
             </Field>
 
             <Field className='col-span-12 @md:col-span-6'>
@@ -367,6 +392,11 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
           </FieldGrid>
         </FieldGroup>
       </form>
+      <PatientFormSheet
+        isOpen={isCreatingPatient}
+        onClose={() => setIsCreatingPatient(false)}
+        onSaved={selectNewPatient}
+      />
     </Modal>
   )
 }
