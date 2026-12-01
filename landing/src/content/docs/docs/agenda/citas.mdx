@@ -15,12 +15,12 @@ Está en el menú, en **Agenda**.
 
 ## Quién puede usarlo
 
-| Para | Administrador | Recepción |
-|---|---|---|
-| Ver la agenda y la opción **Citas** del expediente | Sí | Sí |
-| Agendar y **Registrar sin cita** | Sí | Sí |
-| Confirmar, **Llegó**, reprogramar, cancelar, **No asistió**, **Cerrar día** | Sí | Sí |
-| **Iniciar atención** / **Atender** | Sí | No |
+| Para | Administrador | Profesional de salud | Recepción |
+|---|---|---|---|
+| Ver la agenda y la opción **Citas** del expediente | Sí | Sí | Sí |
+| Agendar y **Registrar sin cita** | Sí | Sí | Sí |
+| Confirmar, **Llegó**, reprogramar, cancelar, **No asistió**, **Cerrar día** | Sí | Sí | Sí |
+| **Iniciar atención** / **Atender** | Sí | Sí | No |
 
 **Iniciar atención** crea la visita, por eso además de editar citas pide poder
 crear visitas.
@@ -28,9 +28,24 @@ crear visitas.
 **Recepción** es el rol de la recepción del centro: lleva la agenda y da de alta
 y edita pacientes y cuidadores, pero no inicia la atención, no aplica
 [Pruebas EDI](/docs/expediente/prueba-edi/), no puede borrar registros y sólo
-consulta los antecedentes perinatales (los captura el personal clínico). El
-administrador de la organización asigna este rol en **Usuarios**. Al iniciar
-sesión, Recepción entra directo a la **Agenda**.
+consulta los antecedentes perinatales (los captura el personal clínico).
+
+**Profesional de salud** es el rol de la enfermera o el médico que atiende: lleva
+la agenda, inicia la atención, aplica y cierra la
+[Prueba EDI](/docs/expediente/prueba-edi/) y captura el expediente clínico del
+paciente. No administra la organización (usuarios, suscripción, configuración
+del centro, profesionales) y no puede borrar registros.
+
+El administrador de la organización asigna estos roles en **Usuarios**. Al
+iniciar sesión, Profesional de salud y Recepción entran directo a la **Agenda**.
+El administrador entra al **Dashboard**.
+
+Un usuario con el rol Profesional de salud no aparece como profesional por el
+rol: el administrador además le da de alta su perfil en **Profesionales de
+Salud** con **Nuevo profesional**, eligiendo su usuario. Sin ese perfil no tiene
+columna en la agenda y, al empezar una Prueba EDI sin visita del día, EDI le
+pide elegir quién la aplica (ver
+[Empezar una Prueba EDI](/docs/expediente/paciente/#empezar-una-prueba-edi)).
 
 ## Antes de empezar
 
