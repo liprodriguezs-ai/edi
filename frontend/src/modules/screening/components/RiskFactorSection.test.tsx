@@ -29,4 +29,20 @@ describe('RiskFactorSection', () => {
     expect(screen.getByLabelText('Respuesta derivada: No')).toBeInTheDocument()
     expect(screen.getByText(/edad gestacional: 32 semanas/)).toBeInTheDocument()
   })
+
+  it('shows the record datum beside a manual factor without answering it', () => {
+    const manual = {
+      risk_factor_id: 'rf-prenatal',
+      code: 'FRB1',
+      question: 'Asistencia a dos o menos consultas prenatales.',
+      locked: false,
+      locked_reason: null,
+      record_hint: { source_field: 'prenatal_visit_count', value: 1 },
+    } satisfies IBankRiskFactor
+    render(<RiskFactorSection riskFactors={[manual]} answers={{}} onChange={vi.fn()} />)
+
+    expect(screen.getByText('Expediente: 1 consulta prenatal')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Sí' })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
+  })
 })

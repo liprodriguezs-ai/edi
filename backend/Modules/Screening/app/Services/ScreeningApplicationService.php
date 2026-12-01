@@ -31,6 +31,17 @@ use Modules\Screening\Support\PerinatalPlausibilityFilter;
  */
 final class ScreeningApplicationService
 {
+    /**
+     * Official risk-factor code => birth_record field shown as a hint beside
+     * it (see recordHint). The codes are the same in every instrument version.
+     */
+    private const RISK_FACTOR_RECORD_FIELDS = [
+        'FRB1' => 'prenatal_visit_count',
+        'FRB2' => 'had_pregnancy_complication',
+        'FRB5' => 'had_delivery_complication',
+        'FRB6' => 'nicu_days',
+    ];
+
     public function __construct(
         private readonly RuleSetProvider $ruleSetProvider,
         private readonly AgeResolver $ageResolver = new AgeResolver,
@@ -303,8 +314,26 @@ final class ScreeningApplicationService
                 'question' => $factor->question,
                 'locked' => $locked,
                 'locked_reason' => $reason,
+                'record_hint' => $locked ? null : self::recordHint($factor, $birthRecord),
             ];
         })->values()->all();
+    }
+
+    /**
+     * The perinatal datum related to a manually answered risk factor, shown
+     * next to the question so the evaluator answers it quickly. A display aid
+     * only: it never answers the factor (QA 2026-10-25 C4 -- the legacy system
+     * derived just the gestational age; the record's fields are broader or
+     * narrower than the official questions, so they are not derived).
+     *
+     * @return array{source_field: string, value: int|bool}|null
+     */
+    private static function recordHint(RiskFactor $factor, ?BirthRecord $birthRecord): ?array
+    {
+        $sourceField = self::RISK_FACTOR_RECORD_FIELDS[$factor->code] ?? null;
+        $value = $sourceField === null ? null : $birthRecord?->{$sourceField};
+
+        return $value === null ? null : ['source_field' => $sourceField, 'value' => $value];
     }
 
     /**

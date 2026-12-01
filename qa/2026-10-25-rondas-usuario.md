@@ -152,7 +152,9 @@ conservan su clasificación.
 prenatales y UCIN ya están en antecedentes; su derivación sería directa (≤2 consultas;
 UCIN ≥4 días).
 *Decidido (2026-12-01)*: sin cambio. El sistema anterior sólo marcaba solo el FRB3
-(gestación); los demás se contestaban a mano. No se agrega más derivación.
+(gestación); los demás se contestaban a mano. No se agrega más derivación. Sí se muestra
+el dato del expediente debajo de la pregunta, sólo como referencia ("Expediente: 1 consulta
+prenatal").
 
 **C5. Límite superior 2159 días** (ver C1): "5 años 11 meses" de calendario llega a ~2190.
 

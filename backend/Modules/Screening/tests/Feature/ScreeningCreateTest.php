@@ -226,6 +226,36 @@ final class ScreeningCreateTest extends TestCase
         ], $presentByKey);
     }
 
+    /**
+     * QA 2026-10-25 C4: the manual risk factors carry the related perinatal
+     * datum as a hint; they stay unanswered.
+     */
+    public function test_item_bank_shows_the_record_datum_beside_the_manual_risk_factors(): void
+    {
+        $this->seedPlatformRegistry();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(193, [
+            'prenatal_visit_count' => 1,
+            'had_pregnancy_complication' => false,
+            'had_delivery_complication' => null,
+            'nicu_days' => 5,
+        ]));
+
+        $factors = collect($this->tenantRequest($token, $tenant)
+            ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
+            ->assertCreated()
+            ->json('item_bank.risk_factors'))->keyBy('code');
+
+        $this->assertSame(['source_field' => 'prenatal_visit_count', 'value' => 1], $factors['FRB1']['record_hint']);
+        $this->assertSame(['source_field' => 'had_pregnancy_complication', 'value' => false], $factors['FRB2']['record_hint']);
+        $this->assertNull($factors['FRB5']['record_hint']);
+        $this->assertSame(['source_field' => 'nicu_days', 'value' => 5], $factors['FRB6']['record_hint']);
+        $this->assertFalse($factors['FRB1']['locked']);
+    }
+
     public function test_item_bank_flags_head_circumference_locked_when_known(): void
     {
         $this->seedPlatformRegistry();

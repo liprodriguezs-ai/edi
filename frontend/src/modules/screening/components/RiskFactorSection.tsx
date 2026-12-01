@@ -4,6 +4,7 @@ import { RISK_FACTORS_ANCHOR } from '@/modules/screening/utils/captureOverview'
 import { lockedReasonCopy } from '@/modules/screening/utils/lockedReasonCopy'
 import { Lock } from 'lucide-react'
 import { SectionLabel } from '@/shared/components/atoms/SectionLabel'
+import { recordHintCopy } from '@/modules/screening/utils/recordHintCopy'
 
 interface RiskFactorSectionProps {
   riskFactors: IBankRiskFactor[]
@@ -33,6 +34,7 @@ export function RiskFactorSection({ riskFactors, answers, onChange }: RiskFactor
             ? (factor.locked_reason?.is_present ?? undefined)
             : answers[factor.risk_factor_id]
           const current = answer === undefined ? undefined : answer ? 'yes' : 'no'
+          const hint = factor.locked ? null : recordHintCopy(factor.record_hint)
           return (
             <div key={factor.risk_factor_id} className="px-4 py-3">
               <div className="flex items-center justify-between gap-4">
@@ -41,6 +43,7 @@ export function RiskFactorSection({ riskFactors, answers, onChange }: RiskFactor
                   {factor.locked && (
                     <p className="mt-1 text-xs text-muted-foreground">{lockedReasonCopy(factor.locked_reason)}</p>
                   )}
+                  {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
                 </div>
 
                 {factor.locked ? (

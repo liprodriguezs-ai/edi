@@ -115,6 +115,13 @@ export interface IBankRiskFactor {
   question: string
   locked: boolean
   locked_reason: ILockedReason | null
+  /** Dato de Antecedentes perinatales relacionado, sólo como referencia (no contesta el factor). */
+  record_hint?: IRecordHint | null
+}
+
+export interface IRecordHint {
+  source_field: string
+  value: number | boolean
 }
 
 export interface IScreeningItemBank {
