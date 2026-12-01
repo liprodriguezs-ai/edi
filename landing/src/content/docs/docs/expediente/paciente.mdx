@@ -46,7 +46,7 @@ Se cierra solo al elegir una opción.
 | | **Antecedentes perinatales** | Los datos del nacimiento del paciente. |
 | **Evaluaciones** | **Prueba EDI** | Todas las pruebas del paciente, de la más reciente a la más antigua. Ver [Las Pruebas EDI del paciente](#las-pruebas-edi-del-paciente). |
 | | **Prueba EDI a elección** | Muestra el panel **Prueba EDI a elección**, donde eliges el grupo antes de capturar. Ver [Empezar una Prueba EDI](#empezar-una-prueba-edi). |
-| | **Estado nutricional** | Las mediciones del paciente. |
+| | **Estado nutricional** | Las mediciones del paciente. Ver [El estado nutricional](#el-estado-nutricional). |
 | **Atención** | **Citas** | La próxima cita sugerida y las citas del paciente. Ver [Desde el expediente del paciente](/docs/agenda/citas/#desde-el-expediente-del-paciente). |
 | | **Seguimientos** | Los seguimientos del paciente. Ver [Los seguimientos del paciente](#los-seguimientos-del-paciente). |
 | | **Visitas** | Las visitas con su folio, fecha y profesional, y el botón **Nueva visita**. |
@@ -67,6 +67,30 @@ A la derecha están los botones, en cualquier opción del menú:
 - **Agendar cita**: abre el formulario de cita con el paciente ya elegido. Ver
   [Agendar una cita](/docs/agenda/citas/#agendar-una-cita).
 - **Nueva Prueba EDI**: ver [Empezar una Prueba EDI](#empezar-una-prueba-edi).
+
+## El estado nutricional
+
+En la opción **Estado nutricional** del menú está el historial de mediciones
+del paciente, con su **Peso para la talla (P/T)**, **Peso para la edad (P/E)** y
+**Talla para la edad (T/E)**. EDI calcula esos tres estados con la edad del
+paciente el día de la medición. Agrega una con **Registrar medición**.
+
+Si el paciente es menor de 2 años y nació antes de las 37 semanas de gestación,
+EDI lo evalúa con su **edad corregida por prematurez**, la misma regla que usa la
+Prueba EDI. Las semanas salen de **Edad gestacional (semanas)** en
+**Antecedentes perinatales**; si ese dato falta, EDI usa la edad cronológica.
+Verás las dos edades:
+
+- Al registrar la medición: *Edad a la medición: 6 meses 10 días (corregida: 4
+  meses 15 días). Se evalúa con la edad corregida por prematurez.*
+- En el historial, debajo de la edad: *Corregida: 4 meses 15 días*.
+- En el estado nutricional de una Prueba EDI, junto al peso y la talla: *6 meses
+  10 días (corregida: 4 meses 15 días)*.
+
+<Aside type="note">
+Las mediciones guardadas antes de que EDI aplicara la edad corregida conservan
+la clasificación con la que se registraron.
+</Aside>
 
 ## Los seguimientos del paciente
 
