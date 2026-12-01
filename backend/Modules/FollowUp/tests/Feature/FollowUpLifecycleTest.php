@@ -32,7 +32,7 @@ final class FollowUpLifecycleTest extends TestCase
     private function completedRedFollowUp(string $token, $tenant): array
     {
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $followUpId = $this->inTenant($tenant, fn () => FollowUp::where('screening_id', $screeningId)
@@ -89,7 +89,7 @@ final class FollowUpLifecycleTest extends TestCase
         $token = $this->administratorToken($tenant);
 
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $followUpId = $this->inTenant($tenant, fn () => FollowUp::where('screening_id', $screeningId)
@@ -171,7 +171,7 @@ final class FollowUpLifecycleTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $draftId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
             ->assertCreated()

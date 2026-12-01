@@ -38,7 +38,7 @@ final class TenantIsolationTest extends TestCase
         $tokenA = $this->administratorToken($tenantA);
         $tokenB = $this->administratorToken($tenantB);
 
-        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
+        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(600));
         $screeningA = $this->tenantRequest($tokenA, $tenantA)
             ->postJson('/api/screening', ['visit_id' => $fxA['visit']->id])
             ->assertCreated()
@@ -64,7 +64,7 @@ final class TenantIsolationTest extends TestCase
         $this->seedTenant($tenantB);
         $tokenA = $this->administratorToken($tenantA);
 
-        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(570));
+        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(600));
 
         $this->tenantRequest($tokenA, $tenantA)
             ->postJson('/api/screening', ['visit_id' => $fxB['visit']->id])

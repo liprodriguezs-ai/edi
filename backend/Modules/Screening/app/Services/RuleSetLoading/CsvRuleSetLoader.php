@@ -98,6 +98,8 @@ final class CsvRuleSetLoader
                 maxAgeDays: self::nullableInt($row['max_age_days']),
                 alternateGroupCode: $row['alternate_group_code'] !== '' ? $row['alternate_group_code'] : null,
                 legacyId: self::nullableInt($row['legacy_id']),
+                minAgeMonths: self::nullableInt($row['min_age_months']),
+                maxAgeMonths: self::nullableInt($row['max_age_months']),
             );
         }
 

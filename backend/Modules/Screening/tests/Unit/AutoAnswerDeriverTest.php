@@ -138,7 +138,7 @@ final class AutoAnswerDeriverTest extends TestCase
         );
 
         // chronological age 30 days -> age_months = intdiv(30, 30) = 1.
-        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 30);
+        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 1);
 
         $this->assertNotNull($result['head_circumference_answer']);
         $this->assertSame('NO', $result['head_circumference_answer']->selectedLabel);
@@ -159,7 +159,7 @@ final class AutoAnswerDeriverTest extends TestCase
             headCircumferenceMm: 400, // above the [355,390] band
         );
 
-        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 30);
+        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 1);
 
         $this->assertSame('SI', $result['head_circumference_answer']->selectedLabel);
     }
@@ -172,8 +172,8 @@ final class AutoAnswerDeriverTest extends TestCase
             headCircumferenceMm: 360,
         );
 
-        // age_months = intdiv(1800, 30) = 60 -- no band defined for month 60.
-        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 1800);
+        // 60 completed months -- no band defined for month 60.
+        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 60);
 
         $this->assertNull($result['head_circumference_answer']);
         $missingFindings = array_values(array_filter(
@@ -187,7 +187,7 @@ final class AutoAnswerDeriverTest extends TestCase
     {
         $input = ScoringInput::forGroup(ageGroupCode: 'G1', sexKey: 'male', headCircumferenceMm: null);
 
-        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 30);
+        $result = $this->deriver->derive($input, $this->ruleSet(), 'G1', 1);
 
         $this->assertNull($result['head_circumference_answer']);
         $findings = array_values(array_filter(

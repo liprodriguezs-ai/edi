@@ -32,8 +32,6 @@ final class AutoAnswerDeriver
 
     private const MOTHER_AGE_THRESHOLD_YEARS = 16;
 
-    private const AGE_DAYS_PER_MONTH = 30;
-
     /**
      * @return array{
      *     risk_factor_answers: array<string, bool|null>,
@@ -46,7 +44,7 @@ final class AutoAnswerDeriver
         ScoringInput $input,
         RuleSet $ruleSet,
         string $appliedGroupCode,
-        ?int $chronologicalAgeDays,
+        ?int $chronologicalAgeMonths,
     ): array {
         $findings = [];
         $derivedAnswers = [];
@@ -81,7 +79,7 @@ final class AutoAnswerDeriver
             $input,
             $ruleSet,
             $appliedGroupCode,
-            $chronologicalAgeDays,
+            $chronologicalAgeMonths,
         );
 
         return [
@@ -141,7 +139,7 @@ final class AutoAnswerDeriver
         ScoringInput $input,
         RuleSet $ruleSet,
         string $appliedGroupCode,
-        ?int $chronologicalAgeDays,
+        ?int $chronologicalAgeMonths,
     ): array {
         $itemCode = $ruleSet->headCircumferenceItemCodeFor($appliedGroupCode);
         if ($itemCode === null) {
@@ -159,14 +157,15 @@ final class AutoAnswerDeriver
             return [null, [$finding], []];
         }
 
-        if ($chronologicalAgeDays === null || $input->sexKey === null) {
+        if ($chronologicalAgeMonths === null || $input->sexKey === null) {
             // No resolved age or sex to look a band up with (e.g. the
             // forGroup/replay path never carries a measurement anyway --
             // design D15). Nothing safe to derive.
             return [null, [], []];
         }
 
-        $ageMonths = intdiv($chronologicalAgeDays, self::AGE_DAYS_PER_MONTH);
+        // The percentile table is by completed month, like the age groups (C1).
+        $ageMonths = $chronologicalAgeMonths;
         $band = $ruleSet->headCircumferenceBand($input->sexKey, $ageMonths);
 
         if ($band === null) {

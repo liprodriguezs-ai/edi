@@ -33,7 +33,7 @@ final class NominalReportTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $response = $this->tenantRequest($token, $tenant)
@@ -50,8 +50,8 @@ final class NominalReportTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fxRed = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
-        $fxGreen = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxRed = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
+        $fxGreen = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fxRed['visit'], $this->g10RedAnswers($version));
         $this->applyAndComplete($token, $tenant, $fxGreen['visit'], $this->g10GreenAnswers($version));
 
@@ -72,7 +72,7 @@ final class NominalReportTest extends TestCase
         [$tenant, $adminToken] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($adminToken, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $indicatorOnlyToken = $this->tokenWithOnly($tenant, ['read.screening_indicator']);
@@ -92,9 +92,9 @@ final class NominalReportTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fxClosed = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
-        $fxOpen = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
-        $fxDeleted = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxClosed = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
+        $fxOpen = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
+        $fxDeleted = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $closedId = $this->applyAndComplete($token, $tenant, $fxClosed['visit'], $this->g10GreenAnswers($version));
         $this->applyAndScore($token, $tenant, $fxOpen['visit'], $this->g10RedAnswers($version));

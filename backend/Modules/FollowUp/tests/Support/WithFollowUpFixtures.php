@@ -21,7 +21,7 @@ use Tests\Support\WithTenantSetup;
  * FollowUp test fixtures (edi-followup-and-referral): reuses the Screening
  * module's fixtures for platform seeding + tenant setup, and adds
  * color-controlled answer sets that stay within the G10 group boundaries
- * (570-749 days) so a patient can accumulate several dated visits/screenings
+ * (19 to 24 completed months) so a patient can accumulate several dated visits/screenings
  * without leaving the group used by g10RedAnswers/g10GreenAnswers.
  */
 trait WithFollowUpFixtures

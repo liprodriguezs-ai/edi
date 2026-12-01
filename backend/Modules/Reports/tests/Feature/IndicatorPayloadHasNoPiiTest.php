@@ -38,7 +38,7 @@ final class IndicatorPayloadHasNoPiiTest extends TestCase
         $version = $this->defaultInstrumentVersion();
         $token = $this->tokenWithOnly($tenant, ['read.screening_indicator']);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $adminToken = $this->administratorToken($tenant);
         $this->applyAndComplete($adminToken, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 

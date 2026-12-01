@@ -218,6 +218,8 @@ final readonly class RuleSet
                 'is_alternate' => $g->isAlternate,
                 'min_age_days' => $g->minAgeDays,
                 'max_age_days' => $g->maxAgeDays,
+                'min_age_months' => $g->minAgeMonths,
+                'max_age_months' => $g->maxAgeMonths,
                 'alternate_group_code' => $g->alternateGroupCode,
             ], $ageGroups),
             'items' => array_map(fn (ScreeningItemDefinition $i) => [

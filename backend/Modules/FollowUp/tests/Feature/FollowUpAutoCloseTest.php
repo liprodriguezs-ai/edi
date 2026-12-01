@@ -36,7 +36,7 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
 
         $reassessmentId = $this->inTenant($tenant, fn () => FollowUp::where('patient_id', $fx['patient']->id)
@@ -62,7 +62,7 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $originVisit = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['patient'], now()->addDays(40)->toDateString()));
         $this->applyAndComplete($token, $tenant, $originVisit, $this->g10YellowAnswers($version));
 
@@ -89,7 +89,7 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $referralId = $this->inTenant($tenant, fn () => FollowUp::where('patient_id', $fx['patient']->id)
@@ -114,13 +114,13 @@ final class FollowUpAutoCloseTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fxA = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxA = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fxA['visit'], $this->g10YellowAnswers($version));
         $reassessmentAId = $this->inTenant($tenant, fn () => FollowUp::where('patient_id', $fxA['patient']->id)->firstOrFail()->id);
 
         // Patient B: completing a screening for a DIFFERENT patient must never
         // touch patient A's open reassessment.
-        $fxB = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxB = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fxB['visit'], $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () use ($reassessmentAId): void {

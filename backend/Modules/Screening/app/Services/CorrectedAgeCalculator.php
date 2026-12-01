@@ -7,8 +7,8 @@ namespace Modules\Screening\Services;
 use DateTimeImmutable;
 use Modules\Instrument\Models\AgeGroup;
 use Modules\Instrument\Models\InstrumentVersion;
+use Modules\Screening\Services\Scoring\AgeGroupResolver;
 use Modules\Screening\Services\Scoring\AgeResolver;
-use Modules\Screening\Services\Scoring\Values\AgeGroupDefinition;
 use Modules\Screening\Services\Scoring\Values\RuleSet;
 
 /**
@@ -23,15 +23,13 @@ final class CorrectedAgeCalculator
 
     public const REASON_OVER_TWO_YEARS = 'over_two_years';
 
-    /** Display convention of the EDI tables (and AutoAnswerDeriver): a month is 30 days. */
-    private const DAYS_PER_MONTH = 30;
-
-    /** The Prueba EDI starts at 1 month (Grupo 1), corrected age included. */
+    /** Legacy arithmetic: the Prueba EDI starts at 30 days (1 month of 30). */
     private const MIN_TEST_AGE_DAYS = 30;
 
     public function __construct(
         private readonly RuleSetProvider $ruleSetProvider,
         private readonly AgeResolver $ageResolver = new AgeResolver,
+        private readonly AgeGroupResolver $ageGroupResolver = new AgeGroupResolver,
     ) {}
 
     /**
@@ -56,15 +54,17 @@ final class CorrectedAgeCalculator
             ->firstOrFail();
         $ruleSet = $this->ruleSetProvider->for($version->key);
 
-        $ages = $this->ageResolver->resolveAges(
-            new DateTimeImmutable($birthDate),
-            new DateTimeImmutable($referenceDate),
-            $ruleSet->ageCalculationMode,
-            $gestationalWeeks,
-        );
+        $birth = new DateTimeImmutable($birthDate);
+        $reference = new DateTimeImmutable($referenceDate);
+        $mode = $ruleSet->ageCalculationMode;
+        $ages = $this->ageResolver->resolveAges($birth, $reference, $mode, $gestationalWeeks);
 
         $chronologicalDays = $ages['chronological_age_days'];
         $correctedDays = $ages['corrected_age_days'];
+        $chronological = ['days' => $chronologicalDays, ...$this->monthsAndDays($birth, $reference, $mode, 0)];
+        $corrected = $correctedDays === null
+            ? null
+            : ['days' => $correctedDays, ...$this->monthsAndDays($birth, $reference, $mode, $chronologicalDays - $correctedDays)];
 
         return [
             'birth_date' => $birthDate,
@@ -72,15 +72,30 @@ final class CorrectedAgeCalculator
             'gestational_weeks' => $gestationalWeeks,
             'applies' => $correctedDays !== null,
             'reason' => $correctedDays !== null ? null : $this->notApplicableReason($gestationalWeeks),
-            'chronological' => $this->breakdown($chronologicalDays),
-            'corrected' => $correctedDays !== null ? $this->breakdown($correctedDays) : null,
-            'chronological_age_group' => $this->groupFor($ruleSet, $version, $chronologicalDays),
-            'corrected_age_group' => $correctedDays !== null ? $this->groupFor($ruleSet, $version, $correctedDays) : null,
+            'chronological' => $chronological,
+            'corrected' => $corrected,
+            'chronological_age_group' => $this->groupFor($ruleSet, $version, $ages['chronological_age_months']),
+            'corrected_age_group' => $corrected !== null && $correctedDays >= 0
+                ? $this->groupFor($ruleSet, $version, (int) $ages['corrected_age_months'])
+                : null,
             // A corrected age under 1 month means the test waits: the date it can be applied.
-            'ready_from' => $correctedDays !== null && $correctedDays < self::MIN_TEST_AGE_DAYS
-                ? (new DateTimeImmutable($referenceDate))->modify('+'.(self::MIN_TEST_AGE_DAYS - $correctedDays).' days')->format('Y-m-d')
+            'ready_from' => $correctedDays !== null && $ages['corrected_age_months'] < 1
+                ? $this->readyFrom($birth, $reference, $mode, $chronologicalDays - $correctedDays, $correctedDays)
                 : null,
         ];
+    }
+
+    /**
+     * The day the corrected age turns 1 month: one calendar month after the
+     * corrected birth date, or 30 days of legacy arithmetic.
+     */
+    private function readyFrom(DateTimeImmutable $birth, DateTimeImmutable $reference, string $mode, int $offsetDays, int $correctedDays): string
+    {
+        if ($mode === AgeResolver::MODE_THIRTY_DAY_MONTH) {
+            return $reference->modify('+'.(self::MIN_TEST_AGE_DAYS - $correctedDays).' days')->format('Y-m-d');
+        }
+
+        return $birth->modify("+{$offsetDays} days")->modify('+1 month')->format('Y-m-d');
     }
 
     /**
@@ -98,32 +113,25 @@ final class CorrectedAgeCalculator
     }
 
     /**
-     * @return array{days: int, months: int, remaining_days: int}
+     * Completed months and the days after them, the same months that pick the
+     * age group (C1). A negative corrected age (still before the due date) has
+     * no months: 0 months and negative days.
+     *
+     * @return array{months: int, remaining_days: int}
      */
-    private function breakdown(int $days): array
+    private function monthsAndDays(DateTimeImmutable $birth, DateTimeImmutable $reference, string $mode, int $offsetDays): array
     {
-        // A negative corrected age (still before the due date) has no months:
-        // splitting it gave "-1 meses -22 días".
-        if ($days < 0) {
-            return ['days' => $days, 'months' => 0, 'remaining_days' => $days];
-        }
+        $breakdown = $this->ageResolver->breakdown($birth, $reference, $mode, $offsetDays);
 
-        return [
-            'days' => $days,
-            'months' => intdiv($days, self::DAYS_PER_MONTH),
-            'remaining_days' => $days % self::DAYS_PER_MONTH,
-        ];
+        return ['months' => $breakdown['months'], 'remaining_days' => $breakdown['days']];
     }
 
     /**
      * @return array<string, mixed>|null
      */
-    private function groupFor(RuleSet $ruleSet, InstrumentVersion $version, int $days): ?array
+    private function groupFor(RuleSet $ruleSet, InstrumentVersion $version, int $completedMonths): ?array
     {
-        $definition = array_find(
-            $ruleSet->officialGroups(),
-            fn (AgeGroupDefinition $group): bool => $group->containsDay($days),
-        );
+        $definition = $this->ageGroupResolver->officialGroupFor($ruleSet, $completedMonths);
 
         if ($definition === null) {
             return null;

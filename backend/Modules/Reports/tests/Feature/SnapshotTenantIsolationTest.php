@@ -35,8 +35,8 @@ final class SnapshotTenantIsolationTest extends TestCase
         [$tenantB, $tokenB] = $this->administeredTenant('Organization B');
         $version = $this->defaultInstrumentVersion();
 
-        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
-        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(570));
+        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(600));
+        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(600));
 
         $this->applyAndComplete($tokenA, $tenantA, $fxA['visit'], $this->g10RedAnswers($version));
         $this->applyAndComplete($tokenB, $tenantB, $fxB['visit'], $this->g10RedAnswers($version));
@@ -61,8 +61,8 @@ final class SnapshotTenantIsolationTest extends TestCase
         [$tenantB, $tokenB] = $this->administeredTenant('Organization B');
         $version = $this->defaultInstrumentVersion();
 
-        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
-        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(570));
+        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(600));
+        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(600));
 
         $this->applyAndComplete($tokenA, $tenantA, $fxA['visit'], $this->g10RedAnswers($version));
         $this->applyAndComplete($tokenB, $tenantB, $fxB['visit'], $this->g10GreenAnswers($version));

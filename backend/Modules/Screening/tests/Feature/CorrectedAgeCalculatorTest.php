@@ -69,7 +69,8 @@ final class CorrectedAgeCalculatorTest extends TestCase
         $response->assertJsonPath('data.chronological.remaining_days', 0);
         $response->assertJsonPath('data.corrected.days', 34);
         $response->assertJsonPath('data.corrected.months', 1);
-        $response->assertJsonPath('data.corrected.remaining_days', 4);
+        // Corrected birth date 2025-02-26: 1 calendar month (to 03-26) and 6 days (C1).
+        $response->assertJsonPath('data.corrected.remaining_days', 6);
         $response->assertJsonPath('data.chronological_age_group.code', 'G3');
         $response->assertJsonPath('data.corrected_age_group.code', 'G1');
     }
@@ -87,7 +88,8 @@ final class CorrectedAgeCalculatorTest extends TestCase
         $response->assertJsonPath('data.reason', null);
         $response->assertJsonPath('data.corrected.days', 3);
         $response->assertJsonPath('data.corrected_age_group', null);
-        $response->assertJsonPath('data.ready_from', '2025-03-14');
+        // Corrected birth date 2025-02-12: it turns 1 calendar month on 03-12 (C1).
+        $response->assertJsonPath('data.ready_from', '2025-03-12');
     }
 
     public function test_a_negative_corrected_age_is_not_split_into_negative_months(): void
@@ -102,7 +104,8 @@ final class CorrectedAgeCalculatorTest extends TestCase
         $response->assertJsonPath('data.corrected.days', -50);
         $response->assertJsonPath('data.corrected.months', 0);
         $response->assertJsonPath('data.corrected.remaining_days', -50);
-        $response->assertJsonPath('data.ready_from', '2025-04-11');
+        // Corrected birth date 2025-03-12: it turns 1 calendar month on 04-12 (C1).
+        $response->assertJsonPath('data.ready_from', '2025-04-12');
     }
 
     public function test_term_birth_does_not_apply(): void

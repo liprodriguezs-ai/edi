@@ -259,7 +259,7 @@ final class ChosenAgeGroupTest extends TestCase
     public function test_without_a_chosen_group_the_mode_is_age(): void
     {
         [$tenant, $token] = $this->adminTenant();
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

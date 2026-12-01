@@ -184,4 +184,75 @@ final class AgeResolverTest extends TestCase
 
         $this->assertLessThan(0, $ages['chronological_age_days']);
     }
+
+    /**
+     * QA 2026-10-25 C1: 4 years 11 months 15 days is 59 completed months
+     * (Grupo 14) although it is 1810 calendar days -- more than 59 x 30.
+     */
+    public function test_calendar_mode_counts_completed_calendar_months(): void
+    {
+        $ages = $this->resolver->resolveAges(
+            new DateTimeImmutable('2021-11-10'),
+            new DateTimeImmutable('2026-10-25'),
+            AgeResolver::MODE_CALENDAR,
+            null,
+        );
+
+        $this->assertSame(1810, $ages['chronological_age_days']);
+        $this->assertSame(59, $ages['chronological_age_months']);
+        $this->assertNull($ages['corrected_age_months']);
+    }
+
+    public function test_calendar_mode_seventy_one_months_and_a_half(): void
+    {
+        $ages = $this->resolver->resolveAges(
+            new DateTimeImmutable('2020-11-10'),
+            new DateTimeImmutable('2026-10-25'),
+            AgeResolver::MODE_CALENDAR,
+            null,
+        );
+
+        $this->assertSame(71, $ages['chronological_age_months']);
+    }
+
+    public function test_calendar_corrected_months_count_from_the_corrected_birth_date(): void
+    {
+        // 32 weeks: 8 weeks (56 days) of correction. Born 2026-04-15, the
+        // corrected birth date is 2026-06-10; on 2026-10-25 that is 4 months 15 days.
+        $ages = $this->resolver->resolveAges(
+            new DateTimeImmutable('2026-04-15'),
+            new DateTimeImmutable('2026-10-25'),
+            AgeResolver::MODE_CALENDAR,
+            32,
+        );
+
+        $this->assertSame(6, $ages['chronological_age_months']);
+        $this->assertSame(4, $ages['corrected_age_months']);
+        $this->assertSame(193 - 56, $ages['corrected_age_days']);
+    }
+
+    public function test_thirty_day_month_mode_months_are_days_over_thirty(): void
+    {
+        $ages = $this->resolver->resolveAges(
+            new DateTimeImmutable('2021-11-10'),
+            new DateTimeImmutable('2026-10-25'),
+            AgeResolver::MODE_THIRTY_DAY_MONTH,
+            null,
+        );
+
+        $this->assertSame(4 * 360 + 11 * 30 + 15, $ages['chronological_age_days']);
+        $this->assertSame(59, $ages['chronological_age_months']);
+    }
+
+    public function test_breakdown_before_the_reference_date_has_no_months(): void
+    {
+        $breakdown = $this->resolver->breakdown(
+            new DateTimeImmutable('2026-10-01'),
+            new DateTimeImmutable('2026-10-25'),
+            AgeResolver::MODE_CALENDAR,
+            40,
+        );
+
+        $this->assertSame(['months' => 0, 'days' => -16], $breakdown);
+    }
 }

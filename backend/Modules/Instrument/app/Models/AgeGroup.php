@@ -12,7 +12,8 @@ use QCH\Core\Models\GlobalObserver;
 
 /**
  * Age group of an instrument version (D4). Official groups (G1-G15) partition
- * 30-2159 days; alternates (G1A-G14A) are reached ONLY via
+ * 1-71 completed months (the engine chooses by min/max_age_months; the day
+ * columns are the legacy x30 conversion); alternates (G1A-G14A) are reached ONLY via
  * alternate_age_group_id, never by age lookup (D8).
  */
 #[ObservedBy([GlobalObserver::class])]

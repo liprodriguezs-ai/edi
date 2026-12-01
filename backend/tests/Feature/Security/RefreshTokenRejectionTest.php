@@ -52,7 +52,7 @@ final class RefreshTokenRejectionTest extends TestCase
         $adminToken = $admin->createToken('admin', $admin->getPermissionsViaRoles()->pluck('name')->toArray())->plainTextToken;
 
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $screeningId = $this->tenantRequest($adminToken, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

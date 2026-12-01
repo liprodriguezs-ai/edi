@@ -7,13 +7,13 @@ namespace Modules\Reports\Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\Appointment\Models\Appointment;
+use Modules\Nutrition\Database\Seeders\NutritionSeeder;
+use Modules\Nutrition\Models\NutritionalAssessment;
+use Modules\Nutrition\Models\NutritionalStatus;
 use Modules\PatientRecord\Models\BirthRecord;
 use Modules\PatientRecord\Models\Caregiver;
 use Modules\PatientRecord\Models\Patient;
 use Modules\PatientRecord\Models\PatientCaregiver;
-use Modules\Nutrition\Database\Seeders\NutritionSeeder;
-use Modules\Nutrition\Models\NutritionalAssessment;
-use Modules\Nutrition\Models\NutritionalStatus;
 use Modules\Reports\Tests\Support\WithReportsFixtures;
 use Modules\Screening\Models\Screening;
 use Modules\Screening\Models\ScreeningStatus;
@@ -205,9 +205,9 @@ final class PatientReportsTest extends TestCase
         [$tenantB, $tokenB] = $this->administeredTenant('Organization B');
         $version = $this->defaultInstrumentVersion();
 
-        $fxA1 = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
-        $fxA2 = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
-        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(570));
+        $fxA1 = $this->inTenant($tenantA, fn () => $this->makePatientVisit(600));
+        $fxA2 = $this->inTenant($tenantA, fn () => $this->makePatientVisit(600));
+        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($tokenA, $tenantA, $fxA1['visit'], $this->g10GreenAnswers($version));
         $this->applyAndComplete($tokenA, $tenantA, $fxA2['visit'], $this->g10GreenAnswers($version));
         $this->applyAndComplete($tokenB, $tenantB, $fxB['visit'], $this->g10GreenAnswers($version));
@@ -299,7 +299,7 @@ final class PatientReportsTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $first = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $first = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $first['visit'], $this->g10GreenAnswers($version));
 
         // Warm-up: the first request loads cached catalogs (permissions,
@@ -313,7 +313,7 @@ final class PatientReportsTest extends TestCase
         ];
 
         foreach (range(1, 3) as $ignored) {
-            $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+            $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
             $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
         }
 

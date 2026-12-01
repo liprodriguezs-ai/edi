@@ -41,12 +41,12 @@ final class SnapshotBuildTest extends TestCase
 
         // fxA1 seeds health center A; a second patient is added to the SAME
         // center so center A carries 2 screenings.
-        $fxA1 = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxA1 = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $centerA = $fxA1['healthCenter'];
         $fxA2 = $this->inTenant($tenant, function () use ($centerA) {
             $patient = Patient::factory()->create([
                 'health_center_id' => $centerA->id,
-                'birth_date' => now()->subDays(570)->startOfDay()->format('Y-m-d'),
+                'birth_date' => now()->subDays(600)->startOfDay()->format('Y-m-d'),
             ]);
 
             return ['patient' => $patient, 'visit' => $this->makeVisitFor($patient, now()->format('Y-m-d'))];
@@ -61,7 +61,7 @@ final class SnapshotBuildTest extends TestCase
         $fxB = $this->inTenant($tenant, function () use ($centerB) {
             $patient = Patient::factory()->create([
                 'health_center_id' => $centerB->id,
-                'birth_date' => now()->subDays(570)->startOfDay()->format('Y-m-d'),
+                'birth_date' => now()->subDays(600)->startOfDay()->format('Y-m-d'),
             ]);
             $visit = $this->makeVisitFor($patient, now()->format('Y-m-d'));
 
@@ -133,8 +133,8 @@ final class SnapshotBuildTest extends TestCase
 
         $julyDate = '2026-07-15';
 
-        $fxYellow = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(570, $julyDate));
-        $fxInvalidated = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(570, $julyDate));
+        $fxYellow = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(600, $julyDate));
+        $fxInvalidated = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(600, $julyDate));
 
         $yellowId = $this->applyAndComplete($token, $tenant, $fxYellow['visit'], $this->g10YellowAnswers($version));
         $invalidatedId = $this->applyAndComplete($token, $tenant, $fxInvalidated['visit'], $this->g10RedAnswers($version));
@@ -183,7 +183,7 @@ final class SnapshotBuildTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10GreenAnswers($version));
 
         $period = now()->format('Y-m');
@@ -225,9 +225,9 @@ final class SnapshotBuildTest extends TestCase
         [$tenant, $token] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fxClosed = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
-        $fxOpen = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
-        $fxDeleted = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxClosed = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
+        $fxOpen = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
+        $fxDeleted = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $this->applyAndComplete($token, $tenant, $fxClosed['visit'], $this->g10GreenAnswers($version));
         $this->applyAndScore($token, $tenant, $fxOpen['visit'], $this->g10RedAnswers($version));

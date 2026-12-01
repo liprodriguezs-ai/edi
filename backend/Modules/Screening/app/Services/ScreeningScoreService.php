@@ -271,7 +271,12 @@ final class ScreeningScoreService
         $gestationalAgeWeeks = PerinatalPlausibilityFilter::gestationalAgeWeeks($birthRecord?->gestational_age_weeks);
         $ages = $this->ageResolver->resolveAges($birthDate, $testDate, $ruleSet->ageCalculationMode, $gestationalAgeWeeks);
 
-        $groupResolution = $this->ageGroupResolver->resolveGroup($ruleSet, $ages['chronological_age_days'], $ages['corrected_age_days']);
+        $groupResolution = $this->ageGroupResolver->resolveGroup(
+            $ruleSet,
+            $ages['chronological_age_months'],
+            $ages['corrected_age_months'],
+            $ages['corrected_age_days'],
+        );
 
         if ($groupResolution['applied_group_code'] !== $appliedGroupCode) {
             throw new \RuntimeException(

@@ -48,12 +48,22 @@ cliente.
 
 ### Edad
 
-La edad cronológica determina el grupo. La **edad corregida** se calcula siempre que el
-paciente tenga menos de 2 años y haya nacido con menos de 37 semanas, sin edad mínima:
-`días − (40 − SDG) × 7` (Manual EDI 2021, p. 9 y 12; instructivo DGIS, p. 3). Si la edad
-corregida cae en otro grupo, se aplica ese y se registra el hallazgo. Si la edad
-corregida es menor a 30 días, la prueba todavía no aplica: se aplica cuando cumpla 1 mes
-corregido ("Prueba 1, un mes de edad -corregida-", DGIS).
+La edad cronológica determina el grupo, en **meses cumplidos de calendario**: los grupos
+oficiales están escritos en meses ("49 a 59 meses"), así que 4 años 11 meses 15 días es
+Grupo 14 aunque pase de 59 × 30 días. Las columnas `min/max_age_days` son la conversión
+×30 del sistema anterior; el motor elige por `min/max_age_months` (QA 2026-10-25, C1).
+En la versión `edi-legacy-2013` (edad en meses de 30 días) eso da exactamente lo mismo que
+sus rangos en días, así que la paridad con el sistema anterior no cambia.
+
+La **edad corregida** se calcula siempre que el paciente tenga menos de 2 años y haya
+nacido con menos de 37 semanas, sin edad mínima: fecha de nacimiento + (40 − SDG) × 7
+días, y desde ahí los meses cumplidos (Manual EDI 2021, p. 9 y 12; instructivo DGIS,
+p. 3). Si la edad corregida cae en otro grupo, se aplica ese y se registra el hallazgo.
+Si la edad corregida es menor a 1 mes, la prueba todavía no aplica: se aplica cuando
+cumpla 1 mes corregido ("Prueba 1, un mes de edad -corregida-", DGIS).
+
+La edad se muestra igual en toda la app: años, meses y días de calendario, sin unidades
+en cero ("4 años 11 meses 15 días"). Backend `AgeLabel`, frontend `formatCivilAge`.
 
 > El sistema anterior sólo corregía con más de 59 días de edad cronológica. Ninguna fuente
 > oficial tiene esa regla; se quitó el 2026-10-21.

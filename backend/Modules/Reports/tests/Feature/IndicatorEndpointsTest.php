@@ -34,14 +34,14 @@ final class IndicatorEndpointsTest extends TestCase
         $version = $this->defaultInstrumentVersion();
 
         $julyDate = '2026-07-15';
-        $fxJuly = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(570, $julyDate));
+        $fxJuly = $this->inTenant($tenant, fn () => $this->makePatientVisitAt(600, $julyDate));
         $this->applyAndComplete($token, $tenant, $fxJuly['visit'], $this->g10RedAnswers($version));
 
         $this->inTenant($tenant, function () {
             app(IndicatorSnapshotService::class)->buildPeriod('2026-07');
         });
 
-        $fxNow = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxNow = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fxNow['visit'], $this->g10GreenAnswers($version));
 
         $currentPeriod = now()->format('Y-m');
@@ -79,7 +79,7 @@ final class IndicatorEndpointsTest extends TestCase
         [$tenantB, $tokenB] = $this->administeredTenant('Organization B');
         $version = $this->defaultInstrumentVersion();
 
-        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
+        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($tokenA, $tenantA, $fxA['visit'], $this->g10RedAnswers($version));
 
         $summaryA = $this->tenantRequest($tokenA, $tenantA)

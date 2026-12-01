@@ -42,7 +42,7 @@ final class ReferralNotificationTest extends TestCase
     private function referralFollowUpFixture(string $token, $tenant): array
     {
         $version = $this->defaultVersion();
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $screeningId = $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         [$followUpId, $specialtyId] = $this->inTenant($tenant, fn () => [

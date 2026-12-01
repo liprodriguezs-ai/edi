@@ -56,7 +56,16 @@ final class RuleSetBuilder
 
     public function official(string $code, int $minAgeDays, int $maxAgeDays, ?string $alternateCode = null, ?int $legacyId = null): self
     {
-        $this->ageGroups[$code] = new AgeGroupDefinition($code, false, $minAgeDays, $maxAgeDays, $alternateCode, $legacyId);
+        $this->ageGroups[$code] = new AgeGroupDefinition(
+            $code,
+            false,
+            $minAgeDays,
+            $maxAgeDays,
+            $alternateCode,
+            $legacyId,
+            intdiv($minAgeDays, 30),
+            intdiv($maxAgeDays, 30),
+        );
         if ($legacyId !== null) {
             $this->groupCodeByLegacyId[$legacyId] = $code;
         }

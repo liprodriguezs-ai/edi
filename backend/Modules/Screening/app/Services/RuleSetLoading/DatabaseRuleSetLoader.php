@@ -57,6 +57,8 @@ final class DatabaseRuleSetLoader
                     ? ($codeById[$model->alternate_age_group_id] ?? null)
                     : null,
                 legacyId: $model->legacy_id,
+                minAgeMonths: $model->min_age_months,
+                maxAgeMonths: $model->max_age_months,
             );
         }
 

@@ -7,6 +7,7 @@ namespace Modules\Screening\Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Screening\Models\Screening;
 use Modules\Screening\Tests\Support\WithScreeningFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\WithTenantSetup;
 use Tests\TestCase;
 
@@ -35,13 +36,13 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
             ->assertCreated();
 
-        $response->assertJsonPath('data.chronological_age_days', 570);
+        $response->assertJsonPath('data.chronological_age_days', 600);
         $this->assertNotNull($response->json('data.age_group_id'));
         $this->assertNotNull($response->json('data.applied_age_group_id'));
         $this->assertSame($response->json('data.age_group_id'), $response->json('data.applied_age_group_id'));
@@ -88,7 +89,57 @@ final class ScreeningCreateTest extends TestCase
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
             ->assertStatus(422)
             ->assertJsonPath('code', 'SCREENING_NOT_APPLICABLE')
-            ->assertJsonPath('message', 'La edad corregida por prematurez es de 3 días. Aplica la Prueba EDI cuando su edad corregida cumpla 1 mes (30 días).');
+            ->assertJsonPath('message', 'La edad corregida por prematurez es de 3 días. Aplica la Prueba EDI cuando su edad corregida cumpla 1 mes.');
+    }
+
+    /**
+     * QA 2026-10-25 C1: the groups are in completed months. 4 years 11 months
+     * and a half is 59 months (Grupo 14 "49 a 59 meses") even though it is
+     * more than 59 x 30 days, and 5 years 11 months and a half is still in
+     * the instrument (Grupo 15 "60 a 71 meses").
+     *
+     * @return array<string, array{0: int, 1: int, 2: string}>
+     */
+    public static function monthBoundaryAges(): array
+    {
+        return [
+            'four years eleven months and a half' => [4, 11, 'G14'],
+            'five years exactly' => [5, 0, 'G15'],
+            'five years eleven months and a half' => [5, 11, 'G15'],
+        ];
+    }
+
+    #[DataProvider('monthBoundaryAges')]
+    public function test_the_group_follows_completed_calendar_months(int $years, int $months, string $expectedGroup): void
+    {
+        $this->seedPlatformRegistry();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+
+        $birthDate = now()->subYears($years)->subMonths($months)->subDays($months === 0 ? 0 : 14)->format('Y-m-d');
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(0, null, ['birth_date' => $birthDate]));
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
+            ->assertCreated()
+            ->assertJsonPath('data.applied_age_group.code', $expectedGroup);
+    }
+
+    public function test_six_years_is_not_applicable_and_says_so_in_years(): void
+    {
+        $this->seedPlatformRegistry();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(0, null, ['birth_date' => now()->subYears(6)->format('Y-m-d')]));
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'SCREENING_NOT_APPLICABLE')
+            ->assertJsonPath('message', 'La prueba EDI aplica de 1 mes a 5 años 11 meses de edad. La edad calculada es de 6 años; revisa la fecha de nacimiento y la fecha de la visita.');
     }
 
     public function test_a_term_baby_of_forty_five_days_still_gets_group_one(): void
@@ -132,7 +183,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $this->tenantRequest($token, $tenant)->postJson('/api/screening', ['visit_id' => $fx['visit']->id])->assertCreated();
 
@@ -182,7 +233,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $response = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id, 'head_circumference_mm' => 460])
@@ -210,7 +261,7 @@ final class ScreeningCreateTest extends TestCase
         $this->seedTenant($tenant);
         $token = $this->administratorToken($tenant);
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id, 'weight_grams' => 100])

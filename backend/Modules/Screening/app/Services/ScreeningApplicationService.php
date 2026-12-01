@@ -74,16 +74,18 @@ final class ScreeningApplicationService
         $ages = $this->ageResolver->resolveAges($birthDate, $testDate, $ruleSet->ageCalculationMode, $gestationalAgeWeeks);
         $chronologicalAgeDays = $ages['chronological_age_days'];
         $correctedAgeDays = $ages['corrected_age_days'];
+        $chronologicalAgeMonths = $ages['chronological_age_months'];
+        $correctedAgeMonths = $ages['corrected_age_months'];
 
         $chosenGroup = $this->chosenOfficialGroup($data['age_group_id'] ?? null, $version);
 
         try {
             // The chronological group is resolved even for a chosen group: it keeps
             // the 1-71 month applicability window and records the age-derived group.
-            $chronologicalResolution = $this->ageGroupResolver->resolveGroup($ruleSet, $chronologicalAgeDays, null);
+            $chronologicalResolution = $this->ageGroupResolver->resolveGroup($ruleSet, $chronologicalAgeMonths, null);
             $ageDerivedGroupCode = $chosenGroup !== null
-                ? $this->ageDerivedGroupCodeForChosenMode($ruleSet, $chronologicalAgeDays, $correctedAgeDays)
-                : $this->ageGroupResolver->resolveGroup($ruleSet, $chronologicalAgeDays, $correctedAgeDays)['applied_group_code'];
+                ? $this->ageDerivedGroupCodeForChosenMode($ruleSet, $chronologicalAgeMonths, $correctedAgeMonths)
+                : $this->ageGroupResolver->resolveGroup($ruleSet, $chronologicalAgeMonths, $correctedAgeMonths, $correctedAgeDays)['applied_group_code'];
             $appliedGroupCode = $chosenGroup?->code ?? $ageDerivedGroupCode;
         } catch (ScreeningNotApplicableException $e) {
             throw ScreeningDomainException::screeningNotApplicable($e->getMessage());
@@ -132,10 +134,10 @@ final class ScreeningApplicationService
      * correspondía el Grupo N"), so a corrected age outside the instrument
      * range must not block the screening: it just records no group.
      */
-    private function ageDerivedGroupCodeForChosenMode(RuleSet $ruleSet, int $chronologicalAgeDays, ?int $correctedAgeDays): ?string
+    private function ageDerivedGroupCodeForChosenMode(RuleSet $ruleSet, int $chronologicalAgeMonths, ?int $correctedAgeMonths): ?string
     {
         try {
-            return $this->ageGroupResolver->resolveGroup($ruleSet, $chronologicalAgeDays, $correctedAgeDays)['applied_group_code'];
+            return $this->ageGroupResolver->resolveGroup($ruleSet, $chronologicalAgeMonths, $correctedAgeMonths)['applied_group_code'];
         } catch (ScreeningNotApplicableException) {
             return null;
         }

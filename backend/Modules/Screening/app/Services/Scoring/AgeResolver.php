@@ -6,9 +6,13 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 
 /**
- * Chronological and corrected age in days (design D6 / REQ-SCO-003).
- * `calendar` = exact day difference; `thirty_day_month` = legacy arithmetic
- * (a month is 30 days, a year is 360). Corrected age applies to every
+ * Chronological and corrected age (design D6 / REQ-SCO-003), in days and in
+ * COMPLETED MONTHS. The official age groups are defined in months ("49 a 59
+ * meses"), so the group is always chosen by months (QA 2026-10-25 C1); the
+ * days are what gets stored and shown.
+ * `calendar` = exact day difference and calendar months; `thirty_day_month` =
+ * legacy arithmetic (a month is 30 days, a year is 360), whose months are
+ * days / 30 -- exactly what its day ranges (months x 30) encoded. Corrected age applies to every
  * patient under 2 years born before 37 weeks, with no minimum age (Manual EDI
  * 2021 p.9 and p.12; DGIS instructivo p.3: "Prueba 1 (un mes de edad
  * -corregida-)"). The legacy system also required more than 59 chronological
@@ -27,7 +31,12 @@ final class AgeResolver
     private const THIRTY_DAY_MONTH_TWO_YEARS_GATE_DAYS = 720;
 
     /**
-     * @return array{chronological_age_days: int, corrected_age_days: ?int}
+     * @return array{
+     *     chronological_age_days: int,
+     *     corrected_age_days: ?int,
+     *     chronological_age_months: int,
+     *     corrected_age_months: ?int,
+     * }
      */
     public function resolveAges(
         DateTimeImmutable $birthDate,
@@ -52,7 +61,40 @@ final class AgeResolver
         return [
             'chronological_age_days' => $chronologicalAgeDays,
             'corrected_age_days' => $correctedAgeDays,
+            'chronological_age_months' => $this->breakdown($birthDate, $testDate, $ageCalculationMode)['months'],
+            'corrected_age_months' => $correctedAgeDays === null
+                ? null
+                : $this->breakdown($birthDate, $testDate, $ageCalculationMode, $chronologicalAgeDays - $correctedAgeDays)['months'],
         ];
+    }
+
+    /**
+     * Age as completed months plus the days past the last completed month, from
+     * `$birthDate` (moved forward by `$offsetDays` for a corrected age) to
+     * `$referenceDate`. An age before that date has no months: it is reported
+     * as 0 months and negative days, and never matches an age group.
+     *
+     * @return array{months: int, days: int}
+     */
+    public function breakdown(
+        DateTimeImmutable $birthDate,
+        DateTimeImmutable $referenceDate,
+        string $ageCalculationMode,
+        int $offsetDays = 0,
+    ): array {
+        if ($ageCalculationMode === self::MODE_THIRTY_DAY_MONTH) {
+            $days = $this->thirtyDayMonthDays($birthDate, $referenceDate) - $offsetDays;
+
+            return $days < 0 ? ['months' => 0, 'days' => $days] : ['months' => intdiv($days, 30), 'days' => $days % 30];
+        }
+
+        $from = $birthDate->modify("+{$offsetDays} days");
+        $elapsed = $from->diff($referenceDate);
+        if ($elapsed->invert === 1) {
+            return ['months' => 0, 'days' => -(int) $elapsed->days];
+        }
+
+        return ['months' => $elapsed->y * 12 + $elapsed->m, 'days' => $elapsed->d];
     }
 
     /**

@@ -37,8 +37,8 @@ final class ExportTenantIsolationTest extends TestCase
         [$tenantB, $tokenBAdmin] = $this->administeredTenant('Organization B');
         $version = $this->defaultInstrumentVersion();
 
-        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(570));
-        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(570));
+        $fxA = $this->inTenant($tenantA, fn () => $this->makePatientVisit(600));
+        $fxB = $this->inTenant($tenantB, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($tokenAAdmin, $tenantA, $fxA['visit'], $this->g10RedAnswers($version));
         $this->applyAndComplete($tokenBAdmin, $tenantB, $fxB['visit'], $this->g10RedAnswers($version));
 

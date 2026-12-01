@@ -35,7 +35,7 @@ final class ReportExportTest extends TestCase
         [$tenant, $adminToken] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($adminToken, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $token = $this->tokenWithAbilities($tenant, ['report.screening']);
@@ -68,7 +68,7 @@ final class ReportExportTest extends TestCase
         [$tenant, $adminToken] = $this->administeredTenant();
         $version = $this->defaultInstrumentVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($adminToken, $tenant, $fx['visit'], $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () {
@@ -89,7 +89,7 @@ final class ReportExportTest extends TestCase
         $version = $this->defaultInstrumentVersion();
 
         for ($i = 0; $i < 5; $i++) {
-            $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+            $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
             $this->applyAndComplete($adminToken, $tenant, $fx['visit'], $this->g10RedAnswers($version));
         }
 

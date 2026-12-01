@@ -42,7 +42,7 @@ final class AutoDerivedAnswerTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570, null, ['sex_id' => Sex::MALE]));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600, null, ['sex_id' => Sex::MALE]));
 
         $create = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id, 'head_circumference_mm' => 470])
@@ -85,7 +85,7 @@ final class AutoDerivedAnswerTest extends TestCase
         $version = $this->defaultVersion();
 
         // No birth_record at all -> every perinatal field NULL.
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $create = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

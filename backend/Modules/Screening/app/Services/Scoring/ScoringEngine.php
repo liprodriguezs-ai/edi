@@ -42,6 +42,7 @@ final class ScoringEngine
         $findings = [];
         $chronologicalAgeDays = null;
         $correctedAgeDays = null;
+        $chronologicalAgeMonths = null;
 
         if ($input->ageGroupCode !== null) {
             $appliedGroupCode = $input->ageGroupCode;
@@ -61,8 +62,14 @@ final class ScoringEngine
             );
             $chronologicalAgeDays = $ages['chronological_age_days'];
             $correctedAgeDays = $ages['corrected_age_days'];
+            $chronologicalAgeMonths = $ages['chronological_age_months'];
 
-            $groupResolution = $this->ageGroupResolver->resolveGroup($ruleSet, $chronologicalAgeDays, $correctedAgeDays);
+            $groupResolution = $this->ageGroupResolver->resolveGroup(
+                $ruleSet,
+                $chronologicalAgeMonths,
+                $ages['corrected_age_months'],
+                $correctedAgeDays,
+            );
             $appliedGroupCode = $groupResolution['applied_group_code'];
             $substituted = $groupResolution['substituted'];
             $findings = [...$findings, ...$groupResolution['findings']];
@@ -70,7 +77,7 @@ final class ScoringEngine
 
         $this->validateAnswers($input, $ruleSet, $appliedGroupCode);
 
-        $derivation = $this->autoAnswerDeriver->derive($input, $ruleSet, $appliedGroupCode, $chronologicalAgeDays);
+        $derivation = $this->autoAnswerDeriver->derive($input, $ruleSet, $appliedGroupCode, $chronologicalAgeMonths);
         $findings = [...$findings, ...$derivation['findings']];
 
         $answers = $this->mergeAnswers($input->answers, $derivation['head_circumference_answer']);

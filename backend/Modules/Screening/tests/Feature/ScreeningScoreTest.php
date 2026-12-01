@@ -31,7 +31,7 @@ final class ScreeningScoreTest extends TestCase
         parent::tearDown();
     }
 
-    private function createScreening(string $token, $tenant, int $ageDays = 570): string
+    private function createScreening(string $token, $tenant, int $ageDays = 600): string
     {
         $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit($ageDays));
 

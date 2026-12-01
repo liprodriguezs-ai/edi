@@ -40,7 +40,7 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10RedAnswers($version));
 
         $this->inTenant($tenant, function () use ($fx) {
@@ -65,7 +65,7 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
 
         $this->inTenant($tenant, function () use ($fx) {
@@ -86,7 +86,7 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10YellowAnswers($version));
 
         $visit2 = $this->inTenant($tenant, fn () => $this->makeVisitFor($fx['patient'], now()->addDays(10)->toDateString()));
@@ -114,7 +114,7 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->applyAndComplete($token, $tenant, $fx['visit'], $this->g10GreenAnswers($version));
 
         $this->inTenant($tenant, function () use ($fx) {
@@ -134,7 +134,7 @@ final class FollowUpCreationFromScreeningTest extends TestCase
         $token = $this->administratorToken($tenant);
         $version = $this->defaultVersion();
 
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
 
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])

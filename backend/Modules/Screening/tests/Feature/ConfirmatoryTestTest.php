@@ -31,7 +31,7 @@ final class ConfirmatoryTestTest extends TestCase
 
     private function completeScreening(string $token, $tenant, array $answers): string
     {
-        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $fx['visit']->id])
             ->assertCreated()
