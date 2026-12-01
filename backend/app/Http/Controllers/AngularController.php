@@ -124,6 +124,7 @@ class AngularController extends Controller
         // Roles operativos de la organización (asignables dentro del tenant).
         $organizationRoles = [
             Role::ADMINISTRATOR,
+            Role::PRACTITIONER,
             Role::ASSISTANT,
         ];
 

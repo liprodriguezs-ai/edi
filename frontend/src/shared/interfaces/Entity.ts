@@ -80,6 +80,8 @@ export enum ERoleUserSlug {
   SUPER_ADMIN = 'admin.super',
   ACCOUNT_OWNER = 'account.owner',
   ADMINISTRATOR = 'administrator',
+  /** Profesional de salud: atiende pacientes y aplica la Prueba EDI, sin administrar la organización. */
+  PRACTITIONER = 'practitioner',
   /** Recepción: opera la agenda sin poderes clínicos (odd/tasks/edi-agenda.md S14). */
   ASSISTANT = 'assistant',
 }
@@ -88,5 +90,6 @@ export const roleRoutes: Record<ERoleUserSlug, string> = {
   [ERoleUserSlug.SUPER_ADMIN]: '/user',
   [ERoleUserSlug.ACCOUNT_OWNER]: '/dashboard',
   [ERoleUserSlug.ADMINISTRATOR]: '/dashboard',
+  [ERoleUserSlug.PRACTITIONER]: '/agenda',
   [ERoleUserSlug.ASSISTANT]: '/agenda',
 }

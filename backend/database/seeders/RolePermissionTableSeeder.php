@@ -212,6 +212,61 @@ class RolePermissionTableSeeder extends Seeder
         $this->seedEDIRolePermissions($permissionsOnlySuperAdmin);
 
         $this->seedAssistantPermissions();
+        $this->seedPractitionerPermissions();
+    }
+
+    /**
+     * Clinical role (Role::PRACTITIONER, QA 2026-10-25 D1). An explicit
+     * allow-list like the front desk's: new modules stay closed until someone
+     * decides otherwise. It attends patients end to end -- agenda, starting
+     * care, the Prueba EDI, perinatal history, nutrition, follow-ups,
+     * referrals, stimulation -- and reads the clinical reports.
+     *
+     * Deliberately absent: users, roles, billing, audit, the center and the
+     * practitioner roster (it reads them through /selects), scheduled reports,
+     * editing the tenant catalogs, every delete -- which also keeps
+     * "Anular prueba" (delete.screening) with the administrator -- and
+     * rescore.screening (re-scoring against another instrument version is an
+     * administrator check).
+     */
+    private function seedPractitionerPermissions(): void
+    {
+        $readOnly = [
+            'sex', 'population_type', 'caregiver_relationship',
+            'appointment_status', 'appointment_type',
+            'screening_status', 'screening_situation', 'finding_type', 'confirmatory_test_result',
+            'follow_up_type', 'follow_up_status', 'referral_specialty',
+            'session_section', 'stimulation_area', 'attendance_payment_status',
+            'stimulation_dynamic', 'massage_movement', 'didactic_material', 'song', 'stimulation_group_type',
+            'dashboard',
+        ];
+        $readWrite = [
+            'appointment', 'patient', 'caregiver', 'birth_record', 'visit',
+            'screening', 'confirmatory_test', 'corrected_age', 'nutritional_assessment',
+            'follow_up', 'referral', 'stimulation_session', 'stimulation_group',
+        ];
+        $reports = ['screening_indicator', 'nominal_report', 'edi_concentrate', 'general_report'];
+
+        $allowed = ['read.notification', 'update.notification', 'read.user_profile', 'update.user_profile'];
+        foreach ($readOnly as $entity) {
+            $allowed[] = "read.{$entity}";
+        }
+        foreach ($readWrite as $entity) {
+            array_push($allowed, "read.{$entity}", "create.{$entity}", "update.{$entity}");
+        }
+        foreach ($reports as $entity) {
+            array_push($allowed, "read.{$entity}", "report.{$entity}");
+        }
+
+        $rows = DB::table('permissions')
+            ->whereIn('name', $allowed)
+            ->pluck('uuid')
+            ->map(fn (string $permissionId): array => ['permission_id' => $permissionId, 'role_id' => Role::PRACTITIONER])
+            ->all();
+
+        if ($rows !== []) {
+            DB::table('role_has_permissions')->insert($rows);
+        }
     }
 
     /**

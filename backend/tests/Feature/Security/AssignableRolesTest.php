@@ -41,7 +41,7 @@ final class AssignableRolesTest extends TestCase
         $admin = $this->makeUserWithRole(Role::SLUG_ADMINISTRATOR);
 
         $this->assertSame(
-            [Role::SLUG_ADMINISTRATOR, Role::SLUG_ASSISTANT],
+            [Role::SLUG_ADMINISTRATOR, Role::SLUG_PRACTITIONER, Role::SLUG_ASSISTANT],
             Role::assignableSlugsFor($admin),
         );
     }

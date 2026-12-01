@@ -71,6 +71,16 @@ class Role extends BaseModel
     public const SLUG_ASSISTANT = 'assistant';
 
     /**
+     * Clinical role ("Profesional de salud", QA 2026-10-25 D1): attends patients
+     * -- starts care, applies and closes the Prueba EDI, writes the clinical
+     * record and follow-ups -- without administering the organization (users,
+     * billing, center, practitioners) and without deleting anything.
+     */
+    public const PRACTITIONER = '1a2b3c4d-000c-0000-0000-000000000012';
+
+    public const SLUG_PRACTITIONER = 'practitioner';
+
+    /**
      * Operational roles of a organization: the ones an owner/administrator may hand out.
      * Deliberately EXCLUDES admin.super and account.owner (platform / account tier).
      *
@@ -78,6 +88,7 @@ class Role extends BaseModel
      */
     public const ORGANIZATION_SLUGS = [
         self::SLUG_ADMINISTRATOR,
+        self::SLUG_PRACTITIONER,
         self::SLUG_ASSISTANT,
     ];
 
