@@ -8,7 +8,8 @@ use QCH\Core\Models\GlobalObserver;
 
 /**
  * Central recall interval by age band, seeded by CatalogSeeder from
- * NOM-031-SSA2-1999 (8.4.2 / 8.4.3).
+ * NOM-031-SSA2-1999 (8.4.2 / 8.4.3). Bands and intervals are in calendar
+ * months, as the norm writes them (QA 2026-10-25 C1).
  */
 #[ObservedBy([GlobalObserver::class])]
 class WellPatientInterval extends CentralCatalogModel
@@ -23,18 +24,18 @@ class WellPatientInterval extends CentralCatalogModel
 
     protected $fillable = [
         'id',
-        'min_age_days',
-        'max_age_days',
-        'interval_days',
+        'min_age_months',
+        'max_age_months',
+        'interval_months',
         'source',
     ];
 
     protected function casts(): array
     {
         return [
-            'min_age_days' => 'integer',
-            'max_age_days' => 'integer',
-            'interval_days' => 'integer',
+            'min_age_months' => 'integer',
+            'max_age_months' => 'integer',
+            'interval_months' => 'integer',
         ];
     }
 }

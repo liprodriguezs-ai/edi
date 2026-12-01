@@ -61,12 +61,13 @@ final class AppointmentSuggestionTest extends TestCase
         ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
 
         // 600 days old (1-4 years band: every 6 months) with a visit today.
+        // NOM-031 counts calendar months: 6 months, not 180 days (QA C1).
         $older = $this->inTenant($tenant, fn () => $this->makePatientVisit(600));
         $this->tenantRequest($token, $tenant)
             ->getJson("/api/appointment/suggestion?patient_id={$older['patient']->id}")
             ->assertOk()
             ->assertJsonPath('data.reason_key', 'well_patient')
-            ->assertJsonPath('data.suggested_date', $older['visit']->visit_date->copy()->addDays(180)->toDateString())
+            ->assertJsonPath('data.suggested_date', $older['visit']->visit_date->copy()->addMonthsNoOverflow(6)->toDateString())
             ->assertJsonPath('data.follow_up_id', null);
 
         // 120 days old, never visited (under 1 year: every 2 months) -> counted from today.
@@ -74,7 +75,7 @@ final class AppointmentSuggestionTest extends TestCase
         $this->tenantRequest($token, $tenant)
             ->getJson("/api/appointment/suggestion?patient_id={$baby['patient']->id}")
             ->assertOk()
-            ->assertJsonPath('data.suggested_date', Carbon::parse($this->clinicToday())->addDays(60)->toDateString());
+            ->assertJsonPath('data.suggested_date', Carbon::parse($this->clinicToday())->addMonthsNoOverflow(2)->toDateString());
     }
 
     public function test_an_overdue_well_patient_date_is_moved_to_tomorrow(): void
@@ -101,5 +102,28 @@ final class AppointmentSuggestionTest extends TestCase
             ->getJson('/api/appointment/suggestion?patient_id=0199a1b2-0000-7000-8000-000000000000')
             ->assertStatus(422)
             ->assertJsonValidationErrors('patient_id');
+    }
+
+    /**
+     * QA 2026-10-25 C1: the bands are calendar years. A child one day short of
+     * 1 year is still in the "every 2 months" band, and on the birthday it
+     * moves to "every 6 months" -- leap years included.
+     */
+    public function test_the_age_bands_are_calendar_years(): void
+    {
+        ['tenant' => $tenant, 'token' => $token] = $this->bootTenant();
+        $today = Carbon::parse($this->clinicToday());
+
+        $almostOne = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner(0, ['birth_date' => $today->copy()->subYear()->addDay()->toDateString()]));
+        $this->tenantRequest($token, $tenant)
+            ->getJson("/api/appointment/suggestion?patient_id={$almostOne['patient']->id}")
+            ->assertOk()
+            ->assertJsonPath('data.suggested_date', $today->copy()->addMonthsNoOverflow(2)->toDateString());
+
+        $one = $this->inTenant($tenant, fn () => $this->makePatientAndPractitioner(0, ['birth_date' => $today->copy()->subYear()->toDateString()]));
+        $this->tenantRequest($token, $tenant)
+            ->getJson("/api/appointment/suggestion?patient_id={$one['patient']->id}")
+            ->assertOk()
+            ->assertJsonPath('data.suggested_date', $today->copy()->addMonthsNoOverflow(6)->toDateString());
     }
 }

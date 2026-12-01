@@ -517,9 +517,9 @@ class CatalogSeeder extends Seeder
     private function seedWellPatientIntervals(): void
     {
         $this->upsertCatalog(WellPatientInterval::class, [
-            ['id' => WellPatientInterval::UNDER_ONE_YEAR, 'min_age_days' => 0, 'max_age_days' => 364, 'interval_days' => 60, 'source' => 'cada 2 meses en menores de 1 año (NOM-031-SSA2-1999, 8.4.2)'],
-            ['id' => WellPatientInterval::ONE_TO_FOUR_YEARS, 'min_age_days' => 365, 'max_age_days' => 1824, 'interval_days' => 180, 'source' => 'cada 6 meses de 1 a 4 años (NOM-031-SSA2-1999, 8.4.3)'],
-            ['id' => WellPatientInterval::FIVE_YEARS_AND_OVER, 'min_age_days' => 1825, 'max_age_days' => null, 'interval_days' => 365, 'source' => 'una vez al año a partir de los 5 años'],
+            ['id' => WellPatientInterval::UNDER_ONE_YEAR, 'min_age_months' => 0, 'max_age_months' => 11, 'interval_months' => 2, 'source' => 'cada 2 meses en menores de 1 año (NOM-031-SSA2-1999, 8.4.2)'],
+            ['id' => WellPatientInterval::ONE_TO_FOUR_YEARS, 'min_age_months' => 12, 'max_age_months' => 59, 'interval_months' => 6, 'source' => 'cada 6 meses de 1 a 4 años (NOM-031-SSA2-1999, 8.4.3)'],
+            ['id' => WellPatientInterval::FIVE_YEARS_AND_OVER, 'min_age_months' => 60, 'max_age_months' => null, 'interval_months' => 12, 'source' => 'una vez al año a partir de los 5 años'],
         ]);
     }
 }

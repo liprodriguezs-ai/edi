@@ -58,7 +58,10 @@ trait WithAppointmentFixtures
     /**
      * @return array{patient: Patient, practitioner: PractitionerProfile, healthCenter: HealthCenter}
      */
-    protected function makePatientAndPractitioner(int $ageDays = 600): array
+    /**
+     * @param  array<string, mixed>  $patientAttributes  overrides (e.g. an exact birth_date)
+     */
+    protected function makePatientAndPractitioner(int $ageDays = 600, array $patientAttributes = []): array
     {
         $healthCenter = HealthCenter::factory()->create([
             'municipality_id' => HealthCenterFactory::defaultMunicipality()->id,
@@ -67,6 +70,7 @@ trait WithAppointmentFixtures
         $patient = Patient::factory()->create([
             'health_center_id' => $healthCenter->id,
             'birth_date' => now()->subDays($ageDays)->format('Y-m-d'),
+            ...$patientAttributes,
         ]);
 
         $practitioner = PractitionerProfile::factory()->create(['health_center_id' => $healthCenter->id]);

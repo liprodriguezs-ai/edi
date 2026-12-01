@@ -73,19 +73,20 @@ final class AppointmentSuggestionService
         $lastVisitDate = Visit::query()->where('patient_id', $patient->id)->max('visit_date');
         $base = $lastVisitDate !== null ? $this->civil($lastVisitDate) : $today;
 
-        $birthDate = $this->civil($patient->birth_date);
-        $ageDays = (int) $birthDate->diffInDays($base);
+        $age = $this->civil($patient->birth_date)->diff($base);
+        $ageMonths = $age->invert === 1 ? 0 : $age->y * 12 + $age->m;
 
         $interval = WellPatientInterval::query()
-            ->where('min_age_days', '<=', $ageDays)
-            ->where(fn ($query) => $query->whereNull('max_age_days')->orWhere('max_age_days', '>=', $ageDays))
-            ->orderBy('min_age_days')
+            ->where('min_age_months', '<=', $ageMonths)
+            ->where(fn ($query) => $query->whereNull('max_age_months')->orWhere('max_age_months', '>=', $ageMonths))
+            ->orderBy('min_age_months')
             ->first();
 
-        $intervalDays = $interval?->interval_days ?? 180;
+        $intervalMonths = $interval?->interval_months ?? 6;
 
         return $this->suggestion(
-            $this->notBeforeTomorrow($base->addDays($intervalDays)),
+            // Calendar months, never 30-day blocks: 6 months from 25 Oct is 25 Apr (C1).
+            $this->notBeforeTomorrow($base->addMonthsNoOverflow($intervalMonths)),
             AppointmentType::SCREENING,
             'well_patient',
             'Control de salud: '.($interval?->source ?? 'cada 6 meses').'.',
