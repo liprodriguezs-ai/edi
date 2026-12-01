@@ -18,3 +18,8 @@ metadata:
 - Build quirk: `pnpm build` in landing fails parsing `pnpm-workspace.yaml` (`audit: true`, pnpm version mismatch); use `./node_modules/.bin/astro build`.
 
 - Same-day warning on "Nueva Prueba EDI"/"a elección" (2026-11-30): `screening/hooks/useStartScreening.ts` + `screening/utils/screeningStart.ts` (`resolveScreeningStart`, `findToday`). Draft/scored = continue capture; closed = dialog "Ya tiene una Prueba EDI hoy"; invalidated ignored. Documented in /docs/expediente/paciente#empezar-una-prueba-edi.
+
+## Estado nutricional (section `#el-estado-nutricional` in paciente.mdx)
+- UI: `frontend/src/modules/nutrition/components/{PatientNutritionTab,NutritionalAssessmentFormModal,ScreeningNutritionalStatus}.tsx`; age copy `measurementAgeCopy` in `modules/nutrition/schema.ts`.
+- Rule: `NutritionalAssessmentService::evaluate` uses Screening `AgeResolver` (<37 sem y <24 meses → edad corregida); weeks from birth record field **Edad gestacional (semanas)**; missing/implausible → chronological.
+- No dedicated nutrition page exists; the manual's only nutrition text is that section.

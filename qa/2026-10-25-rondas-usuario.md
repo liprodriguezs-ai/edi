@@ -102,6 +102,7 @@ cm y guardar en mm (como ya se hace con peso/talla de la prueba).
 
 **D13. Consultas prenatales y días en UCIN no derivan su factor de riesgo**, aunque están
 capturados (ver C4). Hoy la enfermera los contesta de nuevo a mano.
+*Decidido (2026-12-01)*: se queda así (ver C4).
 
 **D14. CURP con fecha distinta a la de nacimiento** se acepta (sólo bandera interna
 `curp_mismatch`). ¿Se avisa en pantalla?
@@ -150,6 +151,8 @@ conservan su clasificación.
 **C4. Sólo 3 de 7 factores se derivan** (gestación <34, peso ≤1500 g, madre <16). Consultas
 prenatales y UCIN ya están en antecedentes; su derivación sería directa (≤2 consultas;
 UCIN ≥4 días).
+*Decidido (2026-12-01)*: sin cambio. El sistema anterior sólo marcaba solo el FRB3
+(gestación); los demás se contestaban a mano. No se agrega más derivación.
 
 **C5. Límite superior 2159 días** (ver C1): "5 años 11 meses" de calendario llega a ~2190.
 
