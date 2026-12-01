@@ -35,6 +35,8 @@ export interface INutritionalAssessment extends IEntity {
   age_months: number
   /** Edad a la medición en años, meses y días, ya formateada por la API. */
   age_label: string
+  /** Edad corregida a la medición cuando se clasificó con ella (prematuro < 2 años); null si no. */
+  corrected_age_label: string | null
   weight_grams: number | null
   height_mm: number | null
   notes: string | null
@@ -47,9 +49,19 @@ export interface INutritionalAssessment extends IEntity {
 export interface INutritionalClassification {
   age_months: number
   age_label: string
+  corrected_age_months: number | null
+  corrected_age_label: string | null
   weight_for_height_status: INutritionalStatusRef | null
   weight_for_age_status: INutritionalStatusRef | null
   height_for_age_status: INutritionalStatusRef | null
+}
+
+/**
+ * "6 meses 10 días (corregida: 4 meses 15 días)": un prematuro menor de 2 años
+ * se clasifica con la edad corregida, igual que la Prueba EDI (QA C3).
+ */
+export function measurementAgeCopy(age: Pick<INutritionalClassification, 'age_label' | 'corrected_age_label'>): string {
+  return age.corrected_age_label ? `${age.age_label} (corregida: ${age.corrected_age_label})` : age.age_label
 }
 
 /** Cuerpo que viaja al API: medidas en unidades menores (g / mm). */

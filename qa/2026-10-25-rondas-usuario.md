@@ -143,6 +143,9 @@ confirmar que es la intención del instrumento.
 **C3. Estado nutricional de prematuros con edad cronológica.** Sofía 6.2 kg sale
 "Desnutrición leve" con 6m10d; con su edad corregida (4m17d) sería peso normal. La OMS
 recomienda edad corregida hasta los 24 meses.
+*Resuelto (2026-12-01)*: menores de 37 semanas y menores de 2 años se clasifican con la
+edad corregida, con el mismo `AgeResolver` de la Prueba EDI. Las mediciones anteriores
+conservan su clasificación.
 
 **C4. Sólo 3 de 7 factores se derivan** (gestación <34, peso ≤1500 g, madre <16). Consultas
 prenatales y UCIN ya están en antecedentes; su derivación sería directa (≤2 consultas;

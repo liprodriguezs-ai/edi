@@ -1,4 +1,8 @@
-import { nutritionalAssessmentFormSchema, toNutritionalAssessmentPayload } from '@/modules/nutrition/schema'
+import {
+  measurementAgeCopy,
+  nutritionalAssessmentFormSchema,
+  toNutritionalAssessmentPayload,
+} from '@/modules/nutrition/schema'
 import { describe, expect, it } from 'vitest'
 
 describe('nutritionalAssessmentFormSchema', () => {
@@ -29,5 +33,17 @@ describe('nutritionalAssessmentFormSchema', () => {
   it('sends null for an omitted measure', () => {
     const values = nutritionalAssessmentFormSchema.parse({ measured_on: '2025-01-10', weight_kg: '', height_cm: '81' })
     expect(toNutritionalAssessmentPayload('patient-1', values).weight_grams).toBeNull()
+  })
+})
+
+describe('measurementAgeCopy', () => {
+  it('shows the corrected age the preterm patient was classified with', () => {
+    expect(measurementAgeCopy({ age_label: '6 meses 10 días', corrected_age_label: '4 meses 15 días' })).toBe(
+      '6 meses 10 días (corregida: 4 meses 15 días)',
+    )
+  })
+
+  it('shows only the chronological age otherwise', () => {
+    expect(measurementAgeCopy({ age_label: '2 años', corrected_age_label: null })).toBe('2 años')
   })
 })

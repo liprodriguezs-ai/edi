@@ -6,6 +6,7 @@ import { NutritionalStatusBadge } from '@/modules/nutrition/components/Nutrition
 import { nutritionQueryKeys } from '@/modules/nutrition/hooks/useNutritionalAssessments'
 import { useNutritionalClassifyPreview } from '@/modules/nutrition/hooks/useNutritionalClassifyPreview'
 import {
+  measurementAgeCopy,
   nutritionalAssessmentFormSchema,
   toNutritionalAssessmentPayload,
   type NutritionalAssessmentFormValues,
@@ -189,7 +190,10 @@ function PreviewBody({ preview }: { preview: ReturnType<typeof useNutritionalCla
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">Edad a la medición: {preview.data.age_label}</p>
+      <p className="text-xs text-muted-foreground">
+        Edad a la medición: {measurementAgeCopy(preview.data)}
+        {preview.data.corrected_age_label && '. Se evalúa con la edad corregida por prematurez.'}
+      </p>
       {rows.map((row) => (
         <div key={row.label} className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm">{row.label}</span>

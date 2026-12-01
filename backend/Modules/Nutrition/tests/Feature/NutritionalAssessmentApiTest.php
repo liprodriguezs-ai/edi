@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Nutrition\Models\NutritionalAssessment;
 use Modules\Nutrition\Models\NutritionalStatus;
 use Modules\Nutrition\Tests\Support\WithNutritionFixtures;
+use Modules\PatientRecord\Models\Sex;
 use Tests\TestCase;
 
 /**
@@ -275,5 +276,69 @@ final class NutritionalAssessmentApiTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('data.0.age_label', '2 años 2 meses 15 días');
+    }
+
+    /**
+     * QA 2026-10-25 C3: born at 32 weeks, 6.2 kg at 6 months 10 days. With the
+     * chronological age it read "Desnutrición leve"; with the corrected age
+     * (4 months 15 days) it is a normal weight, as the growth charts are read.
+     */
+    public function test_a_preterm_patient_under_two_years_is_classified_with_the_corrected_age(): void
+    {
+        $this->seedNutritionPlatform();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+        $preterm = $this->inTenant($tenant, fn () => $this->makePatientVisit(
+            0, ['gestational_age_weeks' => 32], ['sex_id' => Sex::FEMALE, 'birth_date' => '2024-09-08'],
+        ));
+        $term = $this->inTenant($tenant, fn () => $this->makePatientVisit(
+            0, null, ['sex_id' => Sex::FEMALE, 'birth_date' => '2024-09-08'],
+        ));
+        $measure = ['measured_on' => '2025-03-18', 'weight_grams' => 6200];
+
+        $this->tenantRequest($token, $tenant)
+            ->getJson('/api/nutritional_assessment/classify?'.http_build_query(['patient_id' => $preterm['patient']->id, ...$measure]))
+            ->assertOk()
+            ->assertJsonPath('data.age_months', 6)
+            ->assertJsonPath('data.age_label', '6 meses 10 días')
+            ->assertJsonPath('data.corrected_age_months', 4)
+            ->assertJsonPath('data.corrected_age_label', '4 meses 15 días')
+            ->assertJsonPath('data.weight_for_age_status.key', 'normal_weight');
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/nutritional_assessment', ['patient_id' => $preterm['patient']->id, ...$measure])
+            ->assertCreated()
+            ->assertJsonPath('data.age_months', 6)
+            ->assertJsonPath('data.prematurity_offset_days', 56)
+            ->assertJsonPath('data.corrected_age_label', '4 meses 15 días')
+            ->assertJsonPath('data.weight_for_age_status.key', 'normal_weight');
+
+        $this->tenantRequest($token, $tenant)
+            ->getJson('/api/nutritional_assessment/classify?'.http_build_query(['patient_id' => $term['patient']->id, ...$measure]))
+            ->assertOk()
+            ->assertJsonPath('data.corrected_age_months', null)
+            ->assertJsonPath('data.corrected_age_label', null)
+            ->assertJsonPath('data.weight_for_age_status.key', 'mild_malnutrition');
+    }
+
+    public function test_the_corrected_age_stops_at_two_years(): void
+    {
+        $this->seedNutritionPlatform();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+        $fx = $this->inTenant($tenant, fn () => $this->makePatientVisit(
+            0, ['gestational_age_weeks' => 30], ['sex_id' => Sex::MALE, 'birth_date' => '2023-01-10'],
+        ));
+
+        $this->tenantRequest($token, $tenant)
+            ->getJson('/api/nutritional_assessment/classify?'.http_build_query([
+                'patient_id' => $fx['patient']->id, 'measured_on' => '2025-01-10', 'weight_grams' => 9700, 'height_mm' => 810,
+            ]))
+            ->assertOk()
+            ->assertJsonPath('data.age_months', 24)
+            ->assertJsonPath('data.corrected_age_months', null)
+            ->assertJsonPath('data.weight_for_age_status.key', 'moderate_malnutrition');
     }
 }

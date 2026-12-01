@@ -5,6 +5,7 @@ namespace Modules\Nutrition\Models;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Nutrition\Services\NutritionalAssessmentService;
 use Modules\PatientRecord\Models\Patient;
 use Modules\PatientRecord\Support\AgeLabel;
 use Modules\Screening\Models\Screening;
@@ -30,13 +31,14 @@ class NutritionalAssessment extends BaseModel
     ];
 
     /** @var list<string> */
-    protected $appends = ['age_label'];
+    protected $appends = ['age_label', 'corrected_age_label'];
 
     protected function casts(): array
     {
         return [
             'measured_on' => 'date:Y-m-d',
             'age_months' => 'integer',
+            'prematurity_offset_days' => 'integer',
             'weight_grams' => 'integer',
             'height_mm' => 'integer',
         ];
@@ -54,6 +56,26 @@ class NutritionalAssessment extends BaseModel
             return $birthDate === null || $this->measured_on === null
                 ? null
                 : AgeLabel::between($birthDate->toDateString(), $this->measured_on->toDateString());
+        });
+    }
+
+    /**
+     * Corrected age at the measurement when the statuses were classified with
+     * it (born before 37 weeks, under 2 years -- QA 2026-10-25 C3); null otherwise.
+     */
+    protected function correctedAgeLabel(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            $birthDate = $this->patient?->birth_date;
+
+            if ($birthDate === null || $this->measured_on === null || $this->prematurity_offset_days === null) {
+                return null;
+            }
+
+            return AgeLabel::between(
+                NutritionalAssessmentService::correctedBirthDate($birthDate->toDateString(), $this->prematurity_offset_days),
+                $this->measured_on->toDateString(),
+            );
         });
     }
 

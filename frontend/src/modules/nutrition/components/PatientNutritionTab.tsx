@@ -92,7 +92,12 @@ const AssessmentRow = memo(function AssessmentRow({ assessment }: { assessment: 
         <span className="font-mono text-sm tabular-nums">{formatDateOnly(assessment.measured_on)}</span>
         {assessment.screening_id && <span className="block text-xs text-muted-foreground">Prueba EDI</span>}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-sm">{assessment.age_label}</TableCell>
+      <TableCell className="whitespace-nowrap text-sm">
+        {assessment.age_label}
+        {assessment.corrected_age_label && (
+          <span className="block text-xs text-muted-foreground">Corregida: {assessment.corrected_age_label}</span>
+        )}
+      </TableCell>
       <TableCell className="whitespace-nowrap font-mono text-sm tabular-nums">
         {formatWeightKg(assessment.weight_grams)}
       </TableCell>

@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { NutritionalStatusBadge } from '@/modules/nutrition/components/NutritionalStatusBadge'
+import { measurementAgeCopy } from '@/modules/nutrition/schema'
 import { useScreeningNutritionalAssessment } from '@/modules/nutrition/hooks/useNutritionalAssessments'
 import { formatHeightCm, formatWeightKg } from '@/modules/nutrition/utils/nutritionalStatus'
 import { InlineEmpty } from '@/shared/components/molecules/InlineEmpty'
@@ -66,7 +67,7 @@ export function ScreeningNutritionalStatus({
       </div>
       <p className='font-mono text-xs tabular-nums text-muted-foreground'>
         {formatWeightKg(assessment.weight_grams)} · {formatHeightCm(assessment.height_mm)} ·{' '}
-        {assessment.age_label}
+        {measurementAgeCopy(assessment)}
       </p>
     </div>
   )
