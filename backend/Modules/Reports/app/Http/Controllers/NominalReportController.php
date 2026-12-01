@@ -3,8 +3,8 @@
 namespace Modules\Reports\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Reports\Services\IndicatorAggregationQuery;
 use Modules\Screening\Models\Screening;
-use Modules\Screening\Models\ScreeningStatus;
 use QCH\Core\Http\Controllers\Controller;
 
 /**
@@ -21,17 +21,12 @@ class NominalReportController extends Controller
     protected $keyForPermission = 'nominal_report';
 
     /**
-     * Base query is restricted to the counted set (REQ-RPT-002/006):
-     * non-invalidated screenings with a result. Result-less drafts never
-     * appear in the nominal listing.
+     * Base query is the indicators' counted set (REQ-RPT-002/006): the list
+     * behind a number shows exactly the tests that number counts.
      */
     public function newModelQuery(): Builder
     {
-        return Screening::query()
-            ->join('visit', 'visit.id', '=', 'screening.visit_id')
-            ->whereNull('visit.deleted_at')
-            ->where('screening.screening_status_id', '!=', ScreeningStatus::INVALIDATED)
-            ->whereNotNull('screening.result_color_id')
+        return IndicatorAggregationQuery::countedScreenings()
             ->select('screening.*');
     }
 

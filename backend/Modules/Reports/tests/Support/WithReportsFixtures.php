@@ -54,6 +54,23 @@ trait WithReportsFixtures
      */
     protected function applyAndComplete(string $token, Tenant $tenant, Visit $visit, array $answers): string
     {
+        $screeningId = $this->applyAndScore($token, $tenant, $visit, $answers);
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson("/api/screening/{$screeningId}/complete")
+            ->assertOk();
+
+        return $screeningId;
+    }
+
+    /**
+     * Applies and scores a screening WITHOUT closing it: it has a result but
+     * may still change, so the indicators must not count it yet.
+     *
+     * @param  array<int, array<string, mixed>>  $answers
+     */
+    protected function applyAndScore(string $token, Tenant $tenant, Visit $visit, array $answers): string
+    {
         $screeningId = $this->tenantRequest($token, $tenant)
             ->postJson('/api/screening', ['visit_id' => $visit->id])
             ->assertCreated()
@@ -65,10 +82,6 @@ trait WithReportsFixtures
 
         $this->tenantRequest($token, $tenant)
             ->postJson("/api/screening/{$screeningId}/score")
-            ->assertOk();
-
-        $this->tenantRequest($token, $tenant)
-            ->postJson("/api/screening/{$screeningId}/complete")
             ->assertOk();
 
         return $screeningId;

@@ -213,4 +213,40 @@ final class SnapshotBuildTest extends TestCase
             $this->assertTrue($counterparty->computed_at->greaterThan($row->computed_at));
         }
     }
+
+    /**
+     * QA 2026-10-25 D4/D5: a scored test that is not closed yet can still
+     * change, and a deleted patient's tests no longer belong to the center's
+     * numbers. Neither enters the counted set.
+     */
+    public function test_open_screenings_and_deleted_patients_are_not_counted(): void
+    {
+        $this->seedPlatformRegistry();
+        [$tenant, $token] = $this->administeredTenant();
+        $version = $this->defaultInstrumentVersion();
+
+        $fxClosed = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxOpen = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxDeleted = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+
+        $this->applyAndComplete($token, $tenant, $fxClosed['visit'], $this->g10GreenAnswers($version));
+        $this->applyAndScore($token, $tenant, $fxOpen['visit'], $this->g10RedAnswers($version));
+        $this->applyAndComplete($token, $tenant, $fxDeleted['visit'], $this->g10RedAnswers($version));
+
+        $this->inTenant($tenant, fn () => Patient::findOrFail($fxDeleted['patient']->id)->delete());
+
+        $period = now()->format('Y-m');
+
+        $this->inTenant($tenant, function () use ($period) {
+            app(IndicatorSnapshotService::class)->buildPeriod($period);
+        });
+
+        $rollup = $this->inTenant($tenant, fn () => ScreeningIndicatorSnapshot::whereNull('health_center_id')->where('period_start', now()->startOfMonth()->toDateString())->firstOrFail());
+
+        $this->assertSame(1, $rollup->screenings_applied);
+        $this->assertSame(1, $rollup->patients_screened);
+        $this->assertSame(1, $rollup->result_green_count);
+        $this->assertSame(0, $rollup->result_red_count);
+        $this->assertSame(0, $rollup->confirmatory_pending_count);
+    }
 }

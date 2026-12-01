@@ -15,8 +15,10 @@ use Modules\Screening\Models\ScreeningStatus;
  * implementations of "the month's numbers" would diverge.
  *
  * Every method is a set-based grouped query over the counted set (D3):
- * non-invalidated screenings whose visit.visit_date falls in the period AND
- * whose result_color_id is NOT NULL. Center-grain rows and the
+ * CLOSED screenings (status completed) of patients that still exist, whose
+ * visit.visit_date falls in the period. A scored test that is not closed can
+ * still change, and a deleted patient's tests no longer belong to the center
+ * (QA 2026-10-25 D4/D5), so neither is counted. Center-grain rows and the
  * whole-organization rollup come from the SAME result set via PostgreSQL
  * `GROUPING SETS` -- never a PHP loop summing per-center rows (REQ-RPT-002).
  *
@@ -81,17 +83,28 @@ class IndicatorAggregationQuery
     }
 
     /**
-     * Base counted-set query (D3): non-invalidated, with a result, in the
-     * visit_date period. Joined to `visit` for health_center_id and dating.
+     * The counted set without a period: closed screenings of live patients,
+     * joined to `visit` for health_center_id and dating. The nominal report
+     * (the drill-down of these numbers) lists exactly this set.
      */
-    private function countedSet(Carbon $periodStart, Carbon $periodEnd): Builder
+    public static function countedScreenings(): Builder
     {
         return Screening::query()
             ->join('visit', 'visit.id', '=', 'screening.visit_id')
+            ->join('patient', 'patient.id', '=', 'screening.patient_id')
             ->whereNull('visit.deleted_at')
-            ->whereBetween('visit.visit_date', [$periodStart->toDateString(), $periodEnd->toDateString()])
-            ->where('screening.screening_status_id', '!=', ScreeningStatus::INVALIDATED)
+            ->whereNull('patient.deleted_at')
+            ->where('screening.screening_status_id', ScreeningStatus::COMPLETED)
             ->whereNotNull('screening.result_color_id');
+    }
+
+    /**
+     * Base counted-set query (D3) restricted to the visit_date period.
+     */
+    private function countedSet(Carbon $periodStart, Carbon $periodEnd): Builder
+    {
+        return self::countedScreenings()
+            ->whereBetween('visit.visit_date', [$periodStart->toDateString(), $periodEnd->toDateString()]);
     }
 
     /**
@@ -205,7 +218,6 @@ class IndicatorAggregationQuery
     private function confirmatoryPendingCounts(Carbon $periodStart, Carbon $periodEnd): array
     {
         $rows = $this->countedSet($periodStart, $periodEnd)
-            ->where('screening.screening_status_id', ScreeningStatus::COMPLETED)
             ->where('screening.result_color_id', ResultColor::RED)
             ->leftJoin('confirmatory_test', function ($join) {
                 $join->on('confirmatory_test.screening_id', '=', 'screening.id')

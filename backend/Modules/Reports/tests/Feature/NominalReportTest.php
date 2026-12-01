@@ -6,6 +6,7 @@ namespace Modules\Reports\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Modules\PatientRecord\Models\Patient;
 use Modules\Reports\Tests\Support\WithReportsFixtures;
 use Tests\TestCase;
 
@@ -79,5 +80,32 @@ final class NominalReportTest extends TestCase
         $this->tenantRequest($indicatorOnlyToken, $tenant)
             ->getJson('/api/reports/nominal')
             ->assertForbidden();
+    }
+
+    /**
+     * QA 2026-10-25 D4/D5: the nominal list is the drill-down of the
+     * indicators, so it uses the same counted set.
+     */
+    public function test_open_screenings_and_deleted_patients_are_not_listed(): void
+    {
+        $this->seedPlatformRegistry();
+        [$tenant, $token] = $this->administeredTenant();
+        $version = $this->defaultInstrumentVersion();
+
+        $fxClosed = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxOpen = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+        $fxDeleted = $this->inTenant($tenant, fn () => $this->makePatientVisit(570));
+
+        $closedId = $this->applyAndComplete($token, $tenant, $fxClosed['visit'], $this->g10GreenAnswers($version));
+        $this->applyAndScore($token, $tenant, $fxOpen['visit'], $this->g10RedAnswers($version));
+        $this->applyAndComplete($token, $tenant, $fxDeleted['visit'], $this->g10RedAnswers($version));
+
+        $this->inTenant($tenant, fn () => Patient::findOrFail($fxDeleted['patient']->id)->delete());
+
+        $response = $this->tenantRequest($token, $tenant)
+            ->getJson('/api/reports/nominal')
+            ->assertOk();
+
+        $this->assertSame([$closedId], array_column($response->json('data'), 'id'));
     }
 }
