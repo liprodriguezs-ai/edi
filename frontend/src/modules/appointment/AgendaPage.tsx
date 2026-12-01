@@ -21,6 +21,7 @@ import {
 } from '@/modules/appointment/hooks/useAgenda'
 import type { IAppointment } from '@/modules/appointment/schema'
 import { agendaRange, type AgendaView } from '@/modules/appointment/utils/agendaView'
+import { SameDayStartDialog } from '@/modules/appointment/components/SameDayStartDialog'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
@@ -150,7 +151,7 @@ export function AgendaPage() {
     setView('day')
   }, [])
 
-  const startingId = actions.start.isPending ? (actions.start.variables ?? null) : null
+  const startingId = actions.startingId
 
   return (
     // Desktop: the agenda takes the rest of the viewport (inset margin + content
@@ -216,7 +217,7 @@ export function AgendaPage() {
                 today={today}
                 canStart={canStart}
                 startingId={startingId}
-                onStart={(appointment) => actions.start.mutate(appointment.id)}
+                onStart={(appointment) => void actions.requestStart(appointment)}
                 onSelect={setSelected}
               />
             </div>
@@ -245,7 +246,7 @@ export function AgendaPage() {
           isLoading={waitingRoom.isLoading}
           canStart={canStart}
           startingId={startingId}
-          onStart={(appointment) => actions.start.mutate(appointment.id)}
+          onStart={(appointment) => void actions.requestStart(appointment)}
           onSelect={setSelected}
         />
       </div>
@@ -256,6 +257,8 @@ export function AgendaPage() {
         prefill={form?.prefill}
         onClose={() => setForm(null)}
       />
+
+      <SameDayStartDialog guard={actions.startGuard} />
 
       <AppointmentDetailSheet
         appointment={selected}

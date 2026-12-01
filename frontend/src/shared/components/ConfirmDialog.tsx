@@ -9,6 +9,7 @@ import {
   AlertDialogMedia,
   AlertDialogTitle
 } from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
 import type { JSX, ReactNode } from 'react'
 import { Trash2 } from 'lucide-react'
 
@@ -42,6 +43,8 @@ interface ConfirmDialogProps {
   hideCancel?: boolean
   /** Custom media above the title (icon). Ignored for variant='delete', which has its own. */
   media?: ReactNode
+  /** A second way forward, between cancel and confirm (e.g. "Aplicar otra prueba"). */
+  secondaryAction?: { label: string; onClick: () => void }
 }
 
 const DELETE_DEFAULTS = {
@@ -106,7 +109,8 @@ export const ConfirmDialog = ({
   loadingLabel: loadingLabelOverride,
   destructive = false,
   hideCancel = false,
-  media
+  media,
+  secondaryAction
 }: ConfirmDialogProps): JSX.Element => {
   const isDelete = variant === 'delete'
   const isDestructive = isDelete || destructive
@@ -134,6 +138,11 @@ export const ConfirmDialog = ({
             <AlertDialogCancel onClick={onCancel} disabled={isLoading}>
               {cancelLabel}
             </AlertDialogCancel>
+          )}
+          {secondaryAction && (
+            <Button variant="outline" onClick={secondaryAction.onClick} disabled={isLoading}>
+              {secondaryAction.label}
+            </Button>
           )}
           <AlertDialogAction
             onClick={(event) => {

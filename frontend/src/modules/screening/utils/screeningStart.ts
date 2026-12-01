@@ -7,11 +7,16 @@ import { VisitResource } from '@/modules/visit/services/VisitResource'
 import { apiClient } from '@/shared/api/apiClient'
 import { CatalogType, type ICatalogItem } from '@/shared/hooks/useCatalogs'
 
-/** What today already holds for this patient. */
-export type TodayState =
+/**
+ * What today already holds for this patient. `closed` is a test of today that
+ * can no longer be continued (QA 2026-10-25 D2): starting another one the same
+ * day is allowed, but only after warning.
+ */
+export type TodayState = (
   | { kind: 'none' }
   | { kind: 'free-visit'; visit: IVisit }
   | { kind: 'in-progress'; screening: IScreening }
+) & { closed?: IScreening }
 
 export async function findToday(patientId: string, today: string): Promise<TodayState> {
   // `visit_date` is not filterable on the API; the patient's latest visits are
@@ -22,15 +27,32 @@ export async function findToday(patientId: string, today: string): Promise<Today
     limit: 5,
   })
   let freeVisit: IVisit | null = null
+  let closed: IScreening | undefined
   for (const visit of response.data.filter((item) => item.visit_date === today)) {
     const screening = await ScreeningResource.findByVisitId(visit.id)
     if (!screening) {
       freeVisit ??= visit
       continue
     }
-    if (canContinueApplication(screening.screening_status?.key)) return { kind: 'in-progress', screening }
+    const statusKey = screening.screening_status?.key
+    if (canContinueApplication(statusKey)) return { kind: 'in-progress', screening }
+    if (statusKey !== 'invalidated') closed ??= screening
   }
-  return freeVisit ? { kind: 'free-visit', visit: freeVisit } : { kind: 'none' }
+  return freeVisit ? { kind: 'free-visit', visit: freeVisit, closed } : { kind: 'none', closed }
+}
+
+/** Today's test of the patient, open or closed (an annulled one does not count). */
+export async function findTodayScreening(patientId: string, today: string): Promise<IScreening | null> {
+  const state = await findToday(patientId, today)
+  if (state.kind === 'in-progress') return state.screening
+  return state.closed ?? null
+}
+
+/** Where today's test opens: its capture while open, its result once closed. */
+export function screeningUrl(screening: IScreening): string {
+  return canContinueApplication(screening.screening_status?.key)
+    ? `/screening/${screening.id}/apply`
+    : `/screening/${screening.id}`
 }
 
 type PractitionerItem = ICatalogItem & { user_id?: string | null; user?: { id?: string } | null }
@@ -50,20 +72,25 @@ export async function findOwnPractitionerId(userId: string | undefined): Promise
 export type ScreeningStart =
   | { kind: 'continue'; screeningId: string }
   | { kind: 'apply'; visitId: string }
+  | { kind: 'closed-today'; screening: IScreening }
   | { kind: 'needs-practitioner' }
 
 /**
  * A test always hangs from a visit: continue today's open test, reuse today's
  * visit without a test, or create today's visit with the user's own
  * practitioner profile. Without one, the caller has to ask who applies it.
+ * A test already closed today stops the start until the user confirms a
+ * second one (`allowSecond`).
  */
 export async function resolveScreeningStart(params: {
   patientId: string
   today: string
   userId: string | undefined
+  allowSecond?: boolean
 }): Promise<ScreeningStart> {
   const state = await findToday(params.patientId, params.today)
   if (state.kind === 'in-progress') return { kind: 'continue', screeningId: state.screening.id }
+  if (state.closed && !params.allowSecond) return { kind: 'closed-today', screening: state.closed }
   if (state.kind === 'free-visit') return { kind: 'apply', visitId: state.visit.id }
 
   const practitionerId = await findOwnPractitionerId(params.userId)

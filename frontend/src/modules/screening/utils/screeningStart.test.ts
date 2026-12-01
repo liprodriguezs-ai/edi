@@ -73,6 +73,42 @@ describe('resolveScreeningStart', () => {
     })
   })
 
+  it('holds the start when today already has a closed test (QA D2)', async () => {
+    vi.mocked(VisitResource.search).mockResolvedValue(visitsResponse([{ id: 'v-1', visit_date: TODAY }]))
+    const closed = { id: 's-closed', screening_status: { key: 'completed' } }
+    vi.mocked(ScreeningResource.findByVisitId).mockResolvedValue(closed as never)
+
+    await expect(resolveScreeningStart(params)).resolves.toEqual({ kind: 'closed-today', screening: closed })
+    expect(VisitResource.create).not.toHaveBeenCalled()
+  })
+
+  it('applies a second test once the user confirms it', async () => {
+    vi.mocked(VisitResource.search).mockResolvedValue(visitsResponse([{ id: 'v-1', visit_date: TODAY }]))
+    vi.mocked(ScreeningResource.findByVisitId).mockResolvedValue({
+      id: 's-closed',
+      screening_status: { key: 'completed' },
+    } as never)
+    practitioners([{ id: 'pr-own', user_id: 'u-1' }])
+    vi.mocked(VisitResource.create).mockResolvedValue({ id: 'v-new' } as never)
+
+    await expect(resolveScreeningStart({ ...params, allowSecond: true })).resolves.toEqual({
+      kind: 'apply',
+      visitId: 'v-new',
+    })
+  })
+
+  it('an annulled test of today does not warn', async () => {
+    vi.mocked(VisitResource.search).mockResolvedValue(visitsResponse([{ id: 'v-1', visit_date: TODAY }]))
+    vi.mocked(ScreeningResource.findByVisitId).mockResolvedValue({
+      id: 's-void',
+      screening_status: { key: 'invalidated' },
+    } as never)
+    practitioners([{ id: 'pr-own', user_id: 'u-1' }])
+    vi.mocked(VisitResource.create).mockResolvedValue({ id: 'v-new' } as never)
+
+    await expect(resolveScreeningStart(params)).resolves.toEqual({ kind: 'apply', visitId: 'v-new' })
+  })
+
   it('asks who applies it when the user has no practitioner profile', async () => {
     vi.mocked(VisitResource.search).mockResolvedValue(visitsResponse([]))
     practitioners([{ id: 'pr-other', user_id: 'u-2' }])

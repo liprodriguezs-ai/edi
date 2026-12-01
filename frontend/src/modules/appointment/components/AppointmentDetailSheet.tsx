@@ -75,7 +75,7 @@ function AppointmentDetailBody({
   const busy =
     actions.confirm.isPending ||
     actions.arrive.isPending ||
-    actions.start.isPending ||
+    actions.startingId !== null ||
     actions.noShow.isPending ||
     actions.cancel.isPending ||
     actions.reschedule.isPending
@@ -120,7 +120,7 @@ function AppointmentDetailBody({
           <Button
             className='w-full'
             disabled={busy}
-            onClick={() => closeAfter(actions.start.mutateAsync(appointment.id))}
+            onClick={() => closeAfter(actions.requestStart(appointment))}
           >
             <Play className='size-4' aria-hidden />
             Iniciar atención

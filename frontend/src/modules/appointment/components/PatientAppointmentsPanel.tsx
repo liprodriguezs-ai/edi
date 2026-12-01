@@ -5,6 +5,7 @@ import {
   type AppointmentFormPrefill,
 } from '@/modules/appointment/components/AppointmentFormSheet'
 import { AppointmentRowAction } from '@/modules/appointment/components/AppointmentRowAction'
+import { SameDayStartDialog } from '@/modules/appointment/components/SameDayStartDialog'
 import { useAppointmentActions } from '@/modules/appointment/hooks/useAgenda'
 import {
   suggestionToPrefill,
@@ -101,9 +102,9 @@ export function PatientAppointmentsPanel({ patient }: PatientAppointmentsPanelPr
           appointment={appointment}
           isToday={day === today}
           canStart={canStart}
-          isStarting={actions.start.isPending && actions.start.variables === appointment.id}
+          isStarting={actions.startingId === appointment.id}
           context={`del ${formatDateOnly(day)} · ${formatTenantTime(appointment.starts_at, timeZone)}`}
-          onStart={(item) => actions.start.mutate(item.id)}
+          onStart={(item) => void actions.requestStart(item)}
           onSelect={setSelected}
         />
       </li>
@@ -112,6 +113,7 @@ export function PatientAppointmentsPanel({ patient }: PatientAppointmentsPanelPr
 
   return (
     <div className='space-y-4'>
+      <SameDayStartDialog guard={actions.startGuard} />
       {canCreate && suggestion.data && (
         <Callout icon={CalendarClock} tone='info'>
           <div className='flex flex-wrap items-center justify-between gap-3'>

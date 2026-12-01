@@ -40,6 +40,7 @@ import { PatientFollowUpsPanel } from '@/modules/followUp/components/PatientFoll
 import { isOpenFollowUp } from '@/modules/followUp/utils/statusCopy'
 import { NewScreeningDialog } from '@/modules/screening/components/NewScreeningDialog'
 import { useStartScreening } from '@/modules/screening/hooks/useStartScreening'
+import { SameDayScreeningDialog } from '@/modules/screening/components/SameDayScreeningDialog'
 import { ChosenGroupStep } from '@/modules/screening/components/ChosenGroupStep'
 import { useMultiplePermissions, usePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
@@ -251,6 +252,14 @@ export function PatientDetailPage() {
         openScreening={openScreening}
         initialMode={startScreening.needsDialogMode ?? 'age'}
         onClose={closeNewScreening}
+      />
+      <SameDayScreeningDialog
+        screening={startScreening.sameDayScreening}
+        patientName={patientFullName(patient)}
+        openExistingLabel='Ver la prueba de hoy'
+        onOpenExisting={startScreening.openSameDay}
+        onApplyAnother={startScreening.applyAnother}
+        onCancel={startScreening.dismissSameDay}
       />
       <AppointmentFormSheet
         isOpen={isBookingOpen}

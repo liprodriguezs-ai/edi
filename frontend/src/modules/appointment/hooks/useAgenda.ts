@@ -6,7 +6,11 @@ import { toast } from '@/shared/hooks/useToast'
 import type { PaginatedResponse } from '@/shared/interfaces/Entity'
 import type { Filter } from '@/shared/interfaces/list.types'
 import { tenantCivilRangeToUtc, tenantToday } from '@/shared/utils/tenantTime'
+import { useStartCareGuard } from '@/modules/appointment/hooks/useStartCareGuard'
+import type { IScreening } from '@/modules/screening/schema'
+import { screeningUrl } from '@/modules/screening/utils/screeningStart'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const AGENDA_KEY = ['appointment'] as const
@@ -110,6 +114,8 @@ function useAppointmentMutation<TArgs>(
 /**
  * Transiciones de la cita. Cada éxito refresca la agenda y la sala de espera;
  * "Iniciar atención" abre la captura del EDI cuando la cita es de tamizaje.
+ * Las pantallas llaman a `requestStart` (no a `start` directo): avisa si el
+ * paciente ya tiene una Prueba EDI hoy (`startGuard`, ver SameDayStartDialog).
  */
 export function useAppointmentActions() {
   const queryClient = useQueryClient()
@@ -152,10 +158,15 @@ export function useAppointmentActions() {
   )
 
   const start = useMutation({
-    mutationFn: (id: string) => AppointmentResource.start(id),
-    onSuccess: (appointment) => {
+    // `openScreening`: care starts without a new test and today's test opens.
+    mutationFn: ({ id }: { id: string; openScreening?: IScreening }) => AppointmentResource.start(id),
+    onSuccess: (appointment, { openScreening }) => {
       toast.success('Atención iniciada', appointment.visit?.receipt_number ? `Folio ${appointment.visit.receipt_number}` : undefined)
       refresh()
+      if (openScreening) {
+        navigate(screeningUrl(openScreening))
+        return
+      }
       if (appointment.appointment_type?.key === 'screening' && appointment.visit_id) {
         navigate(`/screening/apply/${appointment.visit_id}`)
         return
@@ -174,5 +185,26 @@ export function useAppointmentActions() {
     onError: (error) => notifyError(error, 'No se pudo cerrar el día'),
   })
 
-  return { confirm, arrive, start, noShow, cancel, reschedule, closeDay, refresh }
+  const { mutateAsync: startAsync } = start
+  const startCare = useCallback(
+    (appointment: IAppointment, openScreening?: IScreening) =>
+      startAsync({ id: appointment.id, openScreening }).catch(() => undefined),
+    [startAsync]
+  )
+  const startGuard = useStartCareGuard(startCare)
+  const startingId = start.isPending ? (start.variables?.id ?? null) : startGuard.checkingId
+
+  return {
+    confirm,
+    arrive,
+    start,
+    requestStart: startGuard.requestStart,
+    startingId,
+    startGuard,
+    noShow,
+    cancel,
+    reschedule,
+    closeDay,
+    refresh,
+  }
 }
