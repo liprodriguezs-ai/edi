@@ -86,6 +86,9 @@ edad (con edad corregida). *Recomiendo*: dejarlo; el niño sí acudió.
 curso recibe 401, **se pierden las respuestas no enviadas** y al volver a entrar la manda a la
 Agenda, no a la captura. *Recomiendo*: volver a la página de origen tras el login y guardar
 el borrador local.
+*Resuelto (2026-12-01)*: el límite de 3 se queda. Al terminar la sesión, el login avisa
+"Tu sesión terminó…" y, al volver a entrar, regresa a la pantalla donde estaba. Sin borrador
+local: las respuestas ya guardadas siguen en el servidor.
 
 **D9. Edad del paciente con tres formatos** en la misma ficha: lista "6 meses 10 días"
 (calendario), expediente "6 meses 13 días" (meses de 30), nutrición "0 año(s), 6 mes(es) y 10

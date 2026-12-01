@@ -1,6 +1,7 @@
 import { BUSINESS_CODES } from '@/shared/api/businessCodes'
 import { refreshTokenRequest } from '@/shared/auth/authService'
 import { IMPERSONATION_EXIT_PATH } from '@/shared/auth/impersonation'
+import { sessionEndedLoginUrl } from '@/shared/auth/loginRedirect'
 import { sessionStore } from '@/shared/auth/sessionStore'
 import { APP_CONFIG } from '@/shared/config/appConfig'
 import { usePermissionsModal } from '@/shared/hooks/usePermissionsModal'
@@ -99,7 +100,7 @@ function logoutAndReject(error: unknown, status: number, message: string): Promi
   refreshPromise = null
   sessionStore.getState().logout({ propagate: false })
   if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-    window.location.href = '/login'
+    window.location.href = sessionEndedLoginUrl(window.location.pathname + window.location.search)
   }
   const payload =
     error && typeof error === 'object' && 'response' in error
