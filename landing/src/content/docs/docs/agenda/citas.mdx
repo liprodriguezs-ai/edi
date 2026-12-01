@@ -187,6 +187,19 @@ Al iniciar la atención, EDI crea la visita con su folio (por ejemplo
   [Prueba EDI](/docs/expediente/prueba-edi/).
 - Si es de otro tipo, se abre el expediente del paciente.
 
+Si la cita es de **Prueba EDI** y el paciente ya tiene una Prueba EDI hoy (en
+captura o **Cerrada**), EDI pregunta antes en la ventana **Ya tiene una Prueba
+EDI hoy**:
+
+- **Atender sin aplicar otra**: inicia la atención, la cita pasa a **Atendida**
+  y se abre la prueba de hoy.
+- **Aplicar otra prueba**: inicia la atención y se abre la captura de una prueba
+  nueva, con su propio resultado.
+- **Cancelar**: no cambia nada; la cita sigue como estaba.
+
+Esto aplica igual en la agenda, la **Sala de espera** y la opción **Citas** del
+expediente.
+
 Un centro sin recepción puede iniciar la atención directo, sin marcar
 **Llegó**, siempre que sea el día de la cita.
 

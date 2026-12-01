@@ -16,3 +16,5 @@ metadata:
 
 - 2026-10-23: record panels (`patient/recordPanels.ts`, `?panel=editar-paciente` | `?panel=seguimiento&ref=<id>`): **Editar** opens `PatientFormSheet` (Cancelar/Actualizar); follow-ups open in a Sheet from Seguimientos and the Resumen card (actions Iniciar/Completar/Cancelar seguimiento/Registrar referencia). Back closes; link/reload reopens. Record menu stays visible on screening apply/result. New anchors on paciente.mdx: `#los-seguimientos-del-paciente`, `#los-paneles-del-expediente`.
 - Build quirk: `pnpm build` in landing fails parsing `pnpm-workspace.yaml` (`audit: true`, pnpm version mismatch); use `./node_modules/.bin/astro build`.
+
+- Same-day warning on "Nueva Prueba EDI"/"a elección" (2026-11-30): `screening/hooks/useStartScreening.ts` + `screening/utils/screeningStart.ts` (`resolveScreeningStart`, `findToday`). Draft/scored = continue capture; closed = dialog "Ya tiene una Prueba EDI hoy"; invalidated ignored. Documented in /docs/expediente/paciente#empezar-una-prueba-edi.
