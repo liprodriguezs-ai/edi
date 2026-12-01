@@ -113,7 +113,10 @@ un botón:
    la vista **Día** o **Semana**. Si usas el hueco, la fecha, la hora y el
    profesional ya vienen llenos.
 
-2. Busca al **Paciente** por nombre o CURP.
+2. Busca al **Paciente** por nombre o CURP. Si es su primera vez en el centro,
+   selecciona **¿No aparece? Nuevo paciente**: se abre el formulario de
+   **Nuevo paciente** a un lado. Al seleccionar **Registrar**, el paciente queda
+   elegido en la cita.
 
 3. Elige el **Tipo de cita**. La duración se llena sola según el tipo.
 
@@ -134,6 +137,10 @@ un botón:
 
 Puedes cambiar la duración entre 5 minutos y 8 horas.
 
+El enlace **¿No aparece? Nuevo paciente** aparece solo si tu rol puede dar de
+alta pacientes (los tres roles de la organización pueden), y no aparece cuando
+el paciente ya viene elegido, por ejemplo al agendar desde su expediente.
+
 <Aside type="note">
 Solo puedes agendar a futuro. Si haces clic en un hueco que ya pasó, EDI responde
 **Ese horario ya pasó**; para un paciente que ya está en el centro usa
@@ -152,7 +159,9 @@ Para un paciente que llega sin cita:
 
 1. Selecciona **Registrar sin cita**.
 
-2. Captura **Paciente**, **Tipo de cita** y **Profesional**.
+2. Captura **Paciente**, **Tipo de cita** y **Profesional**. Si el paciente no
+   aparece en la búsqueda, regístralo ahí mismo con **¿No aparece? Nuevo
+   paciente**, como al [agendar una cita](#agendar-una-cita).
 
 3. Selecciona **Registrar llegada**.
 
