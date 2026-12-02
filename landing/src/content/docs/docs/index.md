@@ -21,11 +21,12 @@ El manual está en construcción. Se completa conforme se documentan los módulo
 
 ## Si tu sesión termina
 
-Tu sesión puede terminar mientras trabajas: porque expiró, o porque tu cuenta se
-abrió en más equipos de los permitidos. Cada usuario tiene como máximo 3 sesiones
+Tu sesión puede terminar mientras trabajas o mientras no estás: porque expiró, o
+porque tu cuenta se abrió en más equipos de los permitidos. Cada usuario tiene como máximo 3 sesiones
 abiertas; al entrar en un cuarto equipo se cierra la más antigua.
 
-EDI te lleva a la pantalla de inicio de sesión con el aviso **Tu sesión terminó:
+Al seguir trabajando, recargar la página o volver más tarde, EDI te lleva a la
+pantalla de inicio de sesión con el aviso **Tu sesión terminó:
 expiró o se abrió con tu cuenta en otros equipos.** Vuelve a entrar con
 **Entrar al panel** y EDI te regresa a la pantalla donde estabas. Lo que ya
 estaba guardado, como las respuestas de una Prueba EDI, sigue guardado.

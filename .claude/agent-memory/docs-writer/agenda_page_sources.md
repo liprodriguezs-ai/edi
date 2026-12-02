@@ -16,3 +16,4 @@ metadata:
 - The booking form has NO health-center field (center derives from practitioner); the S13 422 "El profesional no atiende en ese centro de salud." is API-only, not documented.
 
 - Same-day warning on "Iniciar atención"/"Atender" for Prueba EDI appointments (2026-11-30): `appointment/hooks/useStartCareGuard.ts`, `appointment/components/SameDayStartDialog.tsx`, `screening/components/SameDayScreeningDialog.tsx`. Documented in /docs/agenda/citas under "Atender una cita".
+- "¿No aparece? Nuevo paciente" link under Paciente in the booking/walk-in form (2026-12-01): `AppointmentFormSheet.tsx` (gated by `create.patient` — all 3 org roles have it — and hidden when prefill.patient), opens `patient/components/PatientFormSheet.tsx` (title **Nuevo paciente**, save **Registrar**). The patient registration form itself has no manual section yet.

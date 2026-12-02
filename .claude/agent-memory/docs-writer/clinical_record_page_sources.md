@@ -26,3 +26,7 @@ metadata:
 
 ## Seguimientos: completar referencia a especialista (2026-12-01)
 - Rule: `FollowUpLifecycleService` + `FollowUpDomainException` (backend/Modules/FollowUp): type Referencia a especialista needs ≥1 referral before **Completar**; otherwise cancel with motivo. Form `frontend/src/modules/followUp/ReferralFormModal.tsx` (Especialidad*, Fecha de referencia*, Institución, Notas de resultado). Documented in `paciente.mdx#completar-una-referencia-a-especialista`.
+
+## Edad corregida en encabezado y tarjeta del paciente (2026-12-02)
+- `patient/hooks/usePatientCorrectedAge.ts` (GET /screening/corrected-age; needs `read.corrected_age`, weeks 20–36, server decides <24 meses), used by `PatientDetailPage.tsx` header and `PatientRecordNav.tsx` card: "edad · corregida X". Documented in `paciente.mdx#el-encabezado` (card bullet links there).
+- Session-ended notice also on reload/return (`shared/auth/useSession.ts` logout `sessionEnded`): `index.md#si-tu-sesión-termina`.

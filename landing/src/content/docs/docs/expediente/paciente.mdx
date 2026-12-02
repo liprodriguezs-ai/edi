@@ -30,7 +30,8 @@ menú general de EDI y muestra el del expediente:
 - **Volver a pacientes**, arriba: regresa a la lista de pacientes y al menú
   general.
 - La tarjeta del paciente: sus iniciales y su nombre completo, y debajo su edad y
-  su sexo, por ejemplo *128 meses 29 días · Femenino*.
+  su sexo, por ejemplo *128 meses 29 días · Femenino*. Si el paciente nació
+  prematuro, también su edad corregida; ver [El encabezado](#el-encabezado).
 - Las opciones del expediente, en tres grupos.
 
 Este menú sigue a la vista mientras capturas una Prueba EDI o consultas su
@@ -57,6 +58,13 @@ El título de la página es la opción que elegiste en el menú, por ejemplo
 **Resumen** o **Estado nutricional**. Debajo están el nombre y la edad del
 paciente, y la etiqueta **Última Prueba EDI** con el color de la última prueba
 calificada.
+
+Si el paciente es menor de 2 años y nació antes de las 37 semanas de gestación,
+junto a su edad aparece también su **edad corregida por prematurez**, por ejemplo
+*Sofía García Ruiz · 7 meses 17 días · corregida 5 meses 22 días*. Es el mismo
+cálculo de **Edad corregida** y de la Prueba EDI. Aparece solo si **Antecedentes
+perinatales** tiene la **Edad gestacional (semanas)** y tu rol puede ver **Edad
+corregida**; al guardar **Antecedentes perinatales** se actualiza.
 
 A la derecha están los botones, en cualquier opción del menú:
 
