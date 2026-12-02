@@ -105,6 +105,8 @@ guardar, el paciente queda seleccionado. Sólo lo ve quien puede crear pacientes
 
 **D11. "Talla al nacer (mm)".** En consulta se mide en centímetros. *Recomiendo*: capturar en
 cm y guardar en mm (como ya se hace con peso/talla de la prueba).
+*Resuelto (2026-12-01)*: "Talla al nacer (cm)" con un decimal (p. ej. 49.5); se guarda en
+mm como antes, sin cambio en el servidor.
 
 **D12. La cabecera del expediente sólo muestra edad cronológica** aun para prematuros.
 *Recomiendo*: agregar "corregida" cuando aplique (la captura ya lo hace).

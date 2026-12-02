@@ -5,8 +5,10 @@ import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
 import {
+  birthLengthCm,
   birthRecordFormSchema,
   booleanToTriState,
+  toBirthRecordPayload,
   triStateToBoolean,
   type BirthRecordFormValues,
   type IBirthRecord,
@@ -29,18 +31,41 @@ const NUMBER_FIELDS: Array<{
   label: string
   min: number
   max: number
+  step?: number
   colSpan?: 4 | 6 | 12
 }> = [
-  { name: 'gestational_age_weeks', label: 'Edad gestacional (semanas)', min: 20, max: 44, colSpan: 4 },
+  {
+    name: 'gestational_age_weeks',
+    label: 'Edad gestacional (semanas)',
+    min: 20,
+    max: 44,
+    colSpan: 4,
+  },
   { name: 'birth_weight_grams', label: 'Peso al nacer (g)', min: 400, max: 7000, colSpan: 4 },
-  { name: 'birth_length_mm', label: 'Talla al nacer (mm)', min: 200, max: 650, colSpan: 4 },
+  {
+    name: 'birth_length_cm',
+    label: 'Talla al nacer (cm)',
+    min: 20,
+    max: 65,
+    step: 0.1,
+    colSpan: 4,
+  },
   { name: 'prenatal_visit_count', label: 'Consultas prenatales', min: 0, max: 40, colSpan: 4 },
   { name: 'nicu_days', label: 'Días en UCIN', min: 0, max: 365, colSpan: 4 },
-  { name: 'mother_age_at_birth_years', label: 'Edad de la madre al parto (años)', min: 10, max: 60, colSpan: 4 },
+  {
+    name: 'mother_age_at_birth_years',
+    label: 'Edad de la madre al parto (años)',
+    min: 10,
+    max: 60,
+    colSpan: 4,
+  },
   { name: 'breastfeeding_months', label: 'Meses de lactancia', min: 0, max: 71, colSpan: 4 },
 ]
 
-const TRI_STATE_FIELDS: Array<{ name: 'had_pregnancy_complication' | 'had_delivery_complication' | 'early_breastfeeding'; label: string }> = [
+const TRI_STATE_FIELDS: Array<{
+  name: 'had_pregnancy_complication' | 'had_delivery_complication' | 'early_breastfeeding'
+  label: string
+}> = [
   { name: 'had_pregnancy_complication', label: 'Complicación durante el embarazo' },
   { name: 'had_delivery_complication', label: 'Complicación durante el parto' },
   { name: 'early_breastfeeding', label: 'Lactancia iniciada temprano' },
@@ -65,7 +90,9 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
   useEffect(() => {
     let cancelled = false
     setIsLoading(true)
-    BirthRecordResource.search({ filters: [{ field: 'patient_id', operator: '=', value: patientId }] })
+    BirthRecordResource.search({
+      filters: [{ field: 'patient_id', operator: '=', value: patientId }],
+    })
       .then((response) => {
         if (!cancelled) setRecord(response.data[0] ?? null)
       })
@@ -85,7 +112,7 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
       patient_id: patientId,
       gestational_age_weeks: record?.gestational_age_weeks ?? null,
       birth_weight_grams: record?.birth_weight_grams ?? null,
-      birth_length_mm: record?.birth_length_mm ?? null,
+      birth_length_cm: birthLengthCm(record?.birth_length_mm),
       prenatal_visit_count: record?.prenatal_visit_count ?? null,
       had_pregnancy_complication: record?.had_pregnancy_complication ?? null,
       had_delivery_complication: record?.had_delivery_complication ?? null,
@@ -115,9 +142,10 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
   const doSubmit = handleSubmit(async (values) => {
     setIsSaving(true)
     try {
+      const payload = toBirthRecordPayload(values)
       const saved = record
-        ? await BirthRecordResource.update(record.id, values)
-        : await BirthRecordResource.create(values)
+        ? await BirthRecordResource.update(record.id, payload)
+        : await BirthRecordResource.create(payload)
       setRecord(saved)
       toast.success('Antecedentes perinatales guardados')
     } catch (err) {
@@ -133,7 +161,7 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
   })
 
   if (isLoading) {
-    return <InlineLoading name="birth-record-form" lines={4} />
+    return <InlineLoading name='birth-record-form' lines={4} />
   }
 
   const canWrite = record ? permissions.canUpdate : permissions.canCreate
@@ -141,7 +169,7 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
   const submitLabel = record ? 'Actualizar' : 'Guardar'
 
   return (
-    <form onSubmit={(e) => void doSubmit(e)} className="space-y-6">
+    <form onSubmit={(e) => void doSubmit(e)} className='space-y-6'>
       <FieldGroup>
         <FieldGrid>
           {NUMBER_FIELDS.map((f) => (
@@ -149,20 +177,23 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
               <FieldLabel htmlFor={`birth-${f.name}`}>{f.label}</FieldLabel>
               <Input
                 id={`birth-${f.name}`}
-                type="number"
-                placeholder="Se ignora"
+                type='number'
+                step={f.step ?? 1}
+                placeholder='Se ignora'
                 disabled={isLocked}
                 {...register(f.name, {
                   setValueAs: (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
                 })}
               />
-              <FieldError>{(errors[f.name] as { message?: string } | undefined)?.message}</FieldError>
+              <FieldError>
+                {(errors[f.name] as { message?: string } | undefined)?.message}
+              </FieldError>
             </Field>
           ))}
         </FieldGrid>
       </FieldGroup>
 
-      <div className="space-y-4">
+      <div className='space-y-4'>
         {TRI_STATE_FIELDS.map((f) => (
           <Field key={f.name}>
             <FieldLabel>{f.label}</FieldLabel>
@@ -173,19 +204,19 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
                 <RadioGroup
                   value={booleanToTriState(field.value)}
                   onValueChange={(v) => field.onChange(triStateToBoolean(v as TriState))}
-                  className="flex flex-row gap-6"
+                  className='flex flex-row gap-6'
                   disabled={isLocked}
                 >
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="yes" id={`${f.name}-yes`} />
+                  <div className='flex items-center gap-2'>
+                    <RadioGroupItem value='yes' id={`${f.name}-yes`} />
                     <Label htmlFor={`${f.name}-yes`}>Sí</Label>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="no" id={`${f.name}-no`} />
+                  <div className='flex items-center gap-2'>
+                    <RadioGroupItem value='no' id={`${f.name}-no`} />
                     <Label htmlFor={`${f.name}-no`}>No</Label>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <RadioGroupItem value="unknown" id={`${f.name}-unknown`} />
+                  <div className='flex items-center gap-2'>
+                    <RadioGroupItem value='unknown' id={`${f.name}-unknown`} />
                     <Label htmlFor={`${f.name}-unknown`}>Se ignora</Label>
                   </div>
                 </RadioGroup>
@@ -196,13 +227,13 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
       </div>
 
       {canWrite ? (
-        <div className="flex justify-end">
-          <Button type="submit" loading={isSaving}>
+        <div className='flex justify-end'>
+          <Button type='submit' loading={isSaving}>
             {isSaving ? 'Guardando…' : submitLabel}
           </Button>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">
+        <p className='text-sm text-muted-foreground'>
           Sólo lectura: los antecedentes perinatales los captura el personal clínico.
         </p>
       )}

@@ -1,6 +1,8 @@
 import {
+  birthLengthCm,
   birthRecordFormSchema,
   booleanToTriState,
+  toBirthRecordPayload,
   triStateToBoolean,
 } from '@/modules/patient/schemas/birthRecordSchema'
 import { describe, expect, it } from 'vitest'
@@ -13,7 +15,7 @@ describe('birthRecordFormSchema', () => {
       patient_id: PATIENT_ID,
       gestational_age_weeks: null,
       birth_weight_grams: null,
-      birth_length_mm: null,
+      birth_length_cm: null,
       prenatal_visit_count: null,
       had_pregnancy_complication: null,
       had_delivery_complication: null,
@@ -38,8 +40,8 @@ describe('birthRecordFormSchema', () => {
     ['gestational_age_weeks', 45],
     ['birth_weight_grams', 399],
     ['birth_weight_grams', 7001],
-    ['birth_length_mm', 199],
-    ['birth_length_mm', 651],
+    ['birth_length_cm', 19.9],
+    ['birth_length_cm', 65.1],
     ['prenatal_visit_count', -1],
     ['prenatal_visit_count', 41],
     ['nicu_days', -1],
@@ -54,8 +56,34 @@ describe('birthRecordFormSchema', () => {
   })
 
   it('rejects a decimal value (integers only, minor units)', () => {
-    const result = birthRecordFormSchema.safeParse({ patient_id: PATIENT_ID, birth_weight_grams: 3100.5 })
+    const result = birthRecordFormSchema.safeParse({
+      patient_id: PATIENT_ID,
+      birth_weight_grams: 3100.5,
+    })
     expect(result.success).toBe(false)
+  })
+})
+
+describe('birth length in centimetres (QA 2026-10-25 D11)', () => {
+  it('accepts one decimal and rejects two', () => {
+    expect(
+      birthRecordFormSchema.safeParse({ patient_id: PATIENT_ID, birth_length_cm: 49.5 }).success
+    ).toBe(true)
+    expect(
+      birthRecordFormSchema.safeParse({ patient_id: PATIENT_ID, birth_length_cm: 49.55 }).success
+    ).toBe(false)
+  })
+
+  it('sends millimetres to the API and shows centimetres back', () => {
+    expect(toBirthRecordPayload({ patient_id: PATIENT_ID, birth_length_cm: 49.5 })).toEqual({
+      patient_id: PATIENT_ID,
+      birth_length_mm: 495,
+    })
+    expect(
+      toBirthRecordPayload({ patient_id: PATIENT_ID, birth_length_cm: null }).birth_length_mm
+    ).toBeNull()
+    expect(birthLengthCm(495)).toBe(49.5)
+    expect(birthLengthCm(null)).toBeNull()
   })
 })
 

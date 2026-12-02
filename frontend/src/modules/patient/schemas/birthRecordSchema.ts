@@ -1,3 +1,4 @@
+import { cmToMillimetres } from '@/modules/nutrition/utils/nutritionalStatus'
 import type { IEntity } from '@/shared/interfaces/Entity'
 import { z } from 'zod'
 
@@ -14,7 +15,15 @@ export const birthRecordFormSchema = z.object({
   patient_id: z.string().min(1),
   gestational_age_weeks: optionalRangedInt(20, 44),
   birth_weight_grams: optionalRangedInt(400, 7000),
-  birth_length_mm: optionalRangedInt(200, 650),
+  // Captured in cm with one decimal, as on the birth certificate; stored in mm
+  // (QA 2026-10-25 D11). See toBirthRecordPayload.
+  birth_length_cm: z
+    .number()
+    .min(20, 'El mínimo es 20 cm')
+    .max(65, 'El máximo es 65 cm')
+    .refine((cm) => Math.abs(cm * 10 - Math.round(cm * 10)) < 1e-9, 'Usa como máximo un decimal')
+    .nullable()
+    .optional(),
   prenatal_visit_count: optionalRangedInt(0, 40),
   had_pregnancy_complication: z.boolean().nullable().optional(),
   had_delivery_complication: z.boolean().nullable().optional(),
@@ -23,6 +32,29 @@ export const birthRecordFormSchema = z.object({
   early_breastfeeding: z.boolean().nullable().optional(),
   breastfeeding_months: optionalRangedInt(0, 71),
 })
+
+export type BirthRecordPayload = Omit<BirthRecordFormValues, 'birth_length_cm'> & {
+  birth_length_mm: number | null
+}
+
+/** Form values → API body: the birth length goes back to millimetres. */
+export function toBirthRecordPayload({
+  birth_length_cm,
+  ...rest
+}: BirthRecordFormValues): BirthRecordPayload {
+  return {
+    ...rest,
+    birth_length_mm:
+      birth_length_cm === null || birth_length_cm === undefined
+        ? null
+        : cmToMillimetres(birth_length_cm),
+  }
+}
+
+/** Stored millimetres → the centimetres shown in the form. */
+export function birthLengthCm(millimetres: number | null | undefined): number | null {
+  return millimetres === null || millimetres === undefined ? null : millimetres / 10
+}
 
 export interface IBirthRecord extends IEntity {
   patient_id: string
