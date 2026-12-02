@@ -121,6 +121,7 @@ capturados (ver C4). Hoy la enfermera los contesta de nuevo a mano.
 
 **D14. CURP con fecha distinta a la de nacimiento** se acepta (sólo bandera interna
 `curp_mismatch`). ¿Se avisa en pantalla?
+*Decidido (2026-12-02)*: se queda así, no es prioritario.
 
 **D15. "Perfil de Usuario"** (RFC/CURP del personal, resto de plantilla) llega al menú sin
 ruta. ¿Se elimina el módulo?
