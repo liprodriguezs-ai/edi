@@ -110,6 +110,10 @@ mm como antes, sin cambio en el servidor.
 
 **D12. La cabecera del expediente sólo muestra edad cronológica** aun para prematuros.
 *Recomiendo*: agregar "corregida" cuando aplique (la captura ya lo hace).
+*Resuelto (2026-12-02)*: la cabecera y la tarjeta del expediente dicen "7 meses 17 días ·
+corregida 5 meses 22 días" en prematuros menores de 2 años. La calcula el servidor
+(GET /screening/corrected-age, la misma regla de la Prueba EDI); sólo para quien tiene
+permiso de "Edad corregida".
 
 **D13. Consultas prenatales y días en UCIN no derivan su factor de riesgo**, aunque están
 capturados (ver C4). Hoy la enfermera los contesta de nuevo a mano.

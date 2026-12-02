@@ -45,6 +45,10 @@ import { ChosenGroupStep } from '@/modules/screening/components/ChosenGroupStep'
 import { useMultiplePermissions, usePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import { formatCivilAge } from '@/shared/utils/ageFormat'
+import {
+  ageWithCorrectedCopy,
+  usePatientCorrectedAge,
+} from '@/modules/patient/hooks/usePatientCorrectedAge'
 import { tenantToday } from '@/shared/utils/tenantTime'
 import { CalendarPlus, ClipboardCheck, Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -92,6 +96,7 @@ export function PatientDetailPage() {
   const patientId = id ?? ''
   const patientQuery = usePatient(patientId)
   const patient = patientQuery.data ?? null
+  const correctedAge = usePatientCorrectedAge(patient)
   const screenings = usePatientScreenings(patientId, Boolean(id) && permissions.readScreenings)
   const nextAppointment = usePatientNextAppointment(
     patientId,
@@ -132,7 +137,10 @@ export function PatientDetailPage() {
 
   const lastScreening = lastScoredScreening(screenings.data ?? [])
   const openScreening = latestOpenScreening(screenings.data ?? [])
-  const ageLabel = formatCivilAge(patient.birth_date, tenantToday(timeZone))
+  const ageLabel = ageWithCorrectedCopy(
+    formatCivilAge(patient.birth_date, tenantToday(timeZone)),
+    correctedAge
+  )
 
   const sectionContent: Record<RecordSection, () => ReactNode> = {
     resumen: () => (

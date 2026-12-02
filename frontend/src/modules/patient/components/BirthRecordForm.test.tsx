@@ -4,8 +4,17 @@
  */
 import { BirthRecordForm } from '@/modules/patient/components/BirthRecordForm'
 import { apiClient } from '@/shared/api/apiClient'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+function renderForm() {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BirthRecordForm patientId="patient-1" />
+    </QueryClientProvider>
+  )
+}
 
 const MOCK_SESSION_STATE = { profile: { abilities: ['read.birth_record'] } }
 
@@ -29,7 +38,7 @@ describe('BirthRecordForm — permissions', () => {
   })
 
   it('shows the record read-only without write permission', async () => {
-    render(<BirthRecordForm patientId="patient-1" />)
+    renderForm()
 
     const weeks = await screen.findByLabelText(/semanas/i)
     expect(weeks).toBeDisabled()
@@ -39,7 +48,7 @@ describe('BirthRecordForm — permissions', () => {
 
   it('stays editable with the update permission', async () => {
     MOCK_SESSION_STATE.profile.abilities = ['read.birth_record', 'update.birth_record']
-    render(<BirthRecordForm patientId="patient-1" />)
+    renderForm()
 
     expect(await screen.findByLabelText(/semanas/i)).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Actualizar' })).toBeInTheDocument()

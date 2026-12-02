@@ -19,6 +19,11 @@ vi.mock('@/modules/patient/hooks/usePatientRecord', () => ({
   usePatient: () => ({ data: PATIENT, isLoading: false }),
 }))
 
+vi.mock('@/modules/patient/hooks/usePatientCorrectedAge', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/modules/patient/hooks/usePatientCorrectedAge')>()),
+  usePatientCorrectedAge: () => null,
+}))
+
 vi.mock('@/shared/hooks/usePermissions', () => ({
   usePermissions: () => true,
   useMultiplePermissions: (map: Record<string, string>) =>

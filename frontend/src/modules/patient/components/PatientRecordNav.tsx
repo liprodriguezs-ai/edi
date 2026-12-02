@@ -9,6 +9,10 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 import { NavSkeleton } from '@/components/nav-skeleton'
+import {
+  ageWithCorrectedCopy,
+  usePatientCorrectedAge,
+} from '@/modules/patient/hooks/usePatientCorrectedAge'
 import { usePatient } from '@/modules/patient/hooks/usePatientRecord'
 import type { RecordRoute } from '@/modules/patient/recordContext'
 import {
@@ -38,7 +42,11 @@ function initials(patient: IPatient): string {
 /** Name on top (next to the initials), age and sex on their own line below. */
 function PatientCard({ patient }: { patient: IPatient }) {
   const timeZone = useTenantTimeZone()
-  const age = formatCivilAge(patient.birth_date, tenantToday(timeZone))
+  const correctedAge = usePatientCorrectedAge(patient)
+  const age = ageWithCorrectedCopy(
+    formatCivilAge(patient.birth_date, tenantToday(timeZone)),
+    correctedAge
+  )
   const details = [age, patient.sex?.name].filter(Boolean).join(' · ')
 
   return (
@@ -89,7 +97,11 @@ export function PatientRecordNav({ route }: { route: RecordRoute }) {
       <SidebarGroup className='gap-3'>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip='Volver a pacientes' className='text-muted-foreground'>
+            <SidebarMenuButton
+              asChild
+              tooltip='Volver a pacientes'
+              className='text-muted-foreground'
+            >
               <Link to='/patient' onClick={closeMobileSidebar}>
                 <ChevronLeft />
                 <span>Volver a pacientes</span>

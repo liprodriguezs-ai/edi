@@ -44,12 +44,16 @@ export interface IPatient extends IEntity {
   notes?: string | null
   sex?: { id: string; name: string } | null
   health_center?: { id: string; name: string } | null
+  /** Only when requested with `include=birth_record` (the record header's corrected age). */
+  birth_record?: { gestational_age_weeks?: number | null } | null
 }
 
 export type PatientFormValues = z.infer<typeof patientFormSchema>
 
 /** Construye el nombre completo mostrando solo lo que existe (D-13). */
-export function patientFullName(patient: Pick<IPatient, 'first_name' | 'last_name_paternal' | 'last_name_maternal'>): string {
+export function patientFullName(
+  patient: Pick<IPatient, 'first_name' | 'last_name_paternal' | 'last_name_maternal'>
+): string {
   return [patient.first_name, patient.last_name_paternal, patient.last_name_maternal]
     .filter((part) => part && part.trim() !== '')
     .join(' ')

@@ -17,7 +17,9 @@ import {
 import { BirthRecordResource } from '@/modules/patient/services/BirthRecordResource'
 import { useMultiplePermissions } from '@/shared/hooks/usePermissions'
 import { toast } from '@/shared/hooks/useToast'
+import { patientQueryKey } from '@/modules/patient/hooks/usePatientRecord'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { Controller, useForm, type DefaultValues } from 'react-hook-form'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
@@ -77,6 +79,7 @@ const TRI_STATE_FIELDS: Array<{
  * usan un tri-state Sí/No/Se ignora, nunca un checkbox binario.
  */
 export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
+  const queryClient = useQueryClient()
   const [record, setRecord] = useState<IBirthRecord | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -147,6 +150,8 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
         ? await BirthRecordResource.update(record.id, payload)
         : await BirthRecordResource.create(payload)
       setRecord(saved)
+      // The record header reads the gestational age for the corrected age (D12).
+      void queryClient.invalidateQueries({ queryKey: patientQueryKey(patientId) })
       toast.success('Antecedentes perinatales guardados')
     } catch (err) {
       if (err instanceof ApiError) {

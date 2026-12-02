@@ -34,7 +34,8 @@ export function lastScoredScreening(screenings: IScreening[]): IScreening | null
   return (
     [...screenings]
       .filter((item) => item.result_color && item.screening_status?.key !== 'invalidated')
-      .sort((a, b) => (b.visit?.visit_date ?? '').localeCompare(a.visit?.visit_date ?? ''))[0] ?? null
+      .sort((a, b) => (b.visit?.visit_date ?? '').localeCompare(a.visit?.visit_date ?? ''))[0] ??
+    null
   )
 }
 
@@ -43,7 +44,8 @@ export function latestOpenScreening(screenings: IScreening[]): IScreening | null
   return (
     [...screenings]
       .filter((item) => canContinueApplication(item.screening_status?.key))
-      .sort((a, b) => (b.visit?.visit_date ?? '').localeCompare(a.visit?.visit_date ?? ''))[0] ?? null
+      .sort((a, b) => (b.visit?.visit_date ?? '').localeCompare(a.visit?.visit_date ?? ''))[0] ??
+    null
   )
 }
 
@@ -61,7 +63,11 @@ export function usePatientNextAppointment(patientId: string, enabled: boolean) {
           { field: 'starts_at', operator: '>=', value: Temporal.Now.instant().toString() },
         ],
         sort: [{ field: 'starts_at', direction: 'asc' }],
-        includes: [{ relation: 'appointment_type' }, { relation: 'appointment_status' }, { relation: 'practitioner.user' }],
+        includes: [
+          { relation: 'appointment_type' },
+          { relation: 'appointment_status' },
+          { relation: 'practitioner.user' },
+        ],
         limit: 10,
       })
       return response.data.find((item) => UPCOMING.includes(appointmentStatusKey(item))) ?? null
@@ -100,6 +106,7 @@ export function usePatient(patientId: string) {
   return useQuery({
     queryKey: patientQueryKey(patientId),
     enabled: patientId !== '',
-    queryFn: (): Promise<IPatient> => PatientResource.show(patientId, { include: 'sex' }),
+    queryFn: (): Promise<IPatient> =>
+      PatientResource.show(patientId, { include: 'sex,birth_record' }),
   })
 }
