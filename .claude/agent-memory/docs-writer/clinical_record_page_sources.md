@@ -23,3 +23,6 @@ metadata:
 - UI: `frontend/src/modules/nutrition/components/{PatientNutritionTab,NutritionalAssessmentFormModal,ScreeningNutritionalStatus}.tsx`; age copy `measurementAgeCopy` in `modules/nutrition/schema.ts`.
 - Rule: `NutritionalAssessmentService::evaluate` uses Screening `AgeResolver` (<37 sem y <24 meses → edad corregida); weeks from birth record field **Edad gestacional (semanas)**; missing/implausible → chronological.
 - No dedicated nutrition page exists; the manual's only nutrition text is that section.
+
+## Seguimientos: completar referencia a especialista (2026-12-01)
+- Rule: `FollowUpLifecycleService` + `FollowUpDomainException` (backend/Modules/FollowUp): type Referencia a especialista needs ≥1 referral before **Completar**; otherwise cancel with motivo. Form `frontend/src/modules/followUp/ReferralFormModal.tsx` (Especialidad*, Fecha de referencia*, Institución, Notas de resultado). Documented in `paciente.mdx#completar-una-referencia-a-especialista`.
