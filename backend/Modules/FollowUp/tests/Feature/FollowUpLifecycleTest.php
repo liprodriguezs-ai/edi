@@ -42,6 +42,19 @@ final class FollowUpLifecycleTest extends TestCase
         return [$screeningId, $followUpId];
     }
 
+    private function recordReferral(string $token, $tenant, string $followUpId): void
+    {
+        $specialtyId = $this->inTenant($tenant, fn () => ReferralSpecialty::firstOrFail()->id);
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/referral', [
+                'follow_up_id' => $followUpId,
+                'referral_specialty_id' => $specialtyId,
+                'referred_at' => now()->toDateString(),
+            ])
+            ->assertCreated();
+    }
+
     public function test_transition_matrix_start_complete_cancel(): void
     {
         $this->seedPlatformRegistry();
@@ -56,8 +69,58 @@ final class FollowUpLifecycleTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.follow_up_status_id', FollowUpStatus::IN_PROGRESS);
 
+        $this->recordReferral($token, $tenant, $followUpId);
+
         $this->tenantRequest($token, $tenant)
             ->postJson("/api/follow_up/{$followUpId}/complete")
+            ->assertOk()
+            ->assertJsonPath('data.follow_up_status_id', FollowUpStatus::COMPLETED);
+    }
+
+    /**
+     * QA 2026-10-25 D7: a completed specialist referral always says where the
+     * patient was sent; without a referral it can only be cancelled.
+     */
+    public function test_a_specialist_referral_cannot_be_completed_without_a_referral(): void
+    {
+        $this->seedPlatformRegistry();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+
+        [, $followUpId] = $this->completedRedFollowUp($token, $tenant);
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson("/api/follow_up/{$followUpId}/complete")
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'FOLLOW_UP_REFERRAL_REQUIRED');
+
+        $this->inTenant($tenant, function () use ($followUpId): void {
+            $followUp = FollowUp::findOrFail($followUpId);
+            $this->assertNotSame(FollowUpStatus::COMPLETED, $followUp->follow_up_status_id);
+            $this->assertNull($followUp->completed_at);
+        });
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson("/api/follow_up/{$followUpId}/cancel", ['reason' => 'La familia no aceptó la referencia'])
+            ->assertOk()
+            ->assertJsonPath('data.follow_up_status_id', FollowUpStatus::CANCELLED);
+    }
+
+    public function test_other_follow_up_types_complete_without_a_referral(): void
+    {
+        $this->seedPlatformRegistry();
+        $tenant = $this->makeTenant();
+        $this->seedTenant($tenant);
+        $token = $this->administratorToken($tenant);
+
+        [$screeningId] = $this->completedRedFollowUp($token, $tenant);
+        $otherId = $this->inTenant($tenant, fn () => FollowUp::where('screening_id', $screeningId)
+            ->where('follow_up_type_id', '!=', FollowUpType::SPECIALIST_REFERRAL)
+            ->firstOrFail()->id);
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson("/api/follow_up/{$otherId}/complete")
             ->assertOk()
             ->assertJsonPath('data.follow_up_status_id', FollowUpStatus::COMPLETED);
     }
@@ -122,6 +185,7 @@ final class FollowUpLifecycleTest extends TestCase
         $token = $this->administratorToken($tenant);
 
         [, $followUpId] = $this->completedRedFollowUp($token, $tenant);
+        $this->recordReferral($token, $tenant, $followUpId);
 
         $this->tenantRequest($token, $tenant)->postJson("/api/follow_up/{$followUpId}/complete")->assertOk();
 

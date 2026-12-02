@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\FollowUp\Exceptions\FollowUpDomainException;
 use Modules\FollowUp\Models\FollowUp;
 use Modules\FollowUp\Models\FollowUpStatus;
+use Modules\FollowUp\Models\FollowUpType;
 
 /**
  * start/complete/cancel (design D10, REQ-FUP-006). Every mutation locks the
@@ -45,13 +46,19 @@ final class FollowUpLifecycleService
     /**
      * REQ-FUP-006 -- open -> completed (manual). closed_by_screening_id
      * stays NULL, distinguishing a manual close from the auto-close step
-     * (REQ-FUP-004/D5).
+     * (REQ-FUP-004/D5). A specialist referral needs at least one referral
+     * recorded first, so a completed one always says where the patient was
+     * sent (QA 2026-10-25 D7); without it, cancel with a reason instead.
      */
     public function complete(FollowUp $followUp): FollowUp
     {
         return DB::transaction(function () use ($followUp): FollowUp {
             $locked = $this->lock($followUp);
             $this->assertOpen($locked);
+
+            if ($locked->follow_up_type_id === FollowUpType::SPECIALIST_REFERRAL && ! $locked->referrals()->exists()) {
+                throw FollowUpDomainException::referralRequired();
+            }
 
             $locked->forceFill([
                 'follow_up_status_id' => FollowUpStatus::COMPLETED,

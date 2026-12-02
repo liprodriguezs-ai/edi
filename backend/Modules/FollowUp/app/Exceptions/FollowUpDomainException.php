@@ -59,6 +59,15 @@ final class FollowUpDomainException extends Exception implements ShouldntReport
         );
     }
 
+    public static function referralRequired(): self
+    {
+        return new self(
+            'Registra al menos una referencia antes de completar el seguimiento. Si no se refirió al paciente, cancela el seguimiento con el motivo.',
+            'FOLLOW_UP_REFERRAL_REQUIRED',
+            422,
+        );
+    }
+
     public static function screeningNotEligible(): self
     {
         return new self(

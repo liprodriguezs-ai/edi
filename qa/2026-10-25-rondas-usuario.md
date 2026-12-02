@@ -81,6 +81,9 @@ edad (con edad corregida). *Recomiendo*: dejarlo; el niño sí acudió.
 
 **D7. Completar "Referencia a especialista" sin registrar ninguna referencia** está permitido.
 *Recomiendo*: exigir al menos una.
+*Resuelto (2026-12-01)*: "Completar" una referencia a especialista sin ninguna referencia
+registrada responde "Registra al menos una referencia antes de completar el seguimiento…".
+Si no se refirió al paciente, se cancela con el motivo. Los demás tipos no cambian.
 
 **D8. Límite de 3 sesiones por usuario.** Si la enfermera entra en otro equipo, la captura en
 curso recibe 401, **se pierden las respuestas no enviadas** y al volver a entrar la manda a la
