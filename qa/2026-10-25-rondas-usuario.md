@@ -134,6 +134,12 @@ vista Lista; el detalle de un seguimiento no enlaza a la prueba que lo originó;
 de fecha distintos (nativo vs. calendario); testimonio "Dra. Lorena Ramírez" en el login
 (¿real?); "Autoritativo"/"Motor 1.0.0" en el historial de calificaciones; el aviso de
 "no aplicable" da la edad en días ("2196 días").
+*Resuelto (2026-12-02)*: leyenda "En espera" (igual que la etiqueta); "Cerrar día" también en
+vista Lista (cierra el primer día de la lista y el diálogo dice la fecha); el seguimiento
+enlaza "Ver la Prueba EDI que lo originó"; sin testimonios inventados en login y registro;
+el historial dice "Oficial"/"Simulación" y "Instrumento", sin "Motor". El "2196 días" ya lo
+resolvió C1. Pendientes por decisión: desplazar el calendario a la hora actual y unificar
+los controles de fecha.
 
 ---
 
@@ -175,6 +181,7 @@ el dato del expediente debajo de la pregunta, sólo como referencia ("Expediente
 prenatal").
 
 **C5. Límite superior 2159 días** (ver C1): "5 años 11 meses" de calendario llega a ~2190.
+*Resuelto con C1*: los grupos se eligen por meses cumplidos, así que 5 años 11 meses entra.
 
 **C6. Reactivo repetido**: el alterno de Motriz gruesa del Grupo 3 ("Sostenido por el tronco…
 mantiene su cabeza firme") es casi la misma pregunta que una Señal de Alarma del Grupo 4.

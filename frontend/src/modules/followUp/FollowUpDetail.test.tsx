@@ -46,7 +46,7 @@ describe('FollowUpDetail — smoke', () => {
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
-          <FollowUpDetail followUpId="fu-1" />
+          <FollowUpDetail followUpId='fu-1' />
         </MemoryRouter>
       </QueryClientProvider>
     )
@@ -54,5 +54,10 @@ describe('FollowUpDetail — smoke', () => {
     expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByText('Pendiente')).toBeInTheDocument()
     expect(screen.getByText('Reaplicación a 3 meses')).toBeInTheDocument()
+    // QA 2026-10-25 D16: the follow-up links back to the test that opened it.
+    expect(screen.getByRole('link', { name: 'Ver la Prueba EDI que lo originó' })).toHaveAttribute(
+      'href',
+      '/screening/screening-1'
+    )
   })
 })

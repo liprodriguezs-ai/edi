@@ -65,10 +65,6 @@ export function LoginForm() {
         <AuthBrandPanel
           headline='El tamiz EDI, resuelto en la consulta.'
           subtext='Aplicación, resultado y seguimiento del desarrollo infantil. Bienvenido de vuelta.'
-          quote='Antes sumaba los reactivos a mano al final de la consulta. Ahora cierro el tamiz y el semáforo ya está, con la edad corregida aplicada.'
-          author='Dra. Lorena Ramírez'
-          authorMeta='Pediatra · CS Xochimilco'
-          authorInitials='LR'
         />
       }
     >

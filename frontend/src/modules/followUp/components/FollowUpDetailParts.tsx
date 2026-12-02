@@ -9,6 +9,7 @@ import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { InlineEmpty } from '@/shared/components/molecules/InlineEmpty'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
+import { Link } from 'react-router-dom'
 
 /**
  * Pieces of the follow-up detail shared by its page (`FollowUpDetail`, from the
@@ -26,8 +27,20 @@ export function FollowUpStatusMeta({ followUp }: { followUp: IFollowUp }) {
       </StatusPill>
       <span className='text-xs'>
         Fecha límite:{' '}
-        <span className='font-mono tabular-nums'>{displayFormatDate(followUp.due_date, 'mediumDate')}</span>
+        <span className='font-mono tabular-nums'>
+          {displayFormatDate(followUp.due_date, 'mediumDate')}
+        </span>
       </span>
+      {followUp.screening_id && (
+        <PermissionGuard permission='read.screening'>
+          <Link
+            to={`/screening/${followUp.screening_id}`}
+            className='text-xs text-[var(--b)] underline-offset-4 hover:underline'
+          >
+            Ver la Prueba EDI que lo originó
+          </Link>
+        </PermissionGuard>
+      )}
     </>
   )
 }
@@ -38,7 +51,10 @@ interface FollowUpActionButtonsProps {
   cancelLabel?: string
 }
 
-export function FollowUpActionButtons({ actions, cancelLabel = 'Cancelar' }: FollowUpActionButtonsProps) {
+export function FollowUpActionButtons({
+  actions,
+  cancelLabel = 'Cancelar',
+}: FollowUpActionButtonsProps) {
   return (
     <PermissionGuard permission='update.follow_up'>
       {actions.canStart && (
@@ -57,7 +73,13 @@ export function FollowUpActionButtons({ actions, cancelLabel = 'Cancelar' }: Fol
 }
 
 /** Cancellation reason, notes and referrals; nothing when none applies. */
-export function FollowUpDetailSections({ followUp, actions }: { followUp: IFollowUp; actions: FollowUpActions }) {
+export function FollowUpDetailSections({
+  followUp,
+  actions,
+}: {
+  followUp: IFollowUp
+  actions: FollowUpActions
+}) {
   if (!followUp.cancellation_reason && !followUp.notes && !actions.isReferralType) return null
 
   return (
@@ -98,7 +120,9 @@ export function FollowUpDetailSections({ followUp, actions }: { followUp: IFollo
                     </span>
                     {referral.institution && ` · ${referral.institution}`}
                   </div>
-                  {referral.outcome_notes && <div className='mt-1 text-muted-foreground'>{referral.outcome_notes}</div>}
+                  {referral.outcome_notes && (
+                    <div className='mt-1 text-muted-foreground'>{referral.outcome_notes}</div>
+                  )}
                 </div>
               ))}
             </div>

@@ -6,7 +6,11 @@
 import { GlobalResultCard } from '@/modules/screening/components/GlobalResultCard'
 import { ScreeningTimeline } from '@/modules/screening/components/ScreeningTimeline'
 import { SemaphoreTable } from '@/modules/screening/components/SemaphoreTable'
-import type { IScreening, IScreeningAreaResult, IScreeningScoreRun } from '@/modules/screening/schema'
+import type {
+  IScreening,
+  IScreeningAreaResult,
+  IScreeningScoreRun,
+} from '@/modules/screening/schema'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
@@ -64,7 +68,10 @@ describe('SemaphoreTable', () => {
   it('lists the areas in the same official order as the capture screen', () => {
     render(<SemaphoreTable areaResults={[AREA_RESULTS[1], AREA_RESULTS[0]]} />)
 
-    const names = screen.getAllByRole('row').slice(1).map((row) => row.querySelector('td')?.textContent)
+    const names = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.querySelector('td')?.textContent)
     expect(names).toEqual(['Motor grueso', 'Motor fino'])
   })
 
@@ -122,7 +129,11 @@ describe('GlobalResultCard', () => {
   })
 
   it('shows an empty state when there is no result color', () => {
-    render(<GlobalResultCard screening={screeningFixture({ result_color_id: null, result_color: null })} />)
+    render(
+      <GlobalResultCard
+        screening={screeningFixture({ result_color_id: null, result_color: null })}
+      />
+    )
     expect(screen.getByText('Aún sin calificar.')).toBeInTheDocument()
   })
 })
@@ -149,8 +160,9 @@ describe('ScreeningTimeline', () => {
     render(<ScreeningTimeline scoreRuns={runs} />)
 
     expect(screen.getByText('Calificación inicial')).toBeInTheDocument()
-    expect(screen.getByText('Autoritativo')).toBeInTheDocument()
+    expect(screen.getByText('Oficial')).toBeInTheDocument()
     expect(screen.getByText(/edi-2022-2ed/)).toBeInTheDocument()
+    expect(screen.queryByText(/Motor/)).not.toBeInTheDocument()
     expect(screen.getByText('Rojo')).toBeInTheDocument()
   })
 

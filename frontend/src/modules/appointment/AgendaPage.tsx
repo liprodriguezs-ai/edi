@@ -23,6 +23,7 @@ import type { IAppointment } from '@/modules/appointment/schema'
 import { agendaRange, type AgendaView } from '@/modules/appointment/utils/agendaView'
 import { SameDayStartDialog } from '@/modules/appointment/components/SameDayStartDialog'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
+import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { CatalogType, useCatalogs, type ICatalogItem } from '@/shared/hooks/useCatalogs'
@@ -143,7 +144,9 @@ export function AgendaPage() {
     [actions.reschedule, timeZone]
   )
 
-  const closeDayAllowed = permissions.canUpdate && view === 'day' && viewedDay <= today
+  // The list starts on the viewed day, so it closes that day too (QA 2026-10-25 D16).
+  const closeDayAllowed =
+    permissions.canUpdate && (view === 'day' || view === 'list') && viewedDay <= today
 
   const goToDay = useCallback((day: string) => setDate(civilDateToWallDate(day)), [])
   const openDay = useCallback((day: Date) => {
@@ -271,7 +274,7 @@ export function AgendaPage() {
       <ConfirmDialog
         isOpen={confirmCloseDay}
         title='¿Cerrar el día?'
-        description='Las citas de este día que no llegaron y cuya hora ya pasó se marcarán como “No asistió”. Los pacientes en sala de espera no cambian.'
+        description={`Las citas del ${displayFormatDate(viewedDay, 'mediumDate')} que no llegaron y cuya hora ya pasó se marcarán como “No asistió”. Los pacientes en sala de espera no cambian.`}
         confirmLabel='Cerrar día'
         isLoading={actions.closeDay.isPending}
         onConfirm={() =>

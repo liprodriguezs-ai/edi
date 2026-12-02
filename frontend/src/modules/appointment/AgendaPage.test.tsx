@@ -39,7 +39,12 @@ vi.mock('@/modules/appointment/hooks/useAgenda', () => ({
     start: idleMutation,
     requestStart: vi.fn(),
     startingId: null,
-    startGuard: { sameDay: null, attendWithoutNew: vi.fn(), applyAnother: vi.fn(), dismiss: vi.fn() },
+    startGuard: {
+      sameDay: null,
+      attendWithoutNew: vi.fn(),
+      applyAnother: vi.fn(),
+      dismiss: vi.fn(),
+    },
     noShow: idleMutation,
     cancel: idleMutation,
     reschedule: idleMutation,
@@ -69,11 +74,25 @@ vi.mock('@/shared/hooks/usePermissions', () => ({
 
 vi.mock('@/modules/appointment/components/AgendaCalendar', () => ({ AgendaCalendar: () => null }))
 vi.mock('@/modules/appointment/components/AgendaListView', () => ({ AgendaListView: () => null }))
-vi.mock('@/modules/appointment/components/AgendaTodaySummary', () => ({ AgendaTodaySummary: () => null }))
-vi.mock('@/modules/appointment/components/AgendaToolbar', () => ({ AgendaToolbar: () => null }))
-vi.mock('@/modules/appointment/components/WaitingRoomPanel', () => ({ WaitingRoomPanel: () => null }))
-vi.mock('@/modules/appointment/components/AppointmentFormSheet', () => ({ AppointmentFormSheet: () => null }))
-vi.mock('@/modules/appointment/components/AppointmentDetailSheet', () => ({ AppointmentDetailSheet: () => null }))
+vi.mock('@/modules/appointment/components/AgendaTodaySummary', () => ({
+  AgendaTodaySummary: () => null,
+}))
+vi.mock('@/modules/appointment/components/AgendaToolbar', () => ({
+  AgendaToolbar: ({ onViewChange }: { onViewChange: (_view: string) => void }) => (
+    <button type='button' onClick={() => onViewChange('list')}>
+      Vista lista
+    </button>
+  ),
+}))
+vi.mock('@/modules/appointment/components/WaitingRoomPanel', () => ({
+  WaitingRoomPanel: () => null,
+}))
+vi.mock('@/modules/appointment/components/AppointmentFormSheet', () => ({
+  AppointmentFormSheet: () => null,
+}))
+vi.mock('@/modules/appointment/components/AppointmentDetailSheet', () => ({
+  AppointmentDetailSheet: () => null,
+}))
 
 beforeEach(() => {
   agendaArgs.length = 0
@@ -105,6 +124,16 @@ describe('AgendaPage with a single health center', () => {
 
     expect(closeDayMutate).toHaveBeenCalledTimes(1)
     expect(closeDayMutate.mock.calls[0][0]).not.toHaveProperty('healthCenterId')
+  })
+})
+
+describe('AgendaPage — Cerrar día (QA 2026-10-25 D16)', () => {
+  it('offers "Cerrar día" in the list view too', () => {
+    render(<AgendaPage />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Vista lista' }))
+
+    expect(screen.getByRole('button', { name: /cerrar día/i })).toBeInTheDocument()
   })
 })
 

@@ -94,10 +94,6 @@ export function SignupForm() {
         <AuthBrandPanel
           headline='Empieza a tamizar esta semana.'
           subtext='Crea tu cuenta y da de alta tu centro en minutos. Pruébalo 30 días gratis.'
-          quote='En una semana dejamos el formato de papel. Ya no se nos pasa la evaluación alterna.'
-          author='Dr. Iván Beltrán'
-          authorMeta='Médico general · CS Milpa Alta'
-          authorInitials='IB'
         />
       }
     >
