@@ -125,6 +125,8 @@ capturados (ver C4). Hoy la enfermera los contesta de nuevo a mano.
 
 **D15. "Perfil de Usuario"** (RFC/CURP del personal, resto de plantilla) llega al menú sin
 ruta. ¿Se elimina el módulo?
+*Resuelto (2026-12-02)*: sale del menú de Configuración (CSV + migración para bases ya
+sembradas). El módulo y sus datos se quedan: la anonimización y la privacidad los usan.
 
 **D16. Detalles de UX menores**: el calendario de Agenda no se desplaza a la hora actual ni a
 la cita recién creada; leyenda "Llegó" vs etiqueta "En espera"; "Cerrar día" no aparece en
