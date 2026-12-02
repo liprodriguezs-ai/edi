@@ -45,10 +45,15 @@ export const useSession = () => {
     loadSnippets()
     // Fire-and-forget: cubre el registro de la app (incl. signup-form). El
     // servidor dispara el mismo evento como respaldo por si el navegador falla.
-    void trackEvent('CompleteRegistration', {}, {
-      email: result.profile.user.email,
-      external_id: result.profile.user.id,
-    }, registrationEventId)
+    void trackEvent(
+      'CompleteRegistration',
+      {},
+      {
+        email: result.profile.user.email,
+        external_id: result.profile.user.id,
+      },
+      registrationEventId
+    )
     // StartTrial YA NO se dispara acá: el registro no otorga ningún trial local
     // (la organización nace bloqueado). Dispararlo aquí contaba como "inicio de
     // prueba" a cualquiera que abandonara antes de pagar. Ahora se dispara en
@@ -96,7 +101,7 @@ export const useSession = () => {
         return profileResponse
       } catch {
         queryClient.clear()
-        sessionStore.getState().logout()
+        sessionStore.getState().logout({ sessionEnded: true })
         return
       }
     }
@@ -109,7 +114,7 @@ export const useSession = () => {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       console.warn('Token validation failed:', errorMessage)
       queryClient.clear()
-      sessionStore.getState().logout()
+      sessionStore.getState().logout({ sessionEnded: true })
       throw error
     }
   }, [])

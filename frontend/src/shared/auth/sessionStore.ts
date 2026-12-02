@@ -1,4 +1,5 @@
 import type { SessionProfile } from '@/shared/auth/Session'
+import { sessionEndedLoginUrl } from '@/shared/auth/loginRedirect'
 import { resetFcmGlobals } from '@/shared/firebase/fcmRuntime'
 import { setActiveCurrency } from '@/shared/utils/currency'
 import { setTenantTimeZone } from '@/shared/utils/dateHelper'
@@ -22,7 +23,8 @@ interface SessionState {
   setProfile: (_profile: SessionProfile) => void
   clearSession: () => void
   restoreSession: () => void
-  logout: (_options?: { propagate?: boolean }) => void
+  /** `sessionEnded`: the session died on its own (not the user's "Cerrar sesión"), so the login says why and returns here. */
+  logout: (_options?: { propagate?: boolean; sessionEnded?: boolean }) => void
 }
 
 const readPersistedState = (): PersistedSession => {
@@ -144,7 +146,7 @@ export const sessionStore = createStore<SessionState>((set) => ({
       isRestoring: Boolean(persisted.profile),
     })
   },
-  logout: ({ propagate } = { propagate: true }) => {
+  logout: ({ propagate = true, sessionEnded = false } = {}) => {
     // Tear down the FCM singleton (listener + token/init state). Essential for the
     // in-SPA logout path (401 interceptor → propagate:false): without it, the
     // previous user's onMessage listener survives into the next session. Harmless
@@ -160,7 +162,9 @@ export const sessionStore = createStore<SessionState>((set) => ({
       isRestoring: false,
     })
     if (propagate && typeof window !== 'undefined') {
-      window.location.href = '/login'
+      window.location.href = sessionEnded
+        ? sessionEndedLoginUrl(window.location.pathname + window.location.search)
+        : '/login'
     }
   },
 }))
