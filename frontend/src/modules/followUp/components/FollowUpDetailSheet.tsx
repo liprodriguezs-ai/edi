@@ -38,6 +38,7 @@ function OpenFollowUpDetailSheet({ followUpId, onClose }: { followUpId: string; 
   return (
     <Modal
       isOpen
+      closeOnBack={false}
       onClose={onClose}
       title={title}
       description={

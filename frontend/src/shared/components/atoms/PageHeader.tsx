@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom'
 interface PageHeaderBack {
   to: string
   label: string
+  /** Replaces the plain click (e.g. to step back in the history); new-tab clicks keep `to`. */
+  onNavigate?: () => void
 }
 
 interface PageHeaderProps {
@@ -26,6 +28,11 @@ export const PageHeader = ({ title, description, actions, back, meta }: PageHead
       {back && (
         <Link
           to={back.to}
+          onClick={(event) => {
+            if (!back.onNavigate || event.metaKey || event.ctrlKey || event.shiftKey) return
+            event.preventDefault()
+            back.onNavigate()
+          }}
           className='inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground'
         >
           <ArrowLeft className='size-4' aria-hidden />

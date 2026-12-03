@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -65,7 +66,7 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<StimulationGroupFormValues>({
     resolver: zodResolver(stimulationGroupFormSchema),
     defaultValues: defaultValues as DefaultValues<StimulationGroupFormValues>,
@@ -91,14 +92,13 @@ function StimulationGroupFormSheet({ mode, group, onClose, onSaved }: Stimulatio
   return (
     <Modal
       isOpen
+      isDirty={isDirty}
       onClose={onClose}
       title={mode === CrudMode.EDIT ? 'Editar grupo' : 'Nuevo grupo'}
       size="lg"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="min-w-[80px]">
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} className="min-w-[80px]" />
           <Button type="button" onClick={() => void doSubmit()} loading={isSaving} className="min-w-[100px]">
             {isSaving ? 'Guardando…' : mode === CrudMode.EDIT ? 'Actualizar' : 'Crear'}
           </Button>

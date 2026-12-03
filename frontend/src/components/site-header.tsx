@@ -1,5 +1,6 @@
 import { CommandPalette } from '@/components/command-palette'
 import { DocsHelpButton } from '@/components/docs-help-button'
+import { HeaderBreadcrumb } from '@/components/header-breadcrumb'
 import { NotificationBell } from '@/components/notification-bell'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
@@ -27,6 +28,7 @@ const SECTION_LABELS: Record<string, string> = {
   'billing-package': 'Planes y Precios',
   'select-plan': 'Elegir plan',
   'acceso-denegado': 'Acceso denegado',
+  agenda: 'Agenda',
   patient: 'Pacientes',
   visit: 'Visitas',
   screening: 'Prueba EDI',
@@ -50,7 +52,7 @@ const SECTION_LABELS: Record<string, string> = {
 
 function currentSection(pathname: string): string {
   const seg = pathname.split('/').filter(Boolean)[0] ?? 'dashboard'
-  return SECTION_LABELS[seg] ?? seg.charAt(0).toUpperCase() + seg.slice(1)
+  return SECTION_LABELS[seg] ?? 'Página no encontrada'
 }
 
 export function SiteHeader() {
@@ -77,7 +79,7 @@ export function SiteHeader() {
       <SidebarTrigger className='-ml-1' />
       <Separator orientation='vertical' className='mx-1 data-[orientation=vertical]:h-4' />
       <nav
-        className='flex items-center gap-2 text-[13px] text-[var(--ink-3)]'
+        className='flex min-w-0 items-center gap-2 text-[13px] text-[var(--ink-3)]'
         aria-label='Migas de pan'
       >
         {tenantName && (
@@ -86,9 +88,7 @@ export function SiteHeader() {
             <span className='hidden text-[var(--ink-4)] sm:inline'>/</span>
           </>
         )}
-        <span className='min-w-0 truncate font-semibold text-foreground'>
-          {currentSection(pathname)}
-        </span>
+        <HeaderBreadcrumb sectionLabel={currentSection(pathname)} />
       </nav>
 
       <div className='flex-1' />
@@ -99,10 +99,10 @@ export function SiteHeader() {
         type='button'
         onClick={() => setPaletteOpen(true)}
         className='hidden h-9 w-[260px] items-center gap-2.5 rounded-none border border-border bg-card px-4 text-[13px] text-[var(--ink-3)] transition-colors hover:border-[var(--ink-4)] md:flex'
-        aria-label='Buscar módulo (atajo ⌘K)'
+        aria-label='Buscar paciente o módulo (atajo ⌘K)'
       >
         <Search className='size-3.5 flex-none' aria-hidden />
-        Buscar módulo…
+        Buscar paciente o módulo…
         <kbd className='ml-auto rounded-none border border-border px-1.5 py-px text-[10.5px] text-[var(--ink-4)]'>
           ⌘K
         </kbd>
@@ -111,7 +111,7 @@ export function SiteHeader() {
         type='button'
         onClick={() => setPaletteOpen(true)}
         className='grid size-9 place-items-center rounded-none border border-border bg-card text-[var(--ink-2)] md:hidden'
-        aria-label='Buscar módulo'
+        aria-label='Buscar paciente o módulo'
       >
         <Search className='size-4' aria-hidden />
       </button>

@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -55,7 +56,7 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
     handleSubmit,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<FollowUpFormValues>({
     resolver: zodResolver(followUpFormSchema),
     defaultValues: { screening_id: '', follow_up_type_id: '', due_date: '', referral_specialty_id: '', notes: '' },
@@ -126,13 +127,12 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
   return (
     <Modal
       isOpen
+      isDirty={isDirty || selectedPatient !== null}
       onClose={onClose}
       title="Nuevo seguimiento"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} />
           <Button type="button" onClick={() => void doSubmit()} loading={isSaving}>
             Crear seguimiento
           </Button>
@@ -165,7 +165,7 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
             </FieldLabel>
             <Select
               value={watch('screening_id')}
-              onValueChange={(value) => setValue('screening_id', value, { shouldValidate: true })}
+              onValueChange={(value) => setValue('screening_id', value, { shouldValidate: true, shouldDirty: true })}
               disabled={!selectedPatient || isLoadingScreenings}
             >
               <SelectTrigger id="follow-up-screening">
@@ -188,7 +188,7 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
             </FieldLabel>
             <Select
               value={followUpTypeId}
-              onValueChange={(value) => setValue('follow_up_type_id', value, { shouldValidate: true })}
+              onValueChange={(value) => setValue('follow_up_type_id', value, { shouldValidate: true, shouldDirty: true })}
             >
               <SelectTrigger id="follow-up-type">
                 <SelectValue placeholder="Selecciona un tipo" />
@@ -209,7 +209,7 @@ export function FollowUpFormModal({ onClose, onCreated }: FollowUpFormModalProps
               <FieldLabel htmlFor="follow-up-specialty">Especialidad sugerida</FieldLabel>
               <Select
                 value={watch('referral_specialty_id') ?? ''}
-                onValueChange={(value) => setValue('referral_specialty_id', value)}
+                onValueChange={(value) => setValue('referral_specialty_id', value, { shouldDirty: true })}
               >
                 <SelectTrigger id="follow-up-specialty">
                   <SelectValue placeholder="Opcional" />

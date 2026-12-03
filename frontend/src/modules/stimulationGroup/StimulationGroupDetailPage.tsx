@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { PageLoader } from '@/shared/components/PageLoader'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -245,13 +246,12 @@ export function StimulationGroupDetailPage() {
 
       <Modal
         isOpen={enrollOpen}
+        isDirty={Boolean(selectedPatientId)}
         onClose={() => setEnrollOpen(false)}
         title="Inscribir paciente"
         footer={
           <>
-            <Button variant="outline" onClick={() => setEnrollOpen(false)} disabled={isEnrolling}>
-              Cancelar
-            </Button>
+            <ModalCancelButton disabled={isEnrolling} />
             <Button onClick={() => void handleEnroll()} loading={isEnrolling}>
               {isEnrolling ? 'Inscribiendo…' : 'Inscribir'}
             </Button>

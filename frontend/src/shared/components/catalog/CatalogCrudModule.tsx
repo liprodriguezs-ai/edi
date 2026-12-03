@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -148,7 +149,7 @@ function CatalogFormSheet<T extends IEntity & { name?: string }, V extends Field
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<V>({
     resolver: zodResolver(schema),
     defaultValues: defaultValues as DefaultValues<V>,
@@ -182,20 +183,13 @@ function CatalogFormSheet<T extends IEntity & { name?: string }, V extends Field
   return (
     <Modal
       isOpen={isOpen}
+      isDirty={isDirty}
       onClose={onClose}
       title={mode === CrudMode.EDIT ? editLabel : newLabel}
       size='lg'
       footer={
         <>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={onClose}
-            disabled={isSaving}
-            className='min-w-[80px]'
-          >
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} className='min-w-[80px]' />
           <Button
             type='button'
             onClick={() => void doSubmit()}

@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { usePublishRecordPatient } from '@/modules/patient/recordContext'
+import { useTestBack } from '@/modules/patient/recordTrail'
 import { patientFullName } from '@/modules/patient/schema'
 import { AppliedGroupSummary } from '@/modules/screening/components/AppliedGroupSummary'
 import { ConfirmatoryTestSection } from '@/modules/screening/components/ConfirmatoryTestSection'
@@ -43,7 +44,11 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
   const navigate = useNavigate()
   const { screening, isLoading, isError, notFound, invalidate } = useScreeningDetail(screeningId)
   // Part of the patient record: the sidebar keeps showing its menu.
-  usePublishRecordPatient(screening?.patient_id, { unavailable: isError && !isLoading })
+  // A deleted patient has no record to show: the app menu stays.
+  const isOrphan = screening?.patient === null
+  const patientId = isOrphan ? null : (screening?.patient_id ?? null)
+  usePublishRecordPatient(patientId, { unavailable: (isError && !isLoading) || isOrphan })
+  const back = useTestBack(patientId)
 
   const [rescoreOpen, setRescoreOpen] = useState(false)
   const [invalidateOpen, setInvalidateOpen] = useState(false)
@@ -107,10 +112,7 @@ export function ScreeningDetail({ screeningId }: ScreeningDetailProps) {
     <div className='space-y-6'>
       <div className='space-y-3'>
         <PageHeader
-          back={{
-            to: `/patient/${screening.patient_id}?tab=pruebas`,
-            label: 'Volver al expediente',
-          }}
+          back={back}
           title={screening.patient ? patientFullName(screening.patient) : 'Prueba EDI'}
           description={
             <>

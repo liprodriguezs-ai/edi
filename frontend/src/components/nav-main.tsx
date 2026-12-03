@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronRight } from 'lucide-react'
-import { Fragment, useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -70,11 +70,19 @@ function NavMenuItem({ item, pathname }: { item: NavItem; pathname: string }) {
   )
   const closeMobileSidebar = useCloseMobileSidebar()
 
+  const isGroupActive = item.items?.some((sub) => isUrlActive(pathname, sub.url)) ?? false
+  const [isOpen, setIsOpen] = useState(isGroupActive)
+  // Arriving through a link (not the menu) unfolds the group; it can still be folded by hand.
+  const [wasActive, setWasActive] = useState(isGroupActive)
+  if (wasActive !== isGroupActive) {
+    setWasActive(isGroupActive)
+    if (isGroupActive) setIsOpen(true)
+  }
+
   if (item.items?.length) {
-    const isGroupActive = item.items.some((sub) => isUrlActive(pathname, sub.url))
 
     return (
-      <Collapsible asChild defaultOpen={isGroupActive} className='group/collapsible'>
+      <Collapsible asChild open={isOpen} onOpenChange={setIsOpen} className='group/collapsible'>
         <SidebarMenuItem>
           <CollapsibleTrigger asChild>
             <SidebarMenuButton tooltip={item.title} isActive={isGroupActive}>

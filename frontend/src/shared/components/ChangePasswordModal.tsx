@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -62,14 +63,13 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
   return (
     <Modal
       isOpen={isOpen}
+      isDirty={[current, next, confirm].some((value) => value !== '')}
       onClose={onClose}
       title='Cambiar contraseña'
       size='sm'
       footer={
         <>
-          <Button variant='outline' onClick={onClose} disabled={mutation.isPending}>
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={mutation.isPending} />
           <Button
             onClick={() => mutation.mutate()}
             disabled={!canSubmit}

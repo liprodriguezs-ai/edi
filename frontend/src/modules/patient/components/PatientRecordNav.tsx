@@ -15,6 +15,7 @@ import {
 } from '@/modules/patient/hooks/usePatientCorrectedAge'
 import { usePatient } from '@/modules/patient/hooks/usePatientRecord'
 import type { RecordRoute } from '@/modules/patient/recordContext'
+import { useRecordOrigin } from '@/modules/patient/recordOrigin'
 import {
   recordNavGroups,
   visibleRecordNavGroups,
@@ -81,6 +82,7 @@ export function PatientRecordNav({ route }: { route: RecordRoute }) {
   const { data: patient } = usePatient(patientId ?? '')
   const permissions = useMultiplePermissions(NAV_PERMISSIONS)
   const closeMobileSidebar = useCloseMobileSidebar()
+  const origin = useRecordOrigin()
 
   const isActive = (item: RecordNavItem) =>
     item.opensChosenTest ? isChosenTestOpen : item.section === section && !isChosenTestOpen
@@ -99,12 +101,12 @@ export function PatientRecordNav({ route }: { route: RecordRoute }) {
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              tooltip='Volver a pacientes'
+              tooltip={origin.label}
               className='text-muted-foreground'
             >
-              <Link to='/patient' onClick={closeMobileSidebar}>
+              <Link to={origin.to} state={origin.state} onClick={closeMobileSidebar}>
                 <ChevronLeft />
-                <span>Volver a pacientes</span>
+                <span>{origin.label}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
@@ -202,13 +203,12 @@ export function PatientCaregiverPanel({ patientId }: PatientCaregiverPanelProps)
 
       <Modal
         isOpen={isLinkDialogOpen}
+        isDirty={Boolean(selectedCaregiverId || selectedRelationshipId)}
         onClose={() => setIsLinkDialogOpen(false)}
         title="Vincular cuidador"
         footer={
           <>
-            <Button variant="outline" onClick={() => setIsLinkDialogOpen(false)} disabled={isSubmitting}>
-              Cancelar
-            </Button>
+            <ModalCancelButton disabled={isSubmitting} />
             <Button onClick={() => void handleConfirmLink()} loading={isSubmitting}>
               {isSubmitting ? 'Vinculando…' : 'Vincular'}
             </Button>

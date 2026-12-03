@@ -6,6 +6,12 @@ import { useCallback, useState } from 'react'
 
 const EMPTY_RANGE: DateRange = { from: null, to: null, shortcut: null }
 
+/** The date a remembered list came back filtered by. */
+function filterDate(filters: Filter[] | undefined, field: string): string | null {
+  const value: unknown = filters?.find((filter) => filter.field === field)?.value
+  return typeof value === 'string' ? value : null
+}
+
 interface PatientReportFiltersProps {
   paramsSearch: ISearchParams
   onSearch: (_search?: Partial<ISearchParams>) => unknown
@@ -18,7 +24,11 @@ interface PatientReportFiltersProps {
  * filter: each organization has a single center.
  */
 export function PatientReportFilters({ paramsSearch, onSearch, onReset }: PatientReportFiltersProps) {
-  const [range, setRange] = useState<DateRange>(EMPTY_RANGE)
+  const [range, setRange] = useState<DateRange>(() => ({
+    from: filterDate(paramsSearch.filters, PATIENT_REPORT_FILTER.LAST_TEST_FROM),
+    to: filterDate(paramsSearch.filters, PATIENT_REPORT_FILTER.LAST_TEST_TO),
+    shortcut: null,
+  }))
 
   const applyFilters = useCallback(
     (next: { range?: DateRange }) => {

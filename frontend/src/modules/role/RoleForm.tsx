@@ -1,3 +1,4 @@
+import { useReportModalDirty } from '@/shared/components/modalContext'
 import { Button } from '@/components/ui/button'
 import {
   Field,
@@ -49,11 +50,12 @@ export const RoleForm = ({ mode, entity, onSuccess, onCancel, formId }: IFormPro
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<RoleFormValues>({
     resolver: zodResolver(roleFormSchema),
     defaultValues,
   })
+  useReportModalDirty(isDirty)
 
   useEffect(() => {
     reset(defaultValues)

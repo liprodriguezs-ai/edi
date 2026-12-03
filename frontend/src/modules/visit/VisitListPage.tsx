@@ -7,12 +7,14 @@ import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { TableEmptyState } from '@/shared/components/molecules/TableEmptyState'
 import { TableLoadingState } from '@/shared/components/molecules/TableLoadingState'
 import { ResponsiveDataTable } from '@/shared/components/molecules/ResponsiveDataTable'
+import { PatientRecordLink } from '@/modules/patient/components/PatientRecordLink'
 import { patientFullName } from '@/modules/patient/schema'
 import { ApplyVisitPickerDialog } from '@/modules/screening/components/ApplyVisitPickerDialog'
 import { type IVisit } from '@/modules/visit/schema'
 import { VisitResource } from '@/modules/visit/services/VisitResource'
 import { useVisitStore } from '@/modules/visit/store/visitStore'
 import { useBaseList } from '@/shared/hooks/useBaseList'
+import { useListMemory } from '@/shared/hooks/useListMemory'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { ClipboardCheck } from 'lucide-react'
 import { useCallback, useState } from 'react'
@@ -27,8 +29,10 @@ import { practitionerName } from '@/shared/utils/practitionerName'
  */
 export function VisitListPage() {
   const navigate = useNavigate()
+  const memory = useListMemory()
 
   const { onPageChanged, onSearch, onReset, paramsSearch, isFiltered } = useBaseList<IVisit>({
+    memory,
     store: useVisitStore,
     resource: VisitResource,
     autoInit: true,
@@ -97,7 +101,11 @@ export function VisitListPage() {
               renderRow={(visit) => (
                 <TableRow key={visit.id} className='cursor-pointer'>
                   <TableCell className='font-mono font-medium'>{visit.receipt_number}</TableCell>
-                  <TableCell>{visit.patient ? patientFullName(visit.patient) : '—'}</TableCell>
+                  <TableCell>
+                    <PatientRecordLink patientId={visit.patient?.id}>
+                      {visit.patient ? patientFullName(visit.patient) : '—'}
+                    </PatientRecordLink>
+                  </TableCell>
                   <TableCell className='hidden md:table-cell'>
                     {practitionerName(visit.practitioner, '—')}
                   </TableCell>

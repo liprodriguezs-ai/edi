@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
 import { UpcomingChargeBanner } from '@/modules/checkoutSubscription/components/UpcomingChargeBanner'
+import { RecordMobileBar } from '@/modules/patient/components/RecordMobileBar'
 import { ImpersonationBanner } from '@/shared/components/ImpersonationBanner'
 import { useFirebaseMessaging } from '@/shared/firebase/useFirebaseMessaging'
 import { Suspense, useState } from 'react'
@@ -36,6 +37,7 @@ export function DashboardLayout() {
       <SidebarInset className="bg-muted min-w-0 max-w-full overflow-x-clip">
         <ImpersonationBanner />
         <SiteHeader />
+        <RecordMobileBar />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className={cn(
             '@container/main flex min-w-0 max-w-full flex-1 flex-col gap-2 p-3 sm:p-4 lg:p-6 w-full',

@@ -1,4 +1,6 @@
 import { Button } from '@/components/ui/button'
+import type { IScreening } from '@/modules/screening/schema'
+import { canContinueApplication } from '@/modules/screening/utils/statusCopy'
 import { VisitFormModal } from '@/modules/visit/components/VisitFormModal'
 import type { IVisit } from '@/modules/visit/schema'
 import { VisitResource } from '@/modules/visit/services/VisitResource'
@@ -9,10 +11,17 @@ import { Panel } from '@/shared/components/molecules/Panel'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { practitionerName } from '@/shared/utils/practitionerName'
 
-/** "Visitas" section of the patient record, with "Nueva visita" in a side panel. */
-export function PatientVisitsPanel({ patientId }: { patientId: string }) {
+interface PatientVisitsPanelProps {
+  patientId: string
+  /** The patient's tests (empty without access to them), to link each visit to its own. */
+  screenings: IScreening[]
+}
+
+/** "Visitas" section of the patient record: each visit links to its Prueba EDI. */
+export function PatientVisitsPanel({ patientId, screenings }: PatientVisitsPanelProps) {
   const [visits, setVisits] = useState<IVisit[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isFormOpen, setIsFormOpen] = useState(false)
@@ -79,6 +88,20 @@ export function PatientVisitsPanel({ patientId }: { patientId: string }) {
                 </span>
                 <span className='text-sm text-muted-foreground'>
                   {practitionerName(visit.practitioner, '—')}
+                </span>
+                <span className='flex flex-wrap gap-2'>
+                  {screenings
+                    .filter((item) => item.visit_id === visit.id)
+                    .map((item) => {
+                      const open = canContinueApplication(item.screening_status?.key)
+                      return (
+                        <Button key={item.id} asChild size='sm' variant='outline'>
+                          <Link to={open ? `/screening/${item.id}/apply` : `/screening/${item.id}`}>
+                            {open ? 'Continuar Prueba EDI' : 'Ver Prueba EDI'}
+                          </Link>
+                        </Button>
+                      )
+                    })}
                 </span>
               </li>
             ))}

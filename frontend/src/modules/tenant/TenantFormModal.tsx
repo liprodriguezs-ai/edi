@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { TenantForm } from '@/modules/tenant/TenantForm'
 import type { ITenant } from '@/modules/tenant/schema'
@@ -28,15 +29,7 @@ export const TenantFormModal = ({
 
   const footerActions = (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={onClose}
-        disabled={isSaving}
-        className="min-w-[80px]"
-      >
-        Cancelar
-      </Button>
+      <ModalCancelButton disabled={isSaving} className="min-w-[80px]" />
       <Button type="submit" form={FORM_ID} disabled={isSaving} className="min-w-[100px]">
         {isSaving
           ? mode === CrudMode.EDIT

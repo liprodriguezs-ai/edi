@@ -1,8 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { PatientRecordLink } from '@/modules/patient/components/PatientRecordLink'
 import { useNominalReportList } from '@/modules/reports/hooks/useNominalReportList'
 import { useNominalReportStore } from '@/modules/reports/store/nominalReportStore'
 import { ResultColorPill } from '@/shared/components/atoms/ResultColorPill'
+import { patientFullName } from '@/modules/patient/schema'
 import type { IScreening } from '@/modules/screening/schema'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { MultiSelectFilter } from '@/shared/components/filters/MultiSelectFilter'
@@ -13,6 +15,8 @@ import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { Pagination } from '@/shared/components/Pagination'
 import { SearchList } from '@/shared/components/SearchList'
 import { CatalogType, useLazyCatalogs } from '@/shared/hooks/useCatalogs'
+import { useInitOnce } from '@/shared/hooks/useInitOnce'
+import { filterValues } from '@/shared/utils/filterValues'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { Download } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
@@ -29,9 +33,15 @@ export function NominalList() {
     useNominalReportList()
   const { entities, pagination, isLoading } = useNominalReportStore()
 
-  const [colorFilter, setColorFilter] = useState<string[]>([])
+  const [colorFilter, setColorFilter] = useState<string[]>(() =>
+    filterValues(paramsSearch.filters, 'result_color_id')
+  )
 
   const colorCatalog = useLazyCatalogs(useMemo(() => COLOR_REQUEST, []))
+
+  useInitOnce(() => {
+    if (colorFilter.length > 0) colorCatalog.enable()
+  }, 'rememberedFilters')
 
   const applyFilters = useCallback(
     (next: { color?: string[] }) => {
@@ -69,7 +79,10 @@ export function NominalList() {
         <SearchList
           paramsSearch={paramsSearch}
           onSearch={onSearch}
-          onReset={onReset}
+          onReset={() => {
+            setColorFilter([])
+            onReset()
+          }}
           placeholder='Buscar por nombre o CURP…'
         >
           <div className='flex flex-wrap gap-3'>
@@ -115,9 +128,9 @@ export function NominalList() {
               renderRow={(entity) => (
                 <TableRow key={entity.id}>
                   <TableCell className='font-medium'>
-                    {entity.patient
-                      ? `${entity.patient.first_name} ${entity.patient.last_name_paternal} ${entity.patient.last_name_maternal ?? ''}`.trim()
-                      : '—'}
+                    <PatientRecordLink patientId={entity.patient?.id}>
+                      {entity.patient ? patientFullName(entity.patient) : '—'}
+                    </PatientRecordLink>
                   </TableCell>
                   <TableCell className='font-mono'>{entity.patient?.curp ?? '—'}</TableCell>
                   <TableCell className='font-mono tabular-nums'>
@@ -131,7 +144,11 @@ export function NominalList() {
                   </TableCell>
                 </TableRow>
               )}
-              renderCardTitle={(entity) => (entity.patient ? entity.patient.first_name : '—')}
+              renderCardTitle={(entity) => (
+                <PatientRecordLink patientId={entity.patient?.id}>
+                  {entity.patient ? patientFullName(entity.patient) : '—'}
+                </PatientRecordLink>
+              )}
               renderCardFields={(entity) => [
                 {
                   label: 'CURP',

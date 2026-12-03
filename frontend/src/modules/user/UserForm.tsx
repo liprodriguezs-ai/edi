@@ -1,3 +1,4 @@
+import { useReportModalDirty } from '@/shared/components/modalContext'
 import { Button } from '@/components/ui/button'
 import {
   Field,
@@ -223,11 +224,12 @@ export const UserForm = ({ mode, entity, onSuccess, onCancel, formId, hideRole, 
     reset,
     control,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userFormSchema),
     defaultValues,
   })
+  useReportModalDirty(isDirty)
 
   useEffect(() => {
     reset(defaultValues)

@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PatientRecordLink } from '@/modules/patient/components/PatientRecordLink'
 import { cn } from '@/lib/utils'
 import { PatientReportFilters } from '@/modules/reports/components/PatientReportFilters'
 import { ExportExcelButton } from '@/modules/reports/components/ExportExcelButton'
@@ -113,7 +114,9 @@ export function GeneralReportPage() {
                   {entities.map((row) => (
                     <TableRow key={row.id}>
                       <TableCell className={cn(STICKY_CELL, 'font-medium')}>
-                        <div>{row.patient_name}</div>
+                        <div>
+                          <PatientRecordLink patientId={row.id}>{row.patient_name}</PatientRecordLink>
+                        </div>
                         <div className='font-mono text-xs text-muted-foreground'>
                           No. Exp. {row.record_number}{row.curp ? ` · ${row.curp}` : null}
                         </div>

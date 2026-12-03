@@ -1,3 +1,4 @@
+import { useReportModalDirty } from '@/shared/components/modalContext'
 import { Button } from '@/components/ui/button'
 import {
   Field,
@@ -71,11 +72,12 @@ export const TenantForm = ({ mode, entity, onSuccess, onCancel, formId }: IFormP
     handleSubmit,
     control,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<TenantFormValues>({
     resolver: zodResolver(tenantFormSchema),
     defaultValues,
   })
+  useReportModalDirty(isDirty)
 
   useEffect(() => {
     reset(defaultValues)

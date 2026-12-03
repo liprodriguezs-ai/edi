@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import {
   Field,
@@ -117,7 +118,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
     control,
     setValue,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<AppointmentFormValues>({
     resolver: zodResolver(isWalkIn ? walkInFormSchema : appointmentFormSchema),
     defaultValues: {
@@ -132,7 +133,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   })
 
   const handleTypeChange = (typeId: string) => {
-    setValue('appointment_type_id', typeId, { shouldValidate: true })
+    setValue('appointment_type_id', typeId, { shouldValidate: true, shouldDirty: true })
     if (durationTouched) return
     const minutes = appointmentTypes.find((type) => type.id === typeId)?.default_duration_minutes
     if (minutes) setValue('duration_minutes', minutes)
@@ -196,7 +197,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   const selectNewPatient = (patient: IPatient) => {
     searchedPatients.current.set(patient.id, patient)
     setPickedPatient(patient)
-    setValue('patient_id', patient.id, { shouldValidate: true })
+    setValue('patient_id', patient.id, { shouldValidate: true, shouldDirty: true })
   }
 
   const submitLabel = isWalkIn ? 'Registrar llegada' : 'Agendar'
@@ -204,6 +205,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
   return (
     <Modal
       isOpen
+      isDirty={isDirty}
       onClose={onClose}
       title={isWalkIn ? 'Registrar sin cita' : 'Agendar cita'}
       description={
@@ -214,15 +216,7 @@ function AppointmentFormBody({ mode, prefill, onClose, onSaved }: AppointmentFor
       size='lg'
       footer={
         <>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={onClose}
-            disabled={isSaving}
-            className='min-w-[80px]'
-          >
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} className='min-w-[80px]' />
           <Button
             type='button'
             onClick={() => void doSubmit()}

@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { usePublishRecordPatient } from '@/modules/patient/recordContext'
+import { useTestBack } from '@/modules/patient/recordTrail'
 import { patientFullName } from '@/modules/patient/schema'
 import { AppliedGroupSummary } from '@/modules/screening/components/AppliedGroupSummary'
 import { AreaNav } from '@/modules/screening/components/AreaNav'
@@ -24,6 +25,7 @@ import { buildCaptureOverview } from '@/modules/screening/utils/captureOverview'
 import { screeningStepIndex, type CaptureView } from '@/modules/screening/utils/statusCopy'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { PermissionGuard } from '@/shared/components/PermissionGuard'
+import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { useWarnBeforeUnload } from '@/shared/hooks/useWarnBeforeUnload'
 import { screeningAgeLabels } from '@/modules/screening/utils/screeningAge'
 import { Skeleton } from 'boneyard-js/react'
@@ -56,7 +58,11 @@ export function ScreeningApplyPage() {
 
   const draft = useScreeningDraftStore()
   // Part of the patient record: the sidebar keeps showing its menu.
-  usePublishRecordPatient(draft.screening?.patient_id, { unavailable: phase === 'not_applicable' })
+  // A deleted patient has no record to show: the app menu stays.
+  const isOrphan = draft.screening?.patient === null
+  const patientId = isOrphan ? null : (draft.screening?.patient_id ?? null)
+  usePublishRecordPatient(patientId, { unavailable: phase === 'not_applicable' || isOrphan })
+  const back = useTestBack(patientId)
   const [view, setView] = useState<CaptureView>('capture')
   const reviewRef = useRef<HTMLDivElement>(null)
   const pendingScrollRef = useRef<string | null>(null)
@@ -72,6 +78,7 @@ export function ScreeningApplyPage() {
     draft.syncStatus === 'saving' ||
     draft.syncStatus === 'offline'
   useWarnBeforeUnload(hasUnsavedChanges)
+  const hasUnsentAnswers = draft.syncStatus === 'offline'
 
   // Bring into view the previous-group block that just appeared (while
   // capturing, or after a score attempt), or the first item a score attempt
@@ -170,12 +177,10 @@ export function ScreeningApplyPage() {
 
   return (
     <div className='space-y-6 pb-24'>
+      <UnsavedChangesGuard when={hasUnsentAnswers} />
       <div className='space-y-2'>
         <PageHeader
-          back={{
-            to: `/patient/${screening.patient_id}?tab=pruebas`,
-            label: 'Volver al expediente',
-          }}
+          back={back}
           title={screening.patient ? patientFullName(screening.patient) : 'Prueba EDI'}
           meta={
             <span className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5'>

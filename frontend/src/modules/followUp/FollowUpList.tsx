@@ -9,12 +9,15 @@ import { Pagination } from '@/shared/components/Pagination'
 import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { SearchList } from '@/shared/components/SearchList'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
+import { RowLink } from '@/shared/components/atoms/RowLink'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { MultiSelectFilter } from '@/shared/components/filters/MultiSelectFilter'
 import { ResponsiveDataTable } from '@/shared/components/molecules/ResponsiveDataTable'
 import { TableEmptyState } from '@/shared/components/molecules/TableEmptyState'
 import { TableLoadingState } from '@/shared/components/molecules/TableLoadingState'
 import { CatalogType, useLazyCatalogs } from '@/shared/hooks/useCatalogs'
+import { useInitOnce } from '@/shared/hooks/useInitOnce'
+import { filterValues } from '@/shared/utils/filterValues'
 import type { Filter } from '@/shared/interfaces/list.types'
 import { displayFormatDate, todayLocalDateString } from '@/shared/utils/dateHelper'
 import { addCivilDays } from '@/shared/utils/tenantTime'
@@ -26,6 +29,13 @@ const STATUS_REQUEST = { [CatalogType.FOLLOW_UP_STATUS]: { _sort: 'sort_order' }
 
 type DueWindow = 'overdue' | 'next_7_days' | 'all'
 
+/** The quick filter a remembered list came back with. */
+function dueWindowOf(filters: Filter[] | undefined): DueWindow {
+  const due = filters?.find((filter) => filter.field === 'due_date')
+  if (!due) return 'all'
+  return due.operator === '<' ? 'overdue' : 'next_7_days'
+}
+
 /**
  * REQ-FUP-009 — work inbox: server-paginated, status filter (lazy catalog
  * load) plus a due-window quick filter, default-sorted by due_date asc.
@@ -35,11 +45,17 @@ export function FollowUpList() {
   const { onSearch, onReset, onPageChanged, paramsSearch, isFiltered } = useFollowUpList()
   const { entities, pagination, isLoading } = useFollowUpStore()
 
-  const [statusFilter, setStatusFilter] = useState<string[]>([])
-  const [dueWindow, setDueWindow] = useState<DueWindow>('all')
+  const [statusFilter, setStatusFilter] = useState<string[]>(() => filterValues(paramsSearch.filters, 'follow_up_status_id'))
+  const [dueWindow, setDueWindow] = useState<DueWindow>(() => dueWindowOf(paramsSearch.filters))
   const [formOpen, setFormOpen] = useState(false)
 
   const statusCatalog = useLazyCatalogs(useMemo(() => STATUS_REQUEST, []))
+
+  // A list that comes back filtered needs the names of its selected options;
+  // otherwise they keep loading only when the filter is opened.
+  useInitOnce(() => {
+    if (statusFilter.length > 0) statusCatalog.enable()
+  }, 'rememberedFilters')
 
   const applyFilters = useCallback(
     (next: { status?: string[]; dueWindow?: DueWindow }) => {
@@ -68,6 +84,12 @@ export function FollowUpList() {
     [statusFilter, dueWindow, onSearch]
   )
 
+  const handleReset = useCallback(() => {
+    setStatusFilter([])
+    setDueWindow('all')
+    onReset()
+  }, [onReset])
+
   const handleDetail = useCallback(
     (entity: IFollowUp) => navigate(`/follow-up/${entity.id}`),
     [navigate]
@@ -92,7 +114,7 @@ export function FollowUpList() {
         <SearchList
           paramsSearch={paramsSearch}
           onSearch={onSearch}
-          onReset={onReset}
+          onReset={handleReset}
           placeholder='Buscar…'
         >
           <div className='flex flex-wrap gap-3'>
@@ -158,7 +180,9 @@ export function FollowUpList() {
               }
               renderRow={(entity) => (
                 <TableRow key={entity.id}>
-                  <TableCell className='font-medium'>{followUpPatientName(entity.patient)}</TableCell>
+                  <TableCell className='font-medium'>
+                    <RowLink to={`/follow-up/${entity.id}`}>{followUpPatientName(entity.patient)}</RowLink>
+                  </TableCell>
                   <TableCell>{followUpTypeLabel(entity.follow_up_type?.key)}</TableCell>
                   <TableCell>{displayFormatDate(entity.due_date, 'mediumDate')}</TableCell>
                   <TableCell>
@@ -167,7 +191,14 @@ export function FollowUpList() {
                     </StatusPill>
                   </TableCell>
                   <TableCell className='text-right'>
-                    <Button variant='ghost' size='sm' onClick={() => handleDetail(entity)}>
+                    <Button
+                      variant='ghost'
+                      size='sm'
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        handleDetail(entity)
+                      }}
+                    >
                       Ver detalle
                     </Button>
                   </TableCell>

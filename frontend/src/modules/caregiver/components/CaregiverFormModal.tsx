@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import {
   Field,
@@ -79,7 +80,7 @@ function CaregiverFormSheet({ mode, caregiver, onClose, onSaved }: CaregiverForm
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CaregiverFormValues>({
     resolver: zodResolver(caregiverFormSchema),
     defaultValues: defaultValues as DefaultValues<CaregiverFormValues>,
@@ -106,20 +107,13 @@ function CaregiverFormSheet({ mode, caregiver, onClose, onSaved }: CaregiverForm
   return (
     <Modal
       isOpen
+      isDirty={isDirty}
       onClose={onClose}
       title={mode === CrudMode.EDIT ? 'Editar cuidador' : 'Nuevo cuidador'}
       size='lg'
       footer={
         <>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={onClose}
-            disabled={isSaving}
-            className='min-w-[80px]'
-          >
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} className='min-w-[80px]' />
           <Button
             type='button'
             onClick={() => void doSubmit()}

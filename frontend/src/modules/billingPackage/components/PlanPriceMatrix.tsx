@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -406,6 +407,8 @@ export function PlanPriceMatrix({ isOpen, plan, onClose }: PlanPriceMatrixProps)
 
   if (!isOpen || !plan) return null
 
+  const isDirty =
+    matrix !== null && JSON.stringify(editor) !== JSON.stringify(buildInitialState(matrix))
   const intervals = matrix?.intervals ?? []
   // Hoy sólo existe el módulo base: la grilla se presenta como el precio del PLAN
   // por intervalo. La estructura por módulo se conserva por si vuelve a haber varios.
@@ -415,20 +418,13 @@ export function PlanPriceMatrix({ isOpen, plan, onClose }: PlanPriceMatrixProps)
   return (
     <Modal
       isOpen={isOpen}
+      isDirty={isDirty}
       onClose={onClose}
       title={`Precios del plan — ${plan.name}`}
       size='xl'
       footer={
         <>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={onClose}
-            disabled={isSaving}
-            className='min-w-[80px]'
-          >
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} className='min-w-[80px]' />
           <Button
             type='button'
             onClick={() => {

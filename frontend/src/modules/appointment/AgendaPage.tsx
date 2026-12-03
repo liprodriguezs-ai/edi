@@ -19,8 +19,9 @@ import {
   useAppointmentActions,
   useWaitingRoom,
 } from '@/modules/appointment/hooks/useAgenda'
+import { useAgendaLocation } from '@/modules/appointment/hooks/useAgendaLocation'
 import type { IAppointment } from '@/modules/appointment/schema'
-import { agendaRange, type AgendaView } from '@/modules/appointment/utils/agendaView'
+import { agendaRange } from '@/modules/appointment/utils/agendaView'
 import { SameDayStartDialog } from '@/modules/appointment/components/SameDayStartDialog'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
@@ -31,9 +32,7 @@ import { useMultiplePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import { toast } from '@/shared/hooks/useToast'
 import {
-  civilDateToWallDate,
   isInstantAtOrAfter,
-  tenantNowWallDate,
   tenantToday,
   tenantWallDateToUtc,
   wallDateToCivilDate,
@@ -61,8 +60,7 @@ interface FormState {
  */
 export function AgendaPage() {
   const timeZone = useTenantTimeZone()
-  const [view, setView] = useState<AgendaView>('day')
-  const [date, setDate] = useState<Date>(() => tenantNowWallDate(timeZone))
+  const { view, date, setView, setDay, openDay } = useAgendaLocation(timeZone)
   const [form, setForm] = useState<FormState | null>(null)
   const [selected, setSelected] = useState<IAppointment | null>(null)
   const [confirmCloseDay, setConfirmCloseDay] = useState(false)
@@ -148,12 +146,6 @@ export function AgendaPage() {
   const closeDayAllowed =
     permissions.canUpdate && (view === 'day' || view === 'list') && viewedDay <= today
 
-  const goToDay = useCallback((day: string) => setDate(civilDateToWallDate(day)), [])
-  const openDay = useCallback((day: Date) => {
-    setDate(day)
-    setView('day')
-  }, [])
-
   const startingId = actions.startingId
 
   return (
@@ -202,7 +194,7 @@ export function AgendaPage() {
             day={viewedDay}
             today={today}
             onViewChange={setView}
-            onDayChange={goToDay}
+            onDayChange={setDay}
           />
           {agenda.isError ? (
             <div className='p-6'>

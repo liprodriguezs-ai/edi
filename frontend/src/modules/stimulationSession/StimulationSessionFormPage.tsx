@@ -1,3 +1,4 @@
+import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { PageLoader } from '@/shared/components/PageLoader'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -32,7 +33,7 @@ import { useBaseCrud } from '@/shared/hooks/useBaseCrud'
 import { CatalogType, useCatalogs, type ICatalogItem } from '@/shared/hooks/useCatalogs'
 import { toast } from '@/shared/hooks/useToast'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { Controller, useForm, useFieldArray, type DefaultValues } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
 import { todayLocalDateString } from '@/shared/utils/dateHelper'
@@ -119,11 +120,14 @@ export function StimulationSessionFormPage() {
     reset,
     control,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<StimulationSessionFormValues>({
     resolver: zodResolver(stimulationSessionFormSchema),
     defaultValues: defaultValues as DefaultValues<StimulationSessionFormValues>,
   })
+
+  // Saving leaves the form without the unsaved notice.
+  const allowLeaveRef = useRef(false)
 
   useEffect(() => {
     reset(defaultValues)
@@ -198,6 +202,7 @@ export function StimulationSessionFormPage() {
     try {
       const result = await crud.submit(values)
       if (result) {
+        allowLeaveRef.current = true
         navigate('/stimulation-session')
       }
     } catch (err) {
@@ -214,6 +219,7 @@ export function StimulationSessionFormPage() {
 
   return (
     <div className='max-w-4xl space-y-6'>
+      <UnsavedChangesGuard when={isDirty} allowRef={allowLeaveRef} />
       <PageHeader
         title={
           mode === CrudMode.EDIT ? 'Editar sesión de estimulación' : 'Nueva sesión de estimulación'

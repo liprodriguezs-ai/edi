@@ -56,7 +56,7 @@ export const SearchList = ({
 
   const { register, handleSubmit, watch, reset } = useForm<SearchFormData>({
     defaultValues: {
-      search: '',
+      search: paramsSearch.search?.value ?? '',
     },
   })
 

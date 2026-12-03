@@ -1,6 +1,12 @@
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useNavSections } from '@/shared/hooks/useNavSections'
-import { Search } from 'lucide-react'
+import { PatientResource } from '@/modules/patient/services/PatientResource'
+import { patientFullName } from '@/modules/patient/schema'
+import { UnsavedChangesDialog } from '@/shared/components/UnsavedChangesGuard'
+import { hasUnsavedPanels } from '@/shared/hooks/useUnsavedPanels'
+import { usePermissions } from '@/shared/hooks/usePermissions'
+import { useQuery } from '@tanstack/react-query'
+import { Search, UserRound } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -33,6 +39,41 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 }
 
+const MIN_PATIENT_TERM = 2
+const SEARCH_DELAY_MS = 300
+
+/** Patients matching the typed text; asks the server only once typing pauses. */
+function usePatientEntries(query: string, enabled: boolean) {
+  const [term, setTerm] = useState('')
+  useEffect(() => {
+    const timer = setTimeout(() => setTerm(query.trim()), SEARCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [query])
+
+  const canRead = usePermissions('read.patient')
+  const canSearch = enabled && canRead && term.length >= MIN_PATIENT_TERM
+  const { data, isFetching } = useQuery({
+    queryKey: ['patient', 'palette', term],
+    enabled: canSearch,
+    queryFn: () => PatientResource.searchByTerm(term),
+  })
+  const isCurrent = canSearch && term === query.trim()
+  const entries = useMemo<PaletteEntry[]>(
+    () =>
+      isCurrent
+        ? (data ?? []).map((patient) => ({
+            title: patientFullName(patient),
+            url: `/patient/${patient.id}`,
+            section: `Paciente · Exp. ${patient.record_number}`,
+            icon: UserRound,
+          }))
+        : [],
+    [data, isCurrent]
+  )
+  const isWaiting = query.trim().length >= MIN_PATIENT_TERM && canRead && (!isCurrent || isFetching)
+  return { entries, isSearching: isWaiting }
+}
+
 interface CommandPaletteProps {
   open: boolean
   onOpenChange: (_open: boolean) => void
@@ -47,17 +88,21 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const [heldUrl, setHeldUrl] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
   const entries = useMemo(() => flattenSections(sections), [sections])
 
-  const results = useMemo(() => {
+  const patients = usePatientEntries(query, open)
+
+  const modules = useMemo(() => {
     const q = normalize(query.trim())
     if (!q) return entries
     return entries.filter(
       (e) => normalize(e.title).includes(q) || (e.section && normalize(e.section).includes(q)),
     )
   }, [entries, query])
+  const results = useMemo(() => [...modules, ...patients.entries], [modules, patients.entries])
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -68,8 +113,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   }
 
   const goTo = (entry: PaletteEntry) => {
-    onOpenChange(false)
-    navigate(entry.url)
+    handleOpenChange(false)
+    if (hasUnsavedPanels()) setHeldUrl(entry.url)
+    else navigate(entry.url)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -91,13 +137,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   }, [activeIndex])
 
   return (
+    <>
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="top-[20%] sm:max-w-lg translate-y-0 gap-0 p-0"
         aria-describedby={undefined}
         showCloseButton={false}
       >
-        <DialogTitle className="sr-only">Buscar módulo</DialogTitle>
+        <DialogTitle className="sr-only">Buscar paciente o módulo</DialogTitle>
         <div className="flex items-center gap-2.5 border-b border-[var(--line-2)] px-4">
           <Search className="size-4 flex-none text-[var(--ink-4)]" aria-hidden />
           <input
@@ -108,9 +155,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               setActiveIndex(0)
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Buscar módulo o pantalla…"
+            placeholder="Buscar paciente, módulo o pantalla…"
             className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-[var(--ink-4)]"
-            aria-label="Buscar módulo o pantalla"
+            aria-label="Buscar paciente, módulo o pantalla"
           />
           <kbd className="rounded-none border border-border px-1.5 py-0.5 text-[10.5px] text-[var(--ink-4)]">
             esc
@@ -119,7 +166,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         <div ref={listRef} className="max-h-[320px] overflow-y-auto p-1.5">
           {results.length === 0 ? (
             <p className="px-3 py-6 text-center text-[13px] text-[var(--ink-3)]">
-              Sin resultados para “{query}”.
+              {patients.isSearching ? 'Buscando…' : `Sin resultados para “${query}”.`}
             </p>
           ) : (
             results.map((entry, index) => {
@@ -145,5 +192,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         </div>
       </DialogContent>
     </Dialog>
+    <UnsavedChangesDialog
+      isOpen={heldUrl !== null}
+      onLeave={() => {
+        if (heldUrl) navigate(heldUrl)
+        setHeldUrl(null)
+      }}
+      onStay={() => setHeldUrl(null)}
+    />
+    </>
   )
 }

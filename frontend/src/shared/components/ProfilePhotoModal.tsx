@@ -79,6 +79,7 @@ export function ProfilePhotoModal({ isOpen, onClose }: ProfilePhotoModalProps) {
   return (
     <Modal
       isOpen={isOpen}
+      isDirty={file !== null}
       onClose={onClose}
       title='Foto de perfil'
       size='sm'

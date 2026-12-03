@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useForm, type DefaultValues } from 'react-hook-form'
 
 import { patientQueryKey } from '@/modules/patient/hooks/usePatientRecord'
@@ -59,12 +59,22 @@ export function usePatientForm({ mode, entity, onSaved }: UsePatientFormOptions)
     reset(defaultValues)
   }, [reset, defaultValues])
 
+  // Saving (or discarding on purpose) leaves the form without the unsaved notice.
+  const allowLeaveRef = useRef(false)
+
   const submit = handleSubmit(async (values) => {
     const result = await crud.submit(values)
     if (!result) return
     await queryClient.invalidateQueries({ queryKey: patientQueryKey(result.id) })
+    allowLeaveRef.current = true
     onSaved(result)
   })
 
-  return { form, submit, isSaving: crud.store.isSaving }
+  return {
+    form,
+    submit,
+    isSaving: crud.store.isSaving,
+    isDirty: form.formState.isDirty,
+    allowLeaveRef,
+  }
 }

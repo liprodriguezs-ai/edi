@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -99,7 +100,7 @@ function ConfirmatoryTestFormModal({
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ConfirmatoryTestFormValues>({
     resolver: zodResolver(confirmatoryTestFormSchema),
     defaultValues: {
@@ -136,13 +137,12 @@ function ConfirmatoryTestFormModal({
   return (
     <Modal
       isOpen
+      isDirty={isDirty}
       onClose={onClose}
       title="Registrar prueba confirmatoria"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} />
           <Button type="submit" form="confirmatory-test-form" loading={isSaving}>
             Registrar
           </Button>

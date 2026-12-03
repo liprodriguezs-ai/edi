@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -39,7 +40,7 @@ function VisitFormSheet({ patientId, onClose, onCreated }: VisitFormModalProps) 
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<VisitFormValues>({
     resolver: zodResolver(visitFormSchema),
     defaultValues: {
@@ -76,20 +77,13 @@ function VisitFormSheet({ patientId, onClose, onCreated }: VisitFormModalProps) 
   return (
     <Modal
       isOpen
+      isDirty={isDirty}
       onClose={onClose}
       title='Nueva visita'
       size='lg'
       footer={
         <>
-          <Button
-            type='button'
-            variant='outline'
-            onClick={onClose}
-            disabled={isSaving}
-            className='min-w-[80px]'
-          >
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} className='min-w-[80px]' />
           <Button
             type='button'
             onClick={() => void doSubmit()}

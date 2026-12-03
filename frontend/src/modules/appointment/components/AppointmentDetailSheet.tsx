@@ -176,6 +176,10 @@ function AppointmentDetailBody({
   return (
     <Modal
       isOpen
+      isDirty={
+        (panel === 'cancel' && reason.trim() !== '') ||
+        (panel === 'reschedule' && newStart !== utcToTenantDateTimeLocal(appointment.starts_at, timeZone))
+      }
       onClose={onClose}
       title={patientName}
       description={

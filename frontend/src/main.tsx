@@ -11,7 +11,7 @@ import { setupZoomLock } from '@/shared/utils/setupZoomLock'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { Toaster } from 'sileo'
 import 'sileo/styles.css'
 
@@ -33,15 +33,26 @@ setupStaleBuildRecovery()
 // esto cubre iOS, que ignora el meta. Excepción: los QR (ver `data-allow-zoom`).
 setupZoomLock()
 
+// A data router (with the same <Routes> inside App): only it can hold a
+// navigation, which the unsaved-changes notice and Back-closes-panel need.
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: (
+      <>
+        <Toaster position='bottom-right' />
+        <PermissionsModal />
+        <App />
+      </>
+    ),
+  },
+])
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-        <BrowserRouter>
-          <Toaster position='bottom-right' />
-          <PermissionsModal />
-          <App />
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </SessionProvider>
     </QueryClientProvider>
   </StrictMode>

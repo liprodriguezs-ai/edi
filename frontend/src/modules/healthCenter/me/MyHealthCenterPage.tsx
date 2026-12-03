@@ -1,3 +1,4 @@
+import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -19,7 +20,7 @@ import { usePermissions } from '@/shared/hooks/usePermissions'
 import { toast } from '@/shared/hooks/useToast'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 
@@ -59,11 +60,14 @@ export function MyHealthCenterPage() {
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<HealthCenterFormValues>({
     resolver: zodResolver(healthCenterFormSchema),
     defaultValues,
   })
+
+  // Saving leaves the form without the unsaved notice.
+  const allowLeaveRef = useRef(false)
 
   useEffect(() => {
     reset(defaultValues)
@@ -85,6 +89,7 @@ export function MyHealthCenterPage() {
         queryClient.invalidateQueries({ queryKey: ONBOARDING_CHECKLIST_QUERY_KEY }),
       ])
       toast.success('Datos del centro de salud actualizados')
+      allowLeaveRef.current = true
       navigate('/')
     },
     onError: () => toast.error('No se pudo guardar. Revisa los datos e intenta de nuevo.'),
@@ -110,6 +115,7 @@ export function MyHealthCenterPage() {
 
   return (
     <div className='space-y-6'>
+      <UnsavedChangesGuard when={isDirty && canEdit} allowRef={allowLeaveRef} />
       <PageHeader
         title='Mi centro'
         description={

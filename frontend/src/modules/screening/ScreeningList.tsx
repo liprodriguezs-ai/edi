@@ -17,6 +17,8 @@ import { screeningStatusLabel } from '@/modules/screening/utils/statusCopy'
 import { CatalogType, useLazyCatalogs } from '@/shared/hooks/useCatalogs'
 import { Plus } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import { useInitOnce } from '@/shared/hooks/useInitOnce'
+import { filterValues } from '@/shared/utils/filterValues'
 import { useNavigate } from 'react-router-dom'
 
 const STATUS_REQUEST = { [CatalogType.SCREENING_STATUS]: { _sort: 'name' } }
@@ -32,11 +34,18 @@ export function ScreeningList() {
   const { entities, pagination, isLoading } = useScreeningStore()
 
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [statusFilter, setStatusFilter] = useState<string[]>([])
-  const [colorFilter, setColorFilter] = useState<string[]>([])
+  const [statusFilter, setStatusFilter] = useState<string[]>(() => filterValues(paramsSearch.filters, 'screening_status_id'))
+  const [colorFilter, setColorFilter] = useState<string[]>(() => filterValues(paramsSearch.filters, 'result_color_id'))
 
   const statusCatalog = useLazyCatalogs(useMemo(() => STATUS_REQUEST, []))
   const colorCatalog = useLazyCatalogs(useMemo(() => COLOR_REQUEST, []))
+
+  // A list that comes back filtered needs the names of its selected options;
+  // otherwise they keep loading only when the filter is opened.
+  useInitOnce(() => {
+    if (statusFilter.length > 0) statusCatalog.enable()
+    if (colorFilter.length > 0) colorCatalog.enable()
+  }, 'rememberedFilters')
 
   const applyFilters = useCallback(
     (next: { status?: string[]; color?: string[] }) => {
@@ -52,6 +61,12 @@ export function ScreeningList() {
     },
     [statusFilter, colorFilter, onSearch]
   )
+
+  const handleReset = useCallback(() => {
+    setStatusFilter([])
+    setColorFilter([])
+    onReset()
+  }, [onReset])
 
   const handleContinue = useCallback(
     (entity: IScreening) => navigate(`/screening/${entity.id}/apply`),
@@ -72,7 +87,7 @@ export function ScreeningList() {
       </div>
 
       <section className="space-y-6">
-        <SearchList paramsSearch={paramsSearch} onSearch={onSearch} onReset={onReset} placeholder="Buscar…">
+        <SearchList paramsSearch={paramsSearch} onSearch={onSearch} onReset={handleReset} placeholder="Buscar…">
           <div className="flex flex-wrap gap-3">
             <MultiSelectFilter
               label="Estado"

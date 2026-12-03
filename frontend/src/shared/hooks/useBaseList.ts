@@ -7,6 +7,7 @@ import {
   paginationFromMeta,
   resolvePagination,
 } from '@/shared/hooks/baseListParams'
+import type { ListMemory } from '@/shared/hooks/useListMemory'
 import { useInitOnce } from '@/shared/hooks/useInitOnce'
 import { toast } from '@/shared/hooks/useToast'
 import type { IEntity } from '@/shared/interfaces/Entity'
@@ -40,6 +41,8 @@ export interface UseBaseListConfig<T extends IEntity> {
   overrideParams?: OverrideParams
   initialSearch?: ISearchParams
   view?: string
+  /** From `useListMemory()`: the list comes back with the search, filters and page it had. */
+  memory?: ListMemory
 }
 
 /**
@@ -59,8 +62,8 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
   // so downloading a report doesn't flip the whole list into skeleton state.
   const [isExporting, setIsExporting] = useState(false)
 
-  const [paramsSearch, setParamsSearch] = useState<ISearchParams>(
-    config.initialSearch || {
+  const [paramsSearch, setParamsSearch] = useState<ISearchParams>(() => {
+    const base = config.initialSearch || {
       search: null,
       filters: [],
       sort: [],
@@ -68,9 +71,23 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
       aggregates: [],
       user_id: null,
     }
-  )
+    const remembered = config.memory?.initial
+    if (!remembered) return base
+    return {
+      ...base,
+      search: remembered.search ?? null,
+      filters: remembered.filters ?? base.filters,
+    }
+  })
   const paramsSearchRef = useRef(paramsSearch)
   paramsSearchRef.current = paramsSearch
+
+  const memoryRef = useRef(config.memory)
+  memoryRef.current = config.memory
+
+  const remember = useCallback((search: ISearchParams, page: number, limit?: number) => {
+    memoryRef.current?.save({ search: search.search, filters: search.filters, page, limit })
+  }, [])
 
   const buildParams = useCallback(
     (overrides?: { page?: number; limit?: number }, searchOverrides?: Partial<ISearchParams>) => {
@@ -154,9 +171,10 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
         setParamsSearch((prev) => ({ ...prev, ...search }))
       }
       storeRef.current.putPagination({ page: 1 })
+      remember({ ...paramsSearchRef.current, ...search }, 1, storeRef.current.pagination.limit)
       return getList({ page: 1 }, search)
     },
-    [getList]
+    [getList, remember]
   )
 
   const onReset = useCallback(() => {
@@ -170,8 +188,9 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
     }
     setParamsSearch(resetSearch)
     storeRef.current.putPagination({ page: 1 })
+    remember(resetSearch, 1, storeRef.current.pagination.limit)
     return getList({ page: 1 }, resetSearch)
-  }, [getList])
+  }, [getList, remember])
 
   const onPageChanged = useCallback(
     (page: number, limit?: number) => {
@@ -180,9 +199,10 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
         ...(limit ? { limit } : {}),
       }
       storeRef.current.putPagination(paginationUpdate)
+      remember(paramsSearchRef.current, page, limit ?? storeRef.current.pagination.limit)
       return getList(paginationUpdate)
     },
-    [getList]
+    [getList, remember]
   )
 
   const onRemove = useCallback(
@@ -289,9 +309,16 @@ export function useBaseList<T extends IEntity>(config: UseBaseListConfig<T>) {
   )
 
   useInitOnce(() => {
-    if (config.autoInit !== false) {
+    if (config.autoInit === false) return
+    if (!config.memory) {
       getList()
+      return
     }
+    // The stores outlive the page: without a remembered page start at the first.
+    const { page = 1, limit } = config.memory.initial ?? {}
+    const start = { page, ...(limit ? { limit } : {}) }
+    storeRef.current.putPagination(start)
+    getList(start)
   }, 'baseList')
 
   // A search term or more filters than the list starts with: the empty state

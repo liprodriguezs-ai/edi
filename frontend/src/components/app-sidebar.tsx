@@ -7,6 +7,7 @@ import { NavSkeleton } from '@/components/nav-skeleton'
 import { NavUser } from '@/components/nav-user'
 import { PatientRecordNav } from '@/modules/patient/components/PatientRecordNav'
 import { useRecordRoute } from '@/modules/patient/recordContext'
+import { useTrackRecordOrigin } from '@/modules/patient/recordOrigin'
 import {
   Sidebar,
   SidebarContent,
@@ -29,9 +30,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const openPalette = useCommandPalette((s) => s.setOpen)
   const closeMobileSidebar = useCloseMobileSidebar()
   // On any screen of a patient record (see recordContext.ts) the same sidebar
-  // shows that record's menu instead of the app menu ("Volver a pacientes"
-  // goes back to it).
+  // shows that record's menu instead of the app menu. Its "Volver a …" returns
+  // to the screen the record was opened from (see recordOrigin.ts).
   const recordRoute = useRecordRoute()
+  useTrackRecordOrigin()
 
   // En móvil el sidebar es un Sheet a pantalla completa: hay que cerrarlo antes
   // de abrir la paleta, si no la paleta queda peleando con el menú encima.
@@ -57,9 +59,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* Acceso a la paleta de comandos (⌘K) */}
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip='Buscar módulo (⌘K)' onClick={handleOpenPalette}>
+            <SidebarMenuButton tooltip='Buscar paciente o módulo (⌘K)' onClick={handleOpenPalette}>
               <Search />
-              <span>Buscar módulo…</span>
+              <span>Buscar…</span>
               <kbd className='ml-auto rounded-none border border-border px-1.5 py-px text-[10px] text-[var(--ink-4)] group-data-[collapsible=icon]:hidden'>
                 ⌘K
               </kbd>

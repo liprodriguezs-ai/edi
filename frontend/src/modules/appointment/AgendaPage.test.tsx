@@ -6,6 +6,7 @@ import { AgendaPage } from '@/modules/appointment/AgendaPage'
 import { AppointmentResource } from '@/modules/appointment/services/AppointmentResource'
 import { apiClient } from '@/shared/api/apiClient'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const MOCK_SESSION_STATE = {
@@ -106,7 +107,7 @@ afterEach(() => {
 
 describe('AgendaPage with a single health center', () => {
   it('renders no "Centro de salud" selector and queries without a center filter', () => {
-    render(<AgendaPage />)
+    render(<MemoryRouter><AgendaPage /></MemoryRouter>)
 
     expect(screen.queryByText('Centro de salud')).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
@@ -117,7 +118,7 @@ describe('AgendaPage with a single health center', () => {
   })
 
   it('closes the day without a health center', () => {
-    render(<AgendaPage />)
+    render(<MemoryRouter><AgendaPage /></MemoryRouter>)
 
     fireEvent.click(screen.getByRole('button', { name: /cerrar día/i }))
     fireEvent.click(screen.getAllByRole('button', { name: /cerrar día/i }).at(-1) as HTMLElement)
@@ -129,7 +130,7 @@ describe('AgendaPage with a single health center', () => {
 
 describe('AgendaPage — Cerrar día (QA 2026-10-25 D16)', () => {
   it('offers "Cerrar día" in the list view too', () => {
-    render(<AgendaPage />)
+    render(<MemoryRouter><AgendaPage /></MemoryRouter>)
 
     fireEvent.click(screen.getByRole('button', { name: 'Vista lista' }))
 

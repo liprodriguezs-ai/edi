@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { TableCell, TableRow } from '@/components/ui/table'
+import { RowLink } from '@/shared/components/atoms/RowLink'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { ResultColorPill } from '@/shared/components/atoms/ResultColorPill'
 import { patientFullName } from '@/modules/patient/schema'
@@ -31,7 +32,9 @@ export const ScreeningTableRow = memo<ScreeningTableRowProps>(({ entity, onConti
   return (
     <TableRow key={entity.id} className={onClick ? 'cursor-pointer' : undefined} onClick={onClick}>
       <TableCell className="font-medium">
-        {entity.patient ? patientFullName(entity.patient) : '—'}
+        <RowLink to={`/screening/${entity.id}`}>
+          {entity.patient ? patientFullName(entity.patient) : '—'}
+        </RowLink>
       </TableCell>
       <TableCell>
         {displayFormatDate(entity.visit?.visit_date, 'mediumDate')}
@@ -50,11 +53,17 @@ export const ScreeningTableRow = memo<ScreeningTableRowProps>(({ entity, onConti
       <TableCell className="hidden lg:table-cell">{situationLabel(entity)}</TableCell>
       <TableCell className="text-right">
         {canContinue ? (
-          <Button variant="outline" size="sm" onClick={() => onContinue(entity)}>
+          <Button variant="outline" size="sm" onClick={(event) => {
+            event.stopPropagation()
+            onContinue(entity)
+          }}>
             Continuar captura
           </Button>
         ) : (
-          <Button variant="ghost" size="sm" onClick={() => onDetail(entity)}>
+          <Button variant="ghost" size="sm" onClick={(event) => {
+            event.stopPropagation()
+            onDetail(entity)
+          }}>
             Ver detalle
           </Button>
         )}

@@ -15,6 +15,7 @@ import {
   type TriState,
 } from '@/modules/patient/schemas/birthRecordSchema'
 import { BirthRecordResource } from '@/modules/patient/services/BirthRecordResource'
+import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { useMultiplePermissions } from '@/shared/hooks/usePermissions'
 import { toast } from '@/shared/hooks/useToast'
 import { patientQueryKey } from '@/modules/patient/hooks/usePatientRecord'
@@ -23,6 +24,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { Controller, useForm, type DefaultValues } from 'react-hook-form'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
+
+const RECORD_PARAMS = ['tab'] as const
 
 interface BirthRecordFormProps {
   patientId: string
@@ -132,7 +135,7 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<BirthRecordFormValues>({
     resolver: zodResolver(birthRecordFormSchema),
     defaultValues: defaultValues as DefaultValues<BirthRecordFormValues>,
@@ -175,6 +178,7 @@ export function BirthRecordForm({ patientId }: BirthRecordFormProps) {
 
   return (
     <form onSubmit={(e) => void doSubmit(e)} className='space-y-6'>
+      <UnsavedChangesGuard when={isDirty && canWrite} params={RECORD_PARAMS} />
       <FieldGroup>
         <FieldGrid>
           {NUMBER_FIELDS.map((f) => (

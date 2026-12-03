@@ -4,6 +4,7 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { Pagination } from '@/shared/components/Pagination'
 import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { SearchList } from '@/shared/components/SearchList'
+import { RowLink } from '@/shared/components/atoms/RowLink'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { TableEmptyState } from '@/shared/components/molecules/TableEmptyState'
 import { TableLoadingState } from '@/shared/components/molecules/TableLoadingState'
@@ -12,6 +13,7 @@ import { patientFullName, type IPatient } from '@/modules/patient/schema'
 import { PatientResource } from '@/modules/patient/services/PatientResource'
 import { usePatientStore } from '@/modules/patient/store/patientStore'
 import { useBaseList } from '@/shared/hooks/useBaseList'
+import { useListMemory } from '@/shared/hooks/useListMemory'
 import { useMultiplePermissions } from '@/shared/hooks/usePermissions'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
 import { PatientRowActions } from '@/modules/patient/components/PatientRowActions'
@@ -26,8 +28,10 @@ import { useShallow } from 'zustand/react/shallow'
  */
 export function PatientListPage() {
   const navigate = useNavigate()
+  const memory = useListMemory()
 
   const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } = useBaseList<IPatient>({
+    memory,
     store: usePatientStore,
     resource: PatientResource,
     autoInit: true,
@@ -127,7 +131,7 @@ export function PatientListPage() {
                   <TableCell className="font-mono tabular-nums">{patient.record_number}</TableCell>
                   <TableCell className="font-medium">
                     <span className="inline-flex items-center gap-1.5">
-                      {patientFullName(patient)}
+                      <RowLink to={`/patient/${patient.id}`}>{patientFullName(patient)}</RowLink>
                       {patient.curp_mismatch && (
                         <span
                           className="text-xs text-primary"

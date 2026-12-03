@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel, FieldGrid } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -56,7 +57,7 @@ function NutritionalAssessmentFormSheet({ patientId, onClose }: NutritionalAsses
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<NutritionalAssessmentFormValues>({
     resolver: zodResolver(nutritionalAssessmentFormSchema),
     defaultValues: { measured_on: todayLocalDateString(), weight_kg: '', height_cm: '', notes: '' },
@@ -92,14 +93,13 @@ function NutritionalAssessmentFormSheet({ patientId, onClose }: NutritionalAsses
   return (
     <Modal
       isOpen
+      isDirty={isDirty}
       onClose={onClose}
       title="Registrar medición"
       size="lg"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving} className="min-w-[80px]">
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} className="min-w-[80px]" />
           <Button type="button" onClick={() => void doSubmit()} loading={isSaving} className="min-w-[100px]">
             Registrar
           </Button>

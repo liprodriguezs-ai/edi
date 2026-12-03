@@ -1,3 +1,4 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -37,7 +38,7 @@ export function ReferralFormModal({ followUpId, onClose, onCreated }: ReferralFo
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ReferralFormValues>({
     resolver: zodResolver(referralFormSchema),
     defaultValues: {
@@ -67,13 +68,12 @@ export function ReferralFormModal({ followUpId, onClose, onCreated }: ReferralFo
   return (
     <Modal
       isOpen
+      isDirty={isDirty}
       onClose={onClose}
       title="Registrar referencia"
       footer={
         <>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} />
           <Button type="button" onClick={() => void doSubmit()} loading={isSaving}>
             Registrar referencia
           </Button>
@@ -94,7 +94,7 @@ export function ReferralFormModal({ followUpId, onClose, onCreated }: ReferralFo
             </FieldLabel>
             <Select
               value={watch('referral_specialty_id')}
-              onValueChange={(value) => setValue('referral_specialty_id', value, { shouldValidate: true })}
+              onValueChange={(value) => setValue('referral_specialty_id', value, { shouldValidate: true, shouldDirty: true })}
               disabled={catalogsLoading}
             >
               <SelectTrigger id="referral-specialty">

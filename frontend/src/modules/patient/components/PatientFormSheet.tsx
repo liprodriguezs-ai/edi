@@ -1,9 +1,13 @@
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Button } from '@/components/ui/button'
 import { PatientFormFields } from '@/modules/patient/components/PatientFormFields'
 import { usePatientForm } from '@/modules/patient/hooks/usePatientForm'
 import type { IPatient } from '@/modules/patient/schema'
 import { Modal } from '@/shared/components/Modal'
+import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { CrudMode } from '@/shared/enums/CrudMode'
+
+const PANEL_PARAMS = ['tab', 'panel'] as const
 
 interface PatientFormSheetProps {
   isOpen: boolean
@@ -26,7 +30,7 @@ export function PatientFormSheet(props: PatientFormSheetProps) {
 
 function OpenPatientFormSheet({ patient, onClose, onSaved }: PatientFormSheetProps) {
   const isEdit = Boolean(patient)
-  const { form, submit, isSaving } = usePatientForm({
+  const { form, submit, isSaving, isDirty, allowLeaveRef } = usePatientForm({
     mode: isEdit ? CrudMode.EDIT : CrudMode.CREATE,
     entity: patient ?? null,
     onSaved: (saved) => {
@@ -38,21 +42,28 @@ function OpenPatientFormSheet({ patient, onClose, onSaved }: PatientFormSheetPro
   return (
     <Modal
       isOpen
+      // Editing is a record panel (in the URL); registering is opened over another form.
+      closeOnBack={!isEdit}
+      isDirty={isDirty}
+      onDiscard={() => {
+        allowLeaveRef.current = true
+      }}
       onClose={onClose}
       title={isEdit ? 'Editar paciente' : 'Nuevo paciente'}
       description='Datos generales del expediente'
       size='lg'
       footer={
         <>
-          <Button type='button' variant='outline' onClick={onClose} disabled={isSaving}>
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isSaving} />
           <Button type='button' onClick={() => void submit()} loading={isSaving}>
             {isSaving ? 'Guardando…' : isEdit ? 'Actualizar' : 'Registrar'}
           </Button>
         </>
       }
     >
+      {isEdit && (
+        <UnsavedChangesGuard when={isDirty} params={PANEL_PARAMS} allowRef={allowLeaveRef} />
+      )}
       <form onSubmit={(e) => void submit(e)}>
         <PatientFormFields form={form} isSaving={isSaving} curpMismatch={patient?.curp_mismatch} />
       </form>

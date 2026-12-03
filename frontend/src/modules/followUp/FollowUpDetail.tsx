@@ -10,6 +10,10 @@ import { useFollowUpDetail } from '@/modules/followUp/hooks/useFollowUpDetail'
 import { followUpTypeLabel } from '@/modules/followUp/utils/statusCopy'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
+import { Button } from '@/components/ui/button'
+import { recordSectionUrl } from '@/modules/patient/recordSections'
+import { PermissionGuard } from '@/shared/components/PermissionGuard'
+import { Link } from 'react-router-dom'
 import { Skeleton } from 'boneyard-js/react'
 
 interface FollowUpDetailProps {
@@ -53,7 +57,16 @@ export function FollowUpDetail({ followUpId }: FollowUpDetailProps) {
         title={followUpPatientName(followUp.patient)}
         description={followUpTypeLabel(followUp.follow_up_type?.key)}
         meta={<FollowUpStatusMeta followUp={followUp} />}
-        actions={<FollowUpActionButtons actions={actions} />}
+        actions={
+          <>
+            <PermissionGuard permission='read.patient'>
+              <Button variant='outline' asChild>
+                <Link to={recordSectionUrl(followUp.patient_id, 'seguimientos')}>Ver expediente</Link>
+              </Button>
+            </PermissionGuard>
+            <FollowUpActionButtons actions={actions} />
+          </>
+        }
       />
       <FollowUpDetailSections followUp={followUp} actions={actions} />
       <FollowUpActionDialogs followUp={followUp} actions={actions} onChanged={invalidate} />

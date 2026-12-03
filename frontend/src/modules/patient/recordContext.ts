@@ -68,9 +68,9 @@ export function useRecordRoute(): RecordRoute | null {
   const isUnavailable = useRecordContextStore((state) => state.isUnavailable)
   const route = resolveRecordRoute(pathname, search)
   if (!route) return null
-  if (route.patientId) return route
   // A screen that failed to load has no record to show: back to the app menu.
-  return isUnavailable ? null : { ...route, patientId: publishedPatientId }
+  if (isUnavailable) return null
+  return route.patientId ? route : { ...route, patientId: publishedPatientId }
 }
 
 /**

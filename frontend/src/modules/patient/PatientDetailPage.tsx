@@ -6,7 +6,7 @@ import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { Panel } from '@/shared/components/molecules/Panel'
 import { patientFullName } from '@/modules/patient/schema'
-import { useRecordRoute } from '@/modules/patient/recordContext'
+import { usePublishRecordPatient, useRecordRoute } from '@/modules/patient/recordContext'
 import {
   recordPanelPermission,
   useRecordPanel,
@@ -96,6 +96,7 @@ export function PatientDetailPage() {
   const patientId = id ?? ''
   const patientQuery = usePatient(patientId)
   const patient = patientQuery.data ?? null
+  usePublishRecordPatient(undefined, { unavailable: patientQuery.isError })
   const correctedAge = usePatientCorrectedAge(patient)
   const screenings = usePatientScreenings(patientId, Boolean(id) && permissions.readScreenings)
   const nextAppointment = usePatientNextAppointment(
@@ -198,7 +199,7 @@ export function PatientDetailPage() {
         />
       </PermissionGuard>
     ),
-    visitas: () => <PatientVisitsPanel patientId={id} />,
+    visitas: () => <PatientVisitsPanel patientId={id} screenings={screenings.data ?? []} />,
   }
 
   const panelSheet: Record<RecordPanelKind, () => ReactNode> = {

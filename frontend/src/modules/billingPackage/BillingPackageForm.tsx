@@ -1,3 +1,4 @@
+import { useReportModalDirty } from '@/shared/components/modalContext'
 import {
   Field,
   FieldDescription,
@@ -62,11 +63,12 @@ export const BillingPackageForm = ({
     handleSubmit,
     control,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<BillingPackageFormValues>({
     resolver: zodResolver(billingPackageFormSchema) as Resolver<BillingPackageFormValues>,
     defaultValues,
   })
+  useReportModalDirty(isDirty)
 
   useEffect(() => {
     reset(defaultValues)

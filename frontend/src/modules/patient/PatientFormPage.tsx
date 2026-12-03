@@ -4,6 +4,7 @@ import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { FormCard } from '@/shared/components/molecules/FormCard'
 import { PatientFormFields } from '@/modules/patient/components/PatientFormFields'
 import { usePatientForm } from '@/modules/patient/hooks/usePatientForm'
+import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import type { IPatient } from '@/modules/patient/schema'
 import { PatientResource } from '@/modules/patient/services/PatientResource'
 import { CrudMode } from '@/shared/enums/CrudMode'
@@ -32,10 +33,10 @@ export function PatientFormPage() {
     }
   }, [mode, id])
 
-  const { form, submit, isSaving } = usePatientForm({
+  const { form, submit, isSaving, isDirty, allowLeaveRef } = usePatientForm({
     mode,
     entity,
-    onSaved: (patient) => navigate(`/patient/${patient.id}`),
+    onSaved: (patient) => navigate(`/patient/${patient.id}`, { replace: true }),
   })
 
   if (isLoadingEntity) {
@@ -44,6 +45,7 @@ export function PatientFormPage() {
 
   return (
     <div className='max-w-4xl space-y-6'>
+      <UnsavedChangesGuard when={isDirty} allowRef={allowLeaveRef} />
       <PageHeader
         title={mode === CrudMode.EDIT ? 'Editar paciente' : 'Nuevo paciente'}
         description='Datos generales del expediente'

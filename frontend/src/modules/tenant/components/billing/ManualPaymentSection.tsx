@@ -1,3 +1,4 @@
+import { useReportModalDirty } from '@/shared/components/modalContext'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel, FieldGrid } from '@/components/ui/field'
 import {
@@ -69,11 +70,12 @@ export function ManualPaymentSection({
     handleSubmit,
     control,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ManualPaymentFormValues>({
     resolver: zodResolver(manualPaymentFormSchema),
     defaultValues: buildDefaults(),
   })
+  useReportModalDirty(isDirty)
 
   const isSaving = registerPayment.isPending
   const hasPayableLines = manualPayment.lines.length > 0

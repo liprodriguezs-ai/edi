@@ -1,4 +1,5 @@
 import { AccessDeniedPage } from '@/app/AccessDeniedPage'
+import { NotFoundPage } from '@/app/NotFoundPage'
 import { DashboardLayout } from '@/app/layout/DashboardLayout'
 import { FullWidthRoute } from '@/app/router/FullWidthRoute'
 import { HomeRedirect } from '@/app/router/HomeRedirect'
@@ -414,12 +415,11 @@ function App() {
                 <Route element={<PermissionRoute permissionEntity='corrected_age' />}>
                   <Route path='/corrected-age' element={<CorrectedAgePage />} />
                 </Route>
+
+                <Route path='*' element={<NotFoundPage />} />
               </Route>
             </Route>
           </Route>
-
-          {/* Fallback */}
-          <Route path='*' element={<Navigate to='/' replace />} />
         </Routes>
       </Suspense>
     </RouteErrorBoundary>
