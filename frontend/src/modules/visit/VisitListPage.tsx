@@ -72,7 +72,7 @@ export function VisitListPage() {
           paramsSearch={paramsSearch}
           onSearch={onSearch}
           onReset={onReset}
-          placeholder='Buscar por folio…'
+          placeholder='Buscar por folio o paciente…'
         />
 
         {isLoading ? (

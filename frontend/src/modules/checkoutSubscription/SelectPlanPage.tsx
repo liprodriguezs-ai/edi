@@ -138,7 +138,7 @@ export function SelectPlanPage() {
   // Redirigir al dashboard SOLO si ya tiene un plan pagado activo.
   // El owner en trial puede entrar aquí para contratar antes de que venza.
   if (!isBlocked && !isTrial) {
-    return <Navigate to='/dashboard' replace />
+    return <Navigate to='/' replace />
   }
 
   if (!isOwner) {

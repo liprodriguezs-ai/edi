@@ -1,3 +1,4 @@
+import { useListBack } from '@/modules/patient/recordTrail'
 import { PatientRecordLink } from '@/modules/patient/components/PatientRecordLink'
 import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { PageLoader } from '@/shared/components/PageLoader'
@@ -32,6 +33,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 export function StimulationGroupDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const backToList = useListBack('/stimulation-group')
 
   const [group, setGroup] = useState<IStimulationGroup | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -60,6 +62,7 @@ export function StimulationGroupDetailPage() {
     const response = await StimulationGroupMemberResource.search({
       filters: [{ field: 'stimulation_group_id', operator: '=', value: id }],
       includes: [{ relation: 'patient' }, { relation: 'default_attendance_payment_status' }],
+      limit: 100,
     })
     setMembers(response.data)
   }, [id])
@@ -142,7 +145,7 @@ export function StimulationGroupDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        back={{ to: '/stimulation-group', label: 'Volver a grupos' }}
+        back={{ to: '/stimulation-group', label: 'Volver a grupos', onNavigate: backToList }}
         title={group.name}
         description="Grupo de estimulación temprana"
         actions={

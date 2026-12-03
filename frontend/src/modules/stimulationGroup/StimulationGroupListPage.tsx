@@ -1,3 +1,4 @@
+import { useListMemory } from '@/shared/hooks/useListMemory'
 import { Button } from '@/components/ui/button'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { StatusPill } from '@/shared/components/atoms/StatusPill'
@@ -24,10 +25,12 @@ import { useShallow } from 'zustand/react/shallow'
 
 export function StimulationGroupListPage() {
   const navigate = useNavigate()
+  const memory = useListMemory()
 
   const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, getList, isFiltered } = useBaseList<IStimulationGroup>({
     store: useStimulationGroupStore,
     resource: StimulationGroupResource,
+    memory,
     autoInit: true,
     initialSearch: {
       sort: [{ field: 'name', direction: 'asc' }],

@@ -1,3 +1,4 @@
+import { openNotificationAction } from '@/shared/utils/openNotificationAction'
 import { Button } from '@/components/ui/button'
 import type { INotificationUser } from '@/modules/notification/schema'
 import { NotificationResource } from '@/modules/notification/services/NotificationResource'
@@ -36,7 +37,7 @@ export const NotificationListPage = () => {
   const handleClick = (item: INotificationUser) => {
     if (!item.is_read) markOne.mutate(item.id)
     const action = item.notification?.click_action
-    if (action && action.startsWith('/')) navigate(action)
+    openNotificationAction(action, (to) => void navigate(to))
   }
 
   return (

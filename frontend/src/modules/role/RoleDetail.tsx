@@ -1,3 +1,4 @@
+import { useListBack } from '@/modules/patient/recordTrail'
 import { RolePermissionsEditor } from '@/modules/role/components/RolePermissionsEditor'
 import { useRoleDetail } from '@/modules/role/hooks/useRoleDetail'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
@@ -11,6 +12,7 @@ interface RoleDetailProps {
 }
 
 export function RoleDetail({ roleId }: RoleDetailProps) {
+  const backToList = useListBack('/role')
   const { role, isLoading, error, notFound, refresh } = useRoleDetail(roleId)
 
   if (error && !isLoading) {
@@ -29,7 +31,7 @@ export function RoleDetail({ roleId }: RoleDetailProps) {
     <div className='space-y-6'>
       <Skeleton name='role-detail-header' loading={isLoading}>
         <PageHeader
-          back={{ to: '/role', label: 'Volver a roles' }}
+          back={{ to: '/role', label: 'Volver a roles', onNavigate: backToList }}
           title={
             <span className='flex items-center gap-2'>
               <ShieldCheck className='size-5 text-primary' aria-hidden />

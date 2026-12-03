@@ -1,3 +1,4 @@
+import { useListBack } from '@/modules/patient/recordTrail'
 import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { PageLoader } from '@/shared/components/PageLoader'
 import { Button } from '@/components/ui/button'
@@ -49,6 +50,8 @@ import { practitionerName, type PractitionerLike } from '@/shared/utils/practiti
 export function StimulationSessionFormPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const backToList = useListBack('/stimulation-session')
+  const leave = () => (backToList ? backToList() : navigate('/stimulation-session'))
   const mode = id ? CrudMode.EDIT : CrudMode.CREATE
 
   const [entity, setEntity] = useState<IStimulationSession | null>(null)
@@ -147,6 +150,7 @@ export function StimulationSessionFormPage() {
     VisitResource.search({
       filters: [{ field: 'patient_id', operator: '=', value: patientId }],
       sort: [{ field: 'visit_date', direction: 'desc' }],
+      limit: 100,
     })
       .then((response) => setPatientVisits(response.data))
       .catch(() => setPatientVisits([]))
@@ -203,7 +207,7 @@ export function StimulationSessionFormPage() {
       const result = await crud.submit(values)
       if (result) {
         allowLeaveRef.current = true
-        navigate('/stimulation-session')
+        leave()
       }
     } catch (err) {
       if (err instanceof ApiError) {
@@ -554,7 +558,7 @@ export function StimulationSessionFormPage() {
           <Button
             type='button'
             variant='outline'
-            onClick={() => navigate('/stimulation-session')}
+            onClick={leave}
             disabled={isSaving}
           >
             Cancelar

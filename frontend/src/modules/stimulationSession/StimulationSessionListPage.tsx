@@ -1,3 +1,4 @@
+import { useListMemory } from '@/shared/hooks/useListMemory'
 import { Button } from '@/components/ui/button'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
@@ -27,11 +28,13 @@ import { practitionerName } from '@/shared/utils/practitionerName'
  */
 export function StimulationSessionListPage() {
   const navigate = useNavigate()
+  const memory = useListMemory()
 
   const { onPageChanged, onRemove, onSearch, onReset, paramsSearch, isFiltered } =
     useBaseList<IStimulationSession>({
       store: useStimulationSessionStore,
       resource: StimulationSessionResource,
+      memory,
       autoInit: true,
       initialSearch: {
         sort: [{ field: 'session_date', direction: 'desc' }],
@@ -91,7 +94,7 @@ export function StimulationSessionListPage() {
           paramsSearch={paramsSearch}
           onSearch={onSearch}
           onReset={onReset}
-          placeholder='Buscar…'
+          placeholder='Buscar por paciente, CURP o grupo…'
         />
 
         {isLoading ? (

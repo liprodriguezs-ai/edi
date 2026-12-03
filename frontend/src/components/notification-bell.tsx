@@ -1,3 +1,4 @@
+import { openNotificationAction } from '@/shared/utils/openNotificationAction'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -60,10 +61,7 @@ export function NotificationBell() {
       markOneRead.mutate(item.id)
     }
     const action = item.notification?.click_action
-    if (action && action.startsWith('/')) {
-      setOpen(false)
-      navigate(action)
-    }
+    if (openNotificationAction(action, (to) => void navigate(to))) setOpen(false)
   }
 
   return (

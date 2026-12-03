@@ -82,6 +82,7 @@ export function AttendanceSheetPage() {
           StimulationGroupMemberResource.search({
             filters: [{ field: 'stimulation_group_id', operator: '=', value: id }],
             includes: [{ relation: 'patient' }, { relation: 'default_attendance_payment_status' }],
+            limit: 100,
           }),
         ])
         setGroup(groupData)
@@ -98,6 +99,7 @@ export function AttendanceSheetPage() {
             { field: 'stimulation_group_id', operator: '=', value: id },
             { field: 'session_date', operator: '=', value: date },
           ],
+          limit: 100,
         })
         setRows(buildDefaultRows(memberRows, attendanceResponse.data))
       } catch {

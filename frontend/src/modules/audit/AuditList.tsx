@@ -61,7 +61,7 @@ export const AuditList = () => {
             paramsSearch={paramsSearch}
             onSearch={onSearch}
             onReset={onReset}
-            placeholder='Buscar por entidad, evento...'
+            placeholder='Buscar por entidad, evento o usuario…'
           />
 
           {isLoading ? (

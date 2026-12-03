@@ -88,7 +88,7 @@ export function ScreeningList() {
       </div>
 
       <section className="space-y-6">
-        <SearchList paramsSearch={paramsSearch} onSearch={onSearch} onReset={handleReset} placeholder="Buscar…">
+        <SearchList paramsSearch={paramsSearch} onSearch={onSearch} onReset={handleReset} placeholder="Buscar por paciente, CURP o folio…">
           <div className="flex flex-wrap gap-3">
             <MultiSelectFilter
               label="Estado"
