@@ -39,6 +39,19 @@ final class MalformedIdTest extends TestCase
         $this->assertStringNotContainsString('SQLSTATE', (string) $response->json('message'));
     }
 
+    public function test_a_malformed_id_in_a_search_filter_is_an_invalid_request(): void
+    {
+        $this->seedPlatformRegistry();
+        [$tenant, $token] = $this->administeredTenant();
+
+        $response = $this->tenantRequest($token, $tenant)->postJson('/api/screening/search', [
+            'filters' => [['field' => 'patient_id', 'operator' => '=', 'value' => 'no-existe']],
+        ]);
+
+        $response->assertUnprocessable();
+        $this->assertStringNotContainsString('SQLSTATE', (string) $response->json('message'));
+    }
+
     /**
      * @return array<string, array{string}>
      */

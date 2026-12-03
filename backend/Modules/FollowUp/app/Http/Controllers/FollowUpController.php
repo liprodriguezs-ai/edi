@@ -40,7 +40,7 @@ class FollowUpController extends Controller
 
     public function filterableBy(): array
     {
-        return ['patient_id', 'follow_up_status_id', 'follow_up_type_id', 'due_date'];
+        return ['patient_id', 'follow_up_status_id', 'follow_up_type_id', 'follow_up_status.key', 'due_date'];
     }
 
     /**
@@ -53,6 +53,12 @@ class FollowUpController extends Controller
     public function sortableBy(): array
     {
         return ['due_date', 'created_at'];
+    }
+
+    /** Without it Orion ignores the search text and returns every row. */
+    public function searchableBy(): array
+    {
+        return ['patient.first_name', 'patient.last_name_paternal', 'patient.last_name_maternal', 'patient.curp'];
     }
 
     public function alwaysIncludes(): array

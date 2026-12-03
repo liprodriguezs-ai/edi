@@ -20,6 +20,7 @@ use QCH\Core\Http\Middleware\VerifyModuleEnabled;
 use QCH\Core\Http\Middleware\VerifyPermission;
 use Sentry\Laravel\Integration;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -67,16 +68,26 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         Integration::handles($exceptions);
 
-        // A malformed id in the URL makes PostgreSQL reject the uuid (22P02): that
-        // record does not exist. Any other 22P02 keeps being a server error.
+        // PostgreSQL rejects a malformed uuid (22P02). In the URL that record does not
+        // exist; in a search filter the request is invalid. Any other 22P02 keeps being
+        // a server error.
         $exceptions->map(function (QueryException $exception) {
-            $parameters = request()->route()?->parameters() ?? [];
-            $hasMalformedId = collect($parameters)->contains(
-                fn ($value) => is_string($value) && ! Str::isUuid($value) && in_array($value, $exception->getBindings(), true)
-            );
+            if ($exception->getCode() !== '22P02') {
+                return $exception;
+            }
 
-            return $exception->getCode() === '22P02' && $hasMalformedId
-                ? new NotFoundHttpException('El registro no existe.', $exception)
-                : $exception;
+            $isRejected = fn (mixed $value): bool => is_string($value)
+                && ! Str::isUuid($value)
+                && in_array($value, $exception->getBindings(), true);
+
+            if (collect(request()->route()?->parameters() ?? [])->contains($isRejected)) {
+                return new NotFoundHttpException('El registro no existe.', $exception);
+            }
+
+            if (collect((array) request()->input('filters', []))->pluck('value')->flatten()->contains($isRejected)) {
+                return new UnprocessableEntityHttpException('Un filtro de búsqueda no es válido.', $exception);
+            }
+
+            return $exception;
         });
     })->create();

@@ -45,4 +45,20 @@ final class FollowUpSortableSearchTest extends TestCase
             ])
             ->assertOk();
     }
+
+    public function test_follow_ups_accept_a_search_text_and_the_open_status_filter(): void
+    {
+        [$tenantA, $tokenA] = $this->twoTenants();
+
+        $this->tenantRequest($tokenA, $tenantA)
+            ->postJson('/api/follow_up/search', [
+                'search' => ['value' => 'garcia'],
+                'filters' => [[
+                    'field' => 'follow_up_status.key',
+                    'operator' => 'in',
+                    'value' => ['pending', 'in_progress', 'overdue'],
+                ]],
+            ])
+            ->assertOk();
+    }
 }
