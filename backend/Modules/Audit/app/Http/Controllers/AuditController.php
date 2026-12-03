@@ -45,6 +45,11 @@ class AuditController extends Controller
         ];
     }
 
+    public function searchableBy(): array
+    {
+        return ['event', 'auditable_type', 'user.name', 'user.last_name', 'user.email'];
+    }
+
     public function filterableBy(): array
     {
         return [

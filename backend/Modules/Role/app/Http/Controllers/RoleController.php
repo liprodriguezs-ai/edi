@@ -20,9 +20,9 @@ class RoleController extends Controller
 
     protected $keyForPermission = 'role';
 
-    public function searchBy(): array
+    public function searchableBy(): array
     {
-        return ['name'];
+        return ['name', 'description'];
     }
 
     public function sortableBy(): array

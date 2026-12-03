@@ -33,7 +33,10 @@ class VisitController extends Controller
 
     public function searchableBy(): array
     {
-        return ['receipt_number', 'physical_receipt_number'];
+        return [
+            'receipt_number', 'physical_receipt_number',
+            'patient.first_name', 'patient.last_name_paternal', 'patient.last_name_maternal', 'patient.curp',
+        ];
     }
 
     /**

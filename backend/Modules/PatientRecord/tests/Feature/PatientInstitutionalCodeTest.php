@@ -9,6 +9,7 @@ use Modules\Clinic\Database\Factories\HealthCenterFactory;
 use Modules\Clinic\Models\HealthCenter;
 use Modules\PatientRecord\Models\Sex;
 use Modules\Tenant\Models\Tenant;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\WithTenantSetup;
 use Tests\TestCase;
 
@@ -88,6 +89,32 @@ final class PatientInstitutionalCodeTest extends TestCase
             ->postJson('/api/patient', $this->payload($tenant, ['institutional_code' => str_repeat('A', 201)]))
             ->assertStatus(422)
             ->assertJsonValidationErrors('institutional_code');
+    }
+
+    #[DataProvider('nameSearches')]
+    public function test_list_search_finds_by_name_words(string $text, int $found): void
+    {
+        [$tenant, $token] = $this->tenantWithToken();
+        $this->tenantRequest($token, $tenant)->postJson('/api/patient', $this->payload($tenant, [
+            'first_name' => 'Sofía', 'last_name_paternal' => 'García', 'last_name_maternal' => 'Ñúñez',
+        ]))->assertCreated();
+
+        $this->tenantRequest($token, $tenant)
+            ->postJson('/api/patient/search', ['search' => ['value' => $text, 'case_sensitive' => false]])
+            ->assertOk()
+            ->assertJsonCount($found, 'data');
+    }
+
+    /** @return array<string, array{string, int}> */
+    public static function nameSearches(): array
+    {
+        return [
+            'full name' => ['Sofía García', 1],
+            'without accents' => ['garcia nunez', 1],
+            'other order, capitals' => ['GARCÍA SOFÍA', 1],
+            'one word does not match' => ['Sofía Pérez', 0],
+            'a wildcard is plain text' => ['%', 0],
+        ];
     }
 
     public function test_list_search_finds_by_institutional_code(): void

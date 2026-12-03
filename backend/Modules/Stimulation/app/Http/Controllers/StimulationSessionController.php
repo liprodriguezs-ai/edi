@@ -37,6 +37,11 @@ class StimulationSessionController extends Controller
         return ['session_date', 'created_at'];
     }
 
+    public function searchableBy(): array
+    {
+        return ['patient.first_name', 'patient.last_name_paternal', 'patient.last_name_maternal', 'patient.curp', 'stimulation_group.name'];
+    }
+
     public function filterableBy(): array
     {
         return ['patient_id', 'stimulation_group_id', 'practitioner_id', 'session_date'];

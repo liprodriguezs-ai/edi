@@ -68,6 +68,11 @@ class ScreeningController extends Controller
      * (`roles.slug`) / AuditController (`user.email`). Additive
      * API-surface change only, no domain/scoring behavior touched.
      */
+    public function searchableBy(): array
+    {
+        return ['patient.first_name', 'patient.last_name_paternal', 'patient.last_name_maternal', 'patient.curp', 'visit.receipt_number'];
+    }
+
     public function filterableBy(): array
     {
         return ['patient_id', 'visit_id', 'screening_status_id', 'result_color_id', 'visit.health_center_id'];

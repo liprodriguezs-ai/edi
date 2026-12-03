@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 use Laravel\Cashier\Events\WebhookReceived;
+use Orion\Contracts\QueryBuilder;
+use QCH\Core\Support\WordSearchQueryBuilder;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         Cashier::ignoreRoutes();
+
+        // Every list search: by words, ignoring case and accents.
+        $this->app->bind(QueryBuilder::class, WordSearchQueryBuilder::class);
 
         // scoped(), never singleton(): the per-tenant memo inside the resolver
         // must span exactly one request (Octane-safe). Precedent:
