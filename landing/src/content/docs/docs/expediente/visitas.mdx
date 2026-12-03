@@ -1,0 +1,107 @@
+---
+title: "Visitas"
+description: "Cómo se registra una visita en EDI, dónde se consultan las visitas de un paciente y las de toda la organización, y cómo aplicar una Prueba EDI desde ahí."
+sidebar:
+  order: 3
+---
+
+import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+
+Una **visita** es la atención de un paciente en un día, con un profesional. Tiene
+un folio, por ejemplo `V-2026-000123`, que EDI asigna y no se puede cambiar. Cada
+Prueba EDI pertenece a una visita.
+
+## Quién puede usarlo
+
+| Para | Administrador | Profesional de salud | Recepción |
+|---|---|---|---|
+| Consultar las visitas | Sí | Sí | Sí |
+| Registrar una **Nueva visita** | Sí | Sí | No |
+| Aplicar una Prueba EDI desde la lista de visitas | Sí | Sí | No |
+
+## Cómo se llega
+
+**Visitas** no está en el menú general ni aparece en el buscador. Hay dos lugares
+para ver visitas:
+
+- **Las de un paciente**: abre su [expediente](/docs/expediente/paciente/) y
+  elige **Visitas** en el grupo **Atención** del menú. Es el camino habitual.
+- **Las de todos los pacientes**: ningún botón lleva a esta lista. Escribe
+  `/visit` en la barra del navegador, después de la dirección de tu panel, o
+  guárdala en tus favoritos.
+
+## Cómo nace una visita
+
+No siempre tienes que registrarla tú. Una visita se crea cuando:
+
+- Inicias la atención de una cita. Ver
+  [Atender una cita](/docs/agenda/citas/#atender-una-cita).
+- Empiezas una Prueba EDI y el paciente no tiene una visita hoy que se pueda
+  usar. Ver [Empezar una Prueba EDI](/docs/expediente/paciente/#empezar-una-prueba-edi).
+- La registras con **Nueva visita**, como se explica abajo.
+
+## Registrar una visita
+
+<Steps>
+
+1. Abre el expediente del paciente y elige **Visitas** en el menú.
+
+2. Selecciona **Nueva visita**.
+
+3. Llena el formulario. El paciente ya está elegido.
+
+4. Selecciona **Registrar**.
+
+</Steps>
+
+| Campo | Obligatorio | Qué capturas |
+|---|---|---|
+| **Fecha de la visita** | Sí | Trae la fecha de hoy. No puede ser futura ni anterior a la fecha de nacimiento del paciente. |
+| **Profesional** | Sí | Quién atendió. |
+| **Folio físico (papel)** | No | El folio de tu formato en papel, si usas uno. |
+
+La visita aparece en la lista con su folio.
+
+<Aside type="caution">
+Revisa los datos antes de **Registrar**. Hoy no hay ninguna pantalla para editar o
+borrar una visita.
+</Aside>
+
+## Las visitas de un paciente
+
+Cada renglón muestra el folio, la fecha y el profesional. Si la visita tiene una
+Prueba EDI y tu rol puede ver pruebas, también tiene un botón:
+
+- **Continuar Prueba EDI**, si la prueba está en **Borrador** o **Calificada**.
+- **Ver Prueba EDI**, si está **Cerrada** o **Anulada**.
+
+La opción **Visitas** del expediente muestra hasta 100 visitas, las más recientes.
+Para encontrar una más antigua, búscala por su folio en la lista de todos los
+pacientes.
+
+## La lista de todos los pacientes
+
+La pantalla **Visitas** muestra el **Folio**, el **Paciente**, el **Profesional**
+y la **Fecha** de cada visita, de la más reciente a la más antigua. Es una lista de
+consulta: aquí no se registran visitas.
+
+- **Buscar**: escribe el folio o el folio físico. No busca por nombre; para eso
+  usa el [buscador](/docs/#buscar-un-paciente-o-una-pantalla).
+- **Abrir el expediente**: selecciona el renglón. El botón **Volver a visitas**
+  te regresa a la lista.
+
+### Aplicar una Prueba EDI desde la lista
+
+| Botón | Qué hace |
+|---|---|
+| **Prueba EDI** | Abre la captura con el grupo calculado con la edad del paciente. |
+| **A elección** | Abre la ventana **Aplicar Prueba EDI** para elegir el grupo. Selecciona **Continuar** para abrir la captura. |
+
+Si la visita ya tiene una Prueba EDI, EDI abre esa prueba en lugar de empezar
+otra. El grupo que hayas elegido no se aplica.
+
+## Relacionado
+
+<LinkCard title="Expediente del paciente" href="/docs/expediente/paciente/" />
+<LinkCard title="Prueba EDI" href="/docs/expediente/prueba-edi/" />
+<LinkCard title="Agenda: citas y sala de espera" href="/docs/agenda/citas/" />

@@ -14,6 +14,11 @@ El manual está en construcción. Se completa conforme se documentan los módulo
   visitas y datos de cada paciente, y cómo empezar una Prueba EDI.
 - [Prueba EDI](/docs/expediente/prueba-edi/) — capturar, calificar, cerrar,
   corregir, verificar y anular una prueba.
+- [Visitas](/docs/expediente/visitas/) — cómo se registran y dónde se consultan.
+- [Seguimientos](/docs/expediente/seguimientos/) — los que crea EDI, cómo
+  atenderlos, completarlos y cancelarlos.
+- [Edad corregida](/docs/expediente/edad-corregida/) — la calculadora para
+  pacientes prematuros.
 - [Suscripción](/docs/cuenta/suscripcion/) — plan, intervalo de cobro, portal de
   facturación, cancelación y avisos de cobro.
 - [Canales de notificación](/docs/cuenta/canales-de-notificacion/) — qué eventos
@@ -28,6 +33,9 @@ Escribe el nombre de una pantalla, o al menos dos letras del nombre, un apellido
 o la CURP de un paciente. Selecciona un resultado para abrirlo; un paciente abre su
 [expediente](/docs/expediente/paciente/). Los pacientes aparecen solo si tu rol
 puede verlos.
+
+Si buscas desde un expediente o una Prueba EDI, el otro paciente se abre en la
+misma sección. Por ejemplo, desde **Citas** se abren las citas del otro paciente.
 
 ## Si tu sesión termina
 

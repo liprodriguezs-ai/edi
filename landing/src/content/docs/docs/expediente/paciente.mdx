@@ -14,6 +14,8 @@ visitas y sus datos. Puedes abrirlo desde:
 - Su nombre en la [Agenda](/docs/agenda/citas/) o en **Visitas**.
 - Su nombre en los reportes **Concentrado EDI**, **Listado nominal** y **Reporte
   general**.
+- Su nombre en un grupo de estimulación o en su hoja de asistencia, si tu rol
+  puede ver pacientes.
 - **Ver expediente**, en el detalle de un seguimiento.
 - El [buscador](/docs/#buscar-un-paciente-o-una-pantalla).
 
@@ -38,7 +40,12 @@ menú general de EDI y muestra el del expediente:
 - La tarjeta del paciente: sus iniciales y su nombre completo, y debajo su edad y
   su sexo, por ejemplo *128 meses 29 días · Femenino*. Si el paciente nació
   prematuro, también su edad corregida; ver [El encabezado](#el-encabezado).
-- Las opciones del expediente, en tres grupos.
+- **Cambiar de paciente**: abre el
+  [buscador](/docs/#buscar-un-paciente-o-una-pantalla) para ir al expediente de
+  otro paciente. Aparece si tu rol puede ver pacientes.
+- Las opciones del expediente, en tres grupos. Junto a **Seguimientos** hay un
+  número: cuántos seguimientos abiertos tiene el paciente. Si no tiene, no hay
+  número. Tampoco aparece en las pantallas de la Prueba EDI.
 
 Este menú sigue a la vista mientras capturas una Prueba EDI o consultas su
 resultado, con **Prueba EDI** marcada.
@@ -57,7 +64,7 @@ una opción.
 | | **Estado nutricional** | Las mediciones del paciente. Ver [El estado nutricional](#el-estado-nutricional). |
 | **Atención** | **Citas** | La próxima cita sugerida y las citas del paciente. Ver [Desde el expediente del paciente](/docs/agenda/citas/#desde-el-expediente-del-paciente). |
 | | **Seguimientos** | Los seguimientos del paciente. Ver [Los seguimientos del paciente](#los-seguimientos-del-paciente). |
-| | **Visitas** | Las visitas con su folio, fecha y profesional, y el botón **Nueva visita**. Si una visita tiene Prueba EDI y tu rol puede ver pruebas, su renglón tiene **Continuar Prueba EDI** (en **Borrador** o **Calificada**) o **Ver Prueba EDI** (en **Cerrada** o **Anulada**). |
+| | **Visitas** | Las visitas con su folio, fecha y profesional, y el botón **Nueva visita**. Ver [Visitas](/docs/expediente/visitas/). |
 
 ## Volver a donde estabas
 
@@ -78,8 +85,11 @@ El botón para volver nombra la pantalla desde la que abriste el expediente:
 | **Reporte general** | **Volver al reporte general** |
 
 Las listas conservan tu búsqueda, tus filtros y la página. La Agenda conserva la
-vista y el día. Si recargas la página o abres el expediente con un enlace, el
-botón dice **Volver a pacientes**.
+vista y el día. Si recargas la página, el botón no cambia. Si abres el expediente
+con un enlace en una pestaña nueva, dice **Volver a pacientes**.
+
+Los grupos de estimulación no están en la tabla. Si abriste el expediente desde
+uno o desde su hoja de asistencia, usa **Atrás** del navegador para regresar.
 
 En la computadora, la ruta de arriba muestra la pantalla de origen, el paciente y
 la sección, por ejemplo *Agenda / Sofía Ramírez / Resumen*. Selecciona el origen
@@ -96,7 +106,7 @@ calificada.
 Si el paciente es menor de 2 años y nació antes de las 37 semanas de gestación,
 junto a su edad aparece también su **edad corregida por prematurez**, por ejemplo
 *Sofía García Ruiz · 7 meses 17 días · corregida 5 meses 22 días*. Es el mismo
-cálculo de **Edad corregida** y de la Prueba EDI. Aparece solo si **Antecedentes
+cálculo de [Edad corregida](/docs/expediente/edad-corregida/) y de la Prueba EDI. Aparece solo si **Antecedentes
 perinatales** tiene la **Edad gestacional (semanas)** y tu rol puede ver **Edad
 corregida**; al guardar **Antecedentes perinatales** se actualiza.
 
@@ -149,7 +159,9 @@ notas y las **Referencias**, y los botones que tu rol permite:
 Si el seguimiento nació de una Prueba EDI y puedes consultar pruebas, junto a la
 **Fecha límite** aparece el enlace **Ver la Prueba EDI que lo originó**.
 
-Cada acción te pide confirmarla antes de aplicarse.
+**Iniciar**, **Completar** y **Cancelar seguimiento** te piden confirmar antes.
+Para los tipos, los estados y la lista de todos los pacientes, ve a
+[Seguimientos](/docs/expediente/seguimientos/).
 
 ### Completar una referencia a especialista
 
@@ -184,10 +196,16 @@ EDI te pregunta antes de perder lo que escribiste en:
 
 - Los formularios que se abren a un lado, como **Agendar cita**, **Nueva visita**,
   **Nuevo paciente** o **Editar paciente**, al cerrarlos con la **X**, la tecla
-  Escape, **Cancelar** o el botón **Atrás** del navegador.
+  Escape, **Cancelar** o el botón **Atrás** del navegador. También al seleccionar
+  un enlace dentro del formulario o al ir a otra pantalla con el buscador (⌘K).
+- El motivo al cancelar un seguimiento, cancelar una cita, anular una prueba o
+  verificar el cálculo. Pregunta al cerrar la ventana, usar **Atrás** o ir a otra
+  pantalla con el buscador.
 - **Antecedentes perinatales**, las páginas **Nuevo paciente** y **Editar
-  paciente**, la sesión de estimulación y **Mi centro**, al ir a otra pantalla o
-  usar **Atrás**.
+  paciente**, la sesión de estimulación y **Mi centro**, al ir a otra pantalla,
+  usar **Atrás** o seleccionar **Salir** en tu menú de usuario.
+- La captura de una Prueba EDI, si hay respuestas que no se pudieron enviar por
+  falta de conexión. Pregunta en los mismos casos.
 
 En la ventana **Hay cambios sin guardar**:
 
@@ -267,4 +285,7 @@ EDI**.
 ## Relacionado
 
 <LinkCard title="Prueba EDI" href="/docs/expediente/prueba-edi/" />
+<LinkCard title="Visitas" href="/docs/expediente/visitas/" />
+<LinkCard title="Seguimientos" href="/docs/expediente/seguimientos/" />
+<LinkCard title="Edad corregida" href="/docs/expediente/edad-corregida/" />
 <LinkCard title="Agenda: citas y sala de espera" href="/docs/agenda/citas/" />

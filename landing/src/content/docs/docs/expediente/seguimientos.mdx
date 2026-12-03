@@ -1,0 +1,135 @@
+---
+title: "Seguimientos"
+description: "Qué seguimientos crea EDI según el resultado de la Prueba EDI, cómo encontrarlos, crearlos, atenderlos, completarlos y cancelarlos."
+sidebar:
+  order: 4
+---
+
+import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+
+Un **seguimiento** es una tarea que queda pendiente después de una Prueba EDI,
+como volver a aplicarla o referir al paciente a un especialista.
+
+Para ver los de todos los pacientes, usa el menú **Seguimientos**. Para ver los de
+uno, usa la opción **Seguimientos** de
+[su expediente](/docs/expediente/paciente/#los-seguimientos-del-paciente).
+
+## Quién puede usarlo
+
+| Para | Administrador | Profesional de salud | Recepción |
+|---|---|---|---|
+| Ver **Seguimientos** | Sí | Sí | No |
+| Crear, iniciar, completar y cancelar | Sí | Sí | No |
+| **Registrar referencia** | Sí | Sí | No |
+
+## Los seguimientos que EDI crea
+
+Al [cerrar una Prueba EDI](/docs/expediente/prueba-edi/#cerrar-la-prueba-y-agendar-la-próxima-cita),
+EDI crea los seguimientos según el resultado:
+
+| Resultado | Seguimiento | Fecha límite |
+|---|---|---|
+| Verde | Ninguno | No aplica |
+| Amarillo | **Reaplicación a 3 meses** | 3 meses después de la visita |
+| Amarillo, y la prueba anterior también fue amarilla | **Reaplicación a 3 meses** | 3 meses después de la visita |
+| Amarillo, y la prueba anterior también fue amarilla | **Referencia a especialista** | 30 días después de la visita |
+| Rojo | **Referencia a especialista** y **Prueba confirmatoria** | 30 días después de la visita |
+
+## Los estados
+
+| Estado | Qué significa |
+|---|---|
+| **Pendiente** | Nadie lo ha iniciado y su fecha límite no ha pasado. |
+| **Vencido** | Nadie lo ha iniciado y su fecha límite ya pasó. EDI hace este cambio solo. |
+| **En proceso** | Alguien lo inició. Ya no cambia a **Vencido**, aunque pase la fecha. |
+| **Completado** | Terminado. Ya no admite cambios. |
+| **Cancelado** | Se descartó con un motivo. Ya no admite cambios. |
+
+## Encontrar un seguimiento
+
+La lista empieza por la fecha límite más antigua. El botón **Ver más filtros**,
+el ícono junto al campo de búsqueda, abre los filtros:
+
+- **Estado**: elige uno o varios.
+- **Todos**, **Vencidos** o **Próximos 7 días**: filtra por fecha límite.
+
+**Vencidos** y **Próximos 7 días** muestran solo los seguimientos abiertos:
+**Pendiente**, **Vencido** y **En proceso**.
+
+**Limpiar** quita los filtros. **Ver detalle** abre el seguimiento.
+
+En **Buscar por nombre o CURP…** escribe un nombre, un apellido o la CURP del
+paciente. Escribe solo uno: el nombre completo no da resultados. Usa los acentos
+tal como están en el expediente.
+
+## Crear un seguimiento
+
+EDI crea los habituales. Usa **Nuevo seguimiento** cuando necesites otro. El
+paciente debe tener una Prueba EDI **Cerrada**.
+
+<Steps>
+
+1. Abre **Seguimientos** en el menú y selecciona **Nuevo seguimiento**.
+
+2. Elige el **Paciente**. EDI carga sus pruebas cerradas.
+
+3. Llena los demás campos.
+
+4. Selecciona **Crear seguimiento**.
+
+</Steps>
+
+| Campo | Obligatorio | Qué capturas |
+|---|---|---|
+| **Paciente** | Sí | Búscalo por su nombre. |
+| **Prueba EDI completada** | Sí | La prueba que da origen al seguimiento. Solo aparecen las **Cerradas**. |
+| **Tipo de seguimiento** | Sí | **Reaplicación a 3 meses**, **Referencia a especialista** o **Prueba confirmatoria**. |
+| **Especialidad sugerida** | No | Solo aparece si el tipo es **Referencia a especialista**. |
+| **Fecha límite** | Sí | Hasta cuándo hay para atenderlo. Si ya pasó, el seguimiento nace **Vencido**. |
+| **Notas** | No | Lo que el equipo deba saber. |
+
+Una prueba solo puede tener un seguimiento de cada tipo. Si ya existe, EDI
+muestra *Ya existe un seguimiento de este tipo para esa Prueba EDI.*
+
+<Aside type="caution">
+Revisa la fecha y las notas antes de guardar. Hoy no hay ninguna pantalla para
+editarlas después.
+</Aside>
+
+## Atender un seguimiento
+
+Abre el seguimiento con **Ver detalle**. Los botones dependen de su estado:
+
+| Botón | Cuándo aparece | Qué hace |
+|---|---|---|
+| **Iniciar** | **Pendiente** o **Vencido** | Lo pasa a **En proceso**. |
+| **Completar** | **Pendiente**, **Vencido** o **En proceso** | Lo pasa a **Completado**. |
+| **Cancelar** | **Pendiente**, **Vencido** o **En proceso** | Pide un **Motivo** y lo pasa a **Cancelado**. |
+| **Registrar referencia** | En una **Referencia a especialista** | Guarda a dónde se refirió al paciente. |
+| **Ver expediente** | Siempre, si tu rol puede ver pacientes | Abre los seguimientos del paciente en su expediente. |
+
+**Iniciar** y **Completar** piden confirmación. No hace falta iniciar un
+seguimiento para completarlo.
+
+Una **Referencia a especialista** no se puede completar sin una referencia. Ver
+[Completar una referencia a especialista](/docs/expediente/paciente/#completar-una-referencia-a-especialista).
+
+<Aside type="caution">
+**Completar** y **Cancelar** no se pueden deshacer.
+</Aside>
+
+## Qué pasa después
+
+- **Al registrar una referencia**, un seguimiento **Pendiente** o **Vencido** pasa
+  a **En proceso**. Los administradores reciben un aviso, según los
+  [canales de notificación](/docs/cuenta/canales-de-notificacion/). El
+  seguimiento no se completa solo.
+- **Al cerrar otra Prueba EDI del paciente**, EDI completa sus seguimientos
+  abiertos de **Reaplicación a 3 meses**. No lo hace si la prueba nueva es de una
+  visita anterior a la que dio origen al seguimiento.
+- Los otros dos tipos siempre se completan a mano.
+
+## Relacionado
+
+<LinkCard title="Expediente del paciente" href="/docs/expediente/paciente/" />
+<LinkCard title="Prueba EDI" href="/docs/expediente/prueba-edi/" />

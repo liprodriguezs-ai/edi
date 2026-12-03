@@ -1,0 +1,95 @@
+---
+title: "Edad corregida"
+description: "Cómo calcular en EDI la edad corregida de un paciente prematuro, cuándo aplica, qué grupo de la Prueba EDI le toca y desde qué fecha se puede aplicar."
+sidebar:
+  order: 5
+---
+
+import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
+
+**Edad corregida** es una calculadora para pacientes prematuros. Resta a la edad
+del paciente las semanas que le faltaron para llegar a 40 de gestación. Usa la
+misma regla que la Prueba EDI.
+
+Está en el menú, en **Edad corregida**.
+
+## Quién puede usarlo
+
+| Para | Administrador | Profesional de salud | Recepción |
+|---|---|---|---|
+| Calcular la edad corregida | Sí | Sí | No |
+
+## Cuándo aplica
+
+Se corrige la edad solo si se cumplen las dos condiciones en la fecha de
+referencia:
+
+- El paciente es menor de 2 años.
+- Nació antes de las 37 semanas de gestación.
+
+## Calcular la edad corregida
+
+<Steps>
+
+1. Elige la **Fecha de nacimiento**.
+
+2. Captura las **Semanas de gestación**.
+
+3. Si necesitas la edad en otro día, elige la **Fecha de referencia**.
+
+4. Selecciona **Calcular**.
+
+</Steps>
+
+| Campo | Obligatorio | Qué capturas |
+|---|---|---|
+| **Fecha de nacimiento** | Sí | La del paciente. |
+| **Semanas de gestación** | Sí | Un número entero, de 20 a 44. |
+| **Fecha de referencia** | No | El día en el que quieres saber la edad. Si la dejas vacía se usa hoy. No puede ser anterior al nacimiento. |
+
+## Qué significa el resultado
+
+La tarjeta **Resultado al…** muestra dos edades:
+
+- **Edad cronológica**: la edad contada desde el nacimiento.
+- **Edad corregida**: la edad ya ajustada, si aplica.
+
+Debajo de cada edad están los días y el grupo de la Prueba EDI. Si ningún grupo
+cubre esa edad, dice **Fuera del rango de la Prueba EDI**.
+
+Por ejemplo, Sofía Ramírez nació el 10 de mayo de 2025 a las 34 semanas. Le
+faltaron 6 semanas, que son 42 días. El 2 de diciembre de 2026:
+
+| | Edad | Días y grupo |
+|---|---|---|
+| **Edad cronológica** | 1 año 6 meses 22 días | 571 días · Grupo 9 |
+| **Edad corregida** | 1 año 5 meses 11 días | 529 días · Grupo 9 |
+
+En **Edad corregida** también puedes ver uno de estos mensajes:
+
+| Mensaje | Qué significa |
+|---|---|
+| *No aplica: nació a las 37 semanas de gestación o más (embarazo de término).* | Usa la edad cronológica. |
+| *No aplica: el paciente tiene 2 años o más.* | Usa la edad cronológica. |
+| *Aplica la Prueba EDI a partir del…, cuando su edad corregida cumpla 1 mes.* | Todavía no se puede aplicar la Prueba EDI. Espera a esa fecha. |
+
+Una edad corregida negativa, como *-12 días*, significa que aún no llega la fecha
+en la que habría cumplido 40 semanas.
+
+## Qué pasa después
+
+La calculadora no guarda nada ni cambia ningún expediente.
+
+Para que EDI corrija la edad en el expediente y en la Prueba EDI, captura
+**Edad gestacional (semanas)** en la opción **Antecedentes perinatales** del
+paciente. Ver [El encabezado](/docs/expediente/paciente/#el-encabezado).
+
+<Aside type="note">
+Cuando la edad corregida corresponde a otro grupo, la Prueba EDI usa el grupo de
+la edad corregida. En una **Prueba EDI a elección**, el grupo es el que eliges.
+</Aside>
+
+## Relacionado
+
+<LinkCard title="Expediente del paciente" href="/docs/expediente/paciente/" />
+<LinkCard title="Prueba EDI" href="/docs/expediente/prueba-edi/" />
