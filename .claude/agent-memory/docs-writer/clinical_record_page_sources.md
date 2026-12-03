@@ -30,3 +30,8 @@ metadata:
 ## Edad corregida en encabezado y tarjeta del paciente (2026-12-02)
 - `patient/hooks/usePatientCorrectedAge.ts` (GET /screening/corrected-age; needs `read.corrected_age`, weeks 20–36, server decides <24 meses), used by `PatientDetailPage.tsx` header and `PatientRecordNav.tsx` card: "edad · corregida X". Documented in `paciente.mdx#el-encabezado` (card bullet links there).
 - Session-ended notice also on reload/return (`shared/auth/useSession.ts` logout `sessionEnded`): `index.md#si-tu-sesión-termina`.
+
+## Navegación del expediente (2026-12-02)
+- `patient/recordOrigin.ts` (ORIGIN_SCREENS labels), `recordTrail.ts` (test "Volver"), `components/{RecordMobileBar,PatientRecordLink,PatientVisitsPanel}.tsx`, `components/{header-breadcrumb,command-palette}.tsx`, `shared/components/{UnsavedChangesGuard,CloseOnBack}.tsx`. Documented in `paciente.mdx#volver-a-donde-estabas`, `#si-hay-cambios-sin-guardar`, `index.md#buscar-un-paciente-o-una-pantalla`.
+- Unmapped in docsRegistry on purpose: `/visit` (list never explained), `/follow-up` (the record section explains the panel, not the list, filters or Nuevo seguimiento), `/corrected-age` (only the header line is explained, not the calculator). Map them when pages exist.
+- Unsaved-changes notice covers every side form (`Modal.tsx` `isDirty`, or `useReportModalDirty`; `ModalCancelButton`), plus page guards in StimulationSessionFormPage and MyHealthCenterPage. Explained only in `paciente.mdx#si-hay-cambios-sin-guardar`.

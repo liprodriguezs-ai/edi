@@ -19,6 +19,16 @@ El manual está en construcción. Se completa conforme se documentan los módulo
 - [Canales de notificación](/docs/cuenta/canales-de-notificacion/) — qué eventos
   avisan, por push, correo o WhatsApp, y las preferencias de cada usuario.
 
+## Buscar un paciente o una pantalla
+
+Abre el buscador con **Buscar paciente o módulo…**, en la parte de arriba, o con
+⌘K (Ctrl+K en Windows). En el teléfono, toca la lupa.
+
+Escribe el nombre de una pantalla, o al menos dos letras del nombre, un apellido
+o la CURP de un paciente. Selecciona un resultado para abrirlo; un paciente abre su
+[expediente](/docs/expediente/paciente/). Los pacientes aparecen solo si tu rol
+puede verlos.
+
 ## Si tu sesión termina
 
 Tu sesión puede terminar mientras trabajas o mientras no estás: porque expiró, o

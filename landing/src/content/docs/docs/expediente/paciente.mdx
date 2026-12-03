@@ -8,8 +8,14 @@ sidebar:
 import { Steps, Aside, LinkCard } from '@astrojs/starlight/components';
 
 El **expediente** reúne todo lo de un paciente: sus Pruebas EDI, sus citas, sus
-visitas y sus datos. Ábrelo desde el menú **Pacientes**, seleccionando al paciente, o
-desde su nombre en la [Agenda](/docs/agenda/citas/).
+visitas y sus datos. Puedes abrirlo desde:
+
+- El menú **Pacientes**, seleccionando al paciente.
+- Su nombre en la [Agenda](/docs/agenda/citas/) o en **Visitas**.
+- Su nombre en los reportes **Concentrado EDI**, **Listado nominal** y **Reporte
+  general**.
+- **Ver expediente**, en el detalle de un seguimiento.
+- El [buscador](/docs/#buscar-un-paciente-o-una-pantalla).
 
 ## Quién puede usarlo
 
@@ -27,8 +33,8 @@ Las opciones del menú que tu rol no puede ver no aparecen.
 Mientras tienes un paciente abierto, el menú de la izquierda deja de mostrar el
 menú general de EDI y muestra el del expediente:
 
-- **Volver a pacientes**, arriba: regresa a la lista de pacientes y al menú
-  general.
+- El botón para volver, arriba: regresa a la pantalla desde la que abriste el
+  expediente y lleva su nombre. Ver [Volver a donde estabas](#volver-a-donde-estabas).
 - La tarjeta del paciente: sus iniciales y su nombre completo, y debajo su edad y
   su sexo, por ejemplo *128 meses 29 días · Femenino*. Si el paciente nació
   prematuro, también su edad corregida; ver [El encabezado](#el-encabezado).
@@ -37,8 +43,9 @@ menú general de EDI y muestra el del expediente:
 Este menú sigue a la vista mientras capturas una Prueba EDI o consultas su
 resultado, con **Prueba EDI** marcada.
 
-En el teléfono el menú está oculto: ábrelo con el botón de menú del encabezado.
-Se cierra solo al elegir una opción.
+En el teléfono el menú está oculto. Arriba del expediente hay una barra con el
+botón para volver y **Secciones**, que abre el menú. El menú se cierra al elegir
+una opción.
 
 | Grupo | Opción | Qué tiene |
 |---|---|---|
@@ -50,7 +57,34 @@ Se cierra solo al elegir una opción.
 | | **Estado nutricional** | Las mediciones del paciente. Ver [El estado nutricional](#el-estado-nutricional). |
 | **Atención** | **Citas** | La próxima cita sugerida y las citas del paciente. Ver [Desde el expediente del paciente](/docs/agenda/citas/#desde-el-expediente-del-paciente). |
 | | **Seguimientos** | Los seguimientos del paciente. Ver [Los seguimientos del paciente](#los-seguimientos-del-paciente). |
-| | **Visitas** | Las visitas con su folio, fecha y profesional, y el botón **Nueva visita**. |
+| | **Visitas** | Las visitas con su folio, fecha y profesional, y el botón **Nueva visita**. Si una visita tiene Prueba EDI y tu rol puede ver pruebas, su renglón tiene **Continuar Prueba EDI** (en **Borrador** o **Calificada**) o **Ver Prueba EDI** (en **Cerrada** o **Anulada**). |
+
+## Volver a donde estabas
+
+El botón para volver nombra la pantalla desde la que abriste el expediente:
+
+| Lo abriste desde | El botón dice |
+|---|---|
+| **Agenda** | **Volver a la agenda** |
+| **Pacientes** | **Volver a pacientes** |
+| **Visitas** | **Volver a visitas** |
+| La lista de **Prueba EDI** | **Volver a Pruebas EDI** |
+| **Seguimientos** | **Volver a seguimientos** |
+| El detalle de un seguimiento | **Volver al seguimiento** |
+| La pantalla de inicio | **Volver al inicio** |
+| **Edad corregida** | **Volver a edad corregida** |
+| **Concentrado EDI** | **Volver al concentrado** |
+| **Listado nominal** | **Volver al listado nominal** |
+| **Reporte general** | **Volver al reporte general** |
+
+Las listas conservan tu búsqueda, tus filtros y la página. La Agenda conserva la
+vista y el día. Si recargas la página o abres el expediente con un enlace, el
+botón dice **Volver a pacientes**.
+
+En la computadora, la ruta de arriba muestra la pantalla de origen, el paciente y
+la sección, por ejemplo *Agenda / Sofía Ramírez / Resumen*. Selecciona el origen
+para volver o el nombre del paciente para ir a su **Resumen**. En el teléfono la
+ruta muestra solo la sección.
 
 ## El encabezado
 
@@ -71,7 +105,8 @@ A la derecha están los botones, en cualquier opción del menú:
 - **Editar**: abre los datos generales del paciente en un panel a la derecha
   (en el teléfono ocupa toda la pantalla), sin salir de la opción en la que
   estás. Selecciona **Actualizar** para guardar los cambios o **Cancelar** para
-  cerrarlo sin guardar.
+  cerrarlo. Si hay cambios sin guardar, EDI pregunta antes; ver
+  [Si hay cambios sin guardar](#si-hay-cambios-sin-guardar).
 - **Agendar cita**: abre el formulario de cita con el paciente ya elegido. Ver
   [Agendar una cita](/docs/agenda/citas/#agendar-una-cita).
 - **Nueva Prueba EDI**: ver [Empezar una Prueba EDI](#empezar-una-prueba-edi).
@@ -135,9 +170,32 @@ igual que siempre.
 
 Los paneles de **Editar** y de un seguimiento se abren encima del expediente:
 
-- El botón **Atrás** del navegador cierra el panel.
+- El botón **Atrás** del navegador cierra el panel. También cierra los demás
+  formularios que se abren a un lado, como **Agendar cita** o **Nueva visita**,
+  sin sacarte de la pantalla. Si hay cambios sin guardar, EDI pregunta antes; ver
+  [Si hay cambios sin guardar](#si-hay-cambios-sin-guardar).
 - Puedes copiar el enlace con el panel abierto y compartirlo, o recargar la
-  página: el expediente se abre con el mismo panel.
+  página: el expediente se abre con el mismo panel. Esto aplica a los paneles de
+  **Editar** y de un seguimiento.
+
+### Si hay cambios sin guardar
+
+EDI te pregunta antes de perder lo que escribiste en:
+
+- Los formularios que se abren a un lado, como **Agendar cita**, **Nueva visita**,
+  **Nuevo paciente** o **Editar paciente**, al cerrarlos con la **X**, la tecla
+  Escape, **Cancelar** o el botón **Atrás** del navegador.
+- **Antecedentes perinatales**, las páginas **Nuevo paciente** y **Editar
+  paciente**, la sesión de estimulación y **Mi centro**, al ir a otra pantalla o
+  usar **Atrás**.
+
+En la ventana **Hay cambios sin guardar**:
+
+- **Seguir editando** te deja en el formulario.
+- **Salir sin guardar** descarta lo que escribiste.
+
+Si recargas o cierras la pestaña, el que pregunta es el navegador, con su propio
+mensaje. Si no cambiaste nada, no se pregunta.
 
 ## Las Pruebas EDI del paciente
 
@@ -201,8 +259,9 @@ opción **Prueba EDI** del menú y selecciona **Continuar captura**.
 Para capturar, calificar y cerrar la prueba, ve a [Prueba EDI](/docs/expediente/prueba-edi/).
 
 <Aside type="note">
-En **Visitas** no hay un botón de Prueba EDI por visita. Las pruebas
-se empiezan con **Nueva Prueba EDI**.
+En la opción **Visitas** del expediente puedes abrir la Prueba EDI de una visita
+que ya la tiene, pero no empezar una. Las pruebas se empiezan con **Nueva Prueba
+EDI**.
 </Aside>
 
 ## Relacionado
