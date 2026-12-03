@@ -8,15 +8,18 @@ use App\Http\Middleware\RejectRefreshToken;
 use App\Http\Middleware\RestrictDevRoutes;
 use App\Http\Middleware\SetLocale;
 use Barryvdh\DomPDF\ServiceProvider;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\ExcelServiceProvider;
 use QCH\Core\Console\Commands\Module;
 use QCH\Core\Http\Middleware\PasswordCheckMiddleware;
 use QCH\Core\Http\Middleware\VerifyModuleEnabled;
 use QCH\Core\Http\Middleware\VerifyPermission;
 use Sentry\Laravel\Integration;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -63,4 +66,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ])
     ->withExceptions(function (Exceptions $exceptions) {
         Integration::handles($exceptions);
+
+        // A malformed id in the URL makes PostgreSQL reject the uuid (22P02): that
+        // record does not exist. Any other 22P02 keeps being a server error.
+        $exceptions->map(function (QueryException $exception) {
+            $parameters = request()->route()?->parameters() ?? [];
+            $hasMalformedId = collect($parameters)->contains(
+                fn ($value) => is_string($value) && ! Str::isUuid($value) && in_array($value, $exception->getBindings(), true)
+            );
+
+            return $exception->getCode() === '22P02' && $hasMalformedId
+                ? new NotFoundHttpException('El registro no existe.', $exception)
+                : $exception;
+        });
     })->create();
