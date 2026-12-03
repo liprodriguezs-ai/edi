@@ -23,7 +23,7 @@ export function InvalidateModal({ screeningId, onClose, onDone }: InvalidateModa
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<InvalidateFormValues>({
     resolver: zodResolver(invalidateFormSchema),
     defaultValues: { reason: '' },
@@ -53,6 +53,7 @@ export function InvalidateModal({ screeningId, onClose, onDone }: InvalidateModa
       isLoading={isSaving}
       onConfirm={() => void doSubmit()}
       onCancel={onClose}
+      isDirty={isDirty}
     >
       <form
         onSubmit={(e) => {

@@ -6,6 +6,7 @@ import { screeningErrorMessage } from '@/modules/screening/utils/screeningErrors
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { toast } from '@/shared/hooks/useToast'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 interface CloseScreeningActionProps {
@@ -24,6 +25,7 @@ interface CloseScreeningActionProps {
 export function CloseScreeningAction({ screeningId, patient, practitionerId, onDone }: CloseScreeningActionProps) {
   const canClose = usePermissions('update.screening')
   const canBook = usePermissions('create.appointment')
+  const queryClient = useQueryClient()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [isClosing, setIsClosing] = useState(false)
   const appointment = useNextAppointmentForm(patient ?? null, onDone, practitionerId)
@@ -36,6 +38,10 @@ export function CloseScreeningAction({ screeningId, patient, practitionerId, onD
     try {
       await ScreeningResource.complete(screeningId)
       toast.success('Prueba EDI cerrada')
+      // The record's tests and follow-ups just changed.
+      for (const key of ['screening', 'screening-detail', 'follow-up']) {
+        void queryClient.invalidateQueries({ queryKey: [key] })
+      }
       setConfirmOpen(false)
       if (offersAppointment) await appointment.open()
       else onDone()

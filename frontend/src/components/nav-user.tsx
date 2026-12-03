@@ -27,6 +27,8 @@ import {
 import { ChangePasswordModal } from '@/shared/components/ChangePasswordModal'
 import { ProfilePhotoModal } from '@/shared/components/ProfilePhotoModal'
 import { useSession } from '@/shared/auth/useSession'
+import { UnsavedChangesDialog } from '@/shared/components/ConfirmDialog'
+import { hasUnsavedEdits } from '@/shared/hooks/useWarnBeforeUnload'
 import { useCloseMobileSidebar } from '@/shared/hooks/useCloseMobileSidebar'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useRoles } from '@/shared/hooks/useRoles'
@@ -67,8 +69,10 @@ export function NavUser() {
   const canSeeMyCenter = usePermissions('read.health_center')
   const canConfigureNotifications = usePermissions('read.setting')
 
+  const [isLeaving, setIsLeaving] = useState(false)
   const handleLogout = () => {
-    logout()
+    if (hasUnsavedEdits()) setIsLeaving(true)
+    else logout()
   }
 
   /** En móvil el sidebar es un Sheet: si no lo cerramos, queda abierto sobre la ruta nueva. */
@@ -143,6 +147,11 @@ export function NavUser() {
         </DropdownMenu>
       </SidebarMenuItem>
 
+      <UnsavedChangesDialog
+        isOpen={isLeaving}
+        onLeave={logout}
+        onStay={() => setIsLeaving(false)}
+      />
       <ProfilePhotoModal isOpen={photoOpen} onClose={() => setPhotoOpen(false)} />
       <ChangePasswordModal isOpen={pwdOpen} onClose={() => setPwdOpen(false)} />
     </SidebarMenu>

@@ -284,6 +284,38 @@ describe('useScreeningApplication — autosave engine', () => {
     expect(answerMock).toHaveBeenCalledTimes(2)
   })
 
+  it('left with a save under way: sends what was queued and leaves the next test alone', async () => {
+    useScreeningDraftStore.getState().hydrate(screening(), emptyBank)
+    const answerMock = vi.mocked(ScreeningResource.answer)
+    let finish: () => void = () => {}
+    answerMock.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve({ data: screening() })))
+    )
+    answerMock.mockResolvedValue({ data: screening() })
+
+    const { result, unmount } = renderHook(() => useScreeningApplication({ screeningId: 's-1' }))
+    act(() => result.current.selectAnswer('item-1', 'opt-a'))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(750)
+    })
+    act(() => result.current.selectAnswer('item-2', 'opt-c'))
+    unmount()
+
+    useScreeningDraftStore.getState().reset()
+    useScreeningDraftStore.getState().hydrate(screening({ id: 's-2' }), emptyBank)
+    useScreeningDraftStore.getState().selectAnswer('item-1', 'opt-a')
+    await act(async () => {
+      finish()
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    const [id, payload] = answerMock.mock.calls[1]
+    expect(id).toBe('s-1')
+    expect(payload.answers).toContainEqual({ screening_item_id: 'item-2', screening_item_option_id: 'opt-c' })
+    expect(useScreeningDraftStore.getState().pending.answers).toEqual({ 'item-1': 'opt-a' })
+    expect(useScreeningDraftStore.getState().syncStatus).toBe('idle')
+  })
+
   it('saves the queued answers right away when the page is left', async () => {
     useScreeningDraftStore.getState().hydrate(screening(), emptyBank)
     const answerMock = vi.mocked(ScreeningResource.answer)

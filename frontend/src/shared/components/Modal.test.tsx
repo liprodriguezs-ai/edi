@@ -1,9 +1,10 @@
+import { NavigationHolder } from '@/shared/components/NavigationHolder'
 import { Modal } from '@/shared/components/Modal'
 import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { useReportModalDirty } from '@/shared/components/modalContext'
 import { hasUnsavedPanels } from '@/shared/hooks/useUnsavedPanels'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { createMemoryRouter, Link, MemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 function NestedForm() {
@@ -19,9 +20,10 @@ function renderModal(props: { isDirty?: boolean; nested?: boolean }) {
       {
         path: '/form',
         element: (
-          <Modal isOpen isDirty={props.isDirty} onClose={onClose} title='Panel' footer={<ModalCancelButton />}>
+          <><NavigationHolder /><Modal isOpen isDirty={props.isDirty} onClose={onClose} title='Panel' footer={<ModalCancelButton />}>
             {props.nested && <NestedForm />}
-          </Modal>
+            <Link to='/'>Ver expediente</Link>
+          </Modal></>
         ),
       },
     ],
@@ -49,6 +51,27 @@ describe('Modal with unsaved edits', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     fireEvent.click(screen.getByRole('button', { name: 'Salir sin guardar' }))
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('a link inside asks first', async () => {
+    const { router } = renderModal({ isDirty: true })
+    fireEvent.click(screen.getByRole('link', { name: 'Ver expediente' }))
+    expect(router.state.location.pathname).toBe('/form')
+    fireEvent.click(screen.getByRole('button', { name: 'Salir sin guardar' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  it('does not reopen with an old notice', () => {
+    const modal = (isOpen: boolean) => (
+      <MemoryRouter>
+        <Modal isOpen={isOpen} isDirty onClose={vi.fn()} title='Panel' footer={<ModalCancelButton />} />
+      </MemoryRouter>
+    )
+    const { rerender } = render(modal(true))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    rerender(modal(false))
+    rerender(modal(true))
+    expect(screen.queryByText('Hay cambios sin guardar')).toBeNull()
   })
 
   it('tells the search that it has edits, until it goes away', () => {

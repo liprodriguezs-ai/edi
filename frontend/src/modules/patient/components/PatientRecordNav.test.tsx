@@ -2,7 +2,8 @@ import { SidebarProvider } from '@/components/ui/sidebar'
 import { PatientRecordNav } from '@/modules/patient/components/PatientRecordNav'
 import { resolveRecordRoute, type RecordRoute } from '@/modules/patient/recordContext'
 import type { IPatient } from '@/modules/patient/schema'
-import { render, screen } from '@testing-library/react'
+import { useCommandPalette } from '@/shared/store/commandPaletteStore'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -15,8 +16,13 @@ const PATIENT = {
   sex: { id: 's', name: 'Femenino' },
 } as unknown as IPatient
 
+const FOLLOW_UPS = ['pending', 'in_progress', 'completed'].map((key) => ({
+  follow_up_status: { key },
+}))
+
 vi.mock('@/modules/patient/hooks/usePatientRecord', () => ({
   usePatient: () => ({ data: PATIENT, isLoading: false }),
+  usePatientFollowUps: () => ({ data: FOLLOW_UPS }),
 }))
 
 vi.mock('@/modules/patient/hooks/usePatientCorrectedAge', async (importOriginal) => ({
@@ -66,6 +72,14 @@ describe('PatientRecordNav', () => {
       'href',
       '/patient/p-1?tab=pruebas&nueva=eleccion'
     )
+  })
+
+  it('counts the open follow-ups and opens the search to change patient', () => {
+    renderNav('/patient/p-1')
+
+    expect(screen.getByText('2')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar de paciente' }))
+    expect(useCommandPalette.getState().open).toBe(true)
   })
 
   it('marks the open section as active', () => {

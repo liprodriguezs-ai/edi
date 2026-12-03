@@ -30,6 +30,7 @@ export function PatientVisitsPanel({ patientId, screenings }: PatientVisitsPanel
     const response = await VisitResource.search({
       filters: [{ field: 'patient_id', operator: '=', value: patientId }],
       sort: [{ field: 'visit_date', direction: 'desc' }],
+      limit: 100,
       includes: [{ relation: 'practitioner' }, { relation: 'practitioner.user' }],
     })
     setVisits(response.data)

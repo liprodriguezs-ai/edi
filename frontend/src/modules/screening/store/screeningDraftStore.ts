@@ -20,6 +20,8 @@ export interface ScreeningDraftState {
   /** Flush queue (D3) — last-write-wins, cleared once a flush succeeds. */
   pending: PendingQueue
   syncStatus: SyncStatus
+  /** The last save failed and no later one went through (true also while retrying). */
+  hasSaveFailed: boolean
   scorePhase: ScorePhase
   /** development_area_id -> inserted alternate items (D5, 422 ALTERNATE_ITEMS_REQUIRED). */
   alternateRequired: Record<string, IBankItem[]>
@@ -56,6 +58,7 @@ const initialState = {
   riskFactorAnswers: {},
   pending: EMPTY_PENDING,
   syncStatus: 'idle' as SyncStatus,
+  hasSaveFailed: false,
   scorePhase: 'editing' as ScorePhase,
   alternateRequired: {},
   incompleteItemIds: [],
@@ -100,6 +103,7 @@ export const useScreeningDraftStore = create<ScreeningDraftState>()(
             riskFactorAnswers,
             pending,
             syncStatus: isFrozen ? 'frozen' : 'idle',
+            hasSaveFailed: isSameScreening && !isFrozen && state.hasSaveFailed,
             scorePhase: hasResult ? 'result' : 'editing',
             alternateRequired: isSameScreening ? state.alternateRequired : {},
             incompleteItemIds: isSameScreening ? state.incompleteItemIds : [],
@@ -159,12 +163,17 @@ export const useScreeningDraftStore = create<ScreeningDraftState>()(
           return { pending: { answers, riskFactors } }
         }),
 
-      setSyncStatus: (status) => set({ syncStatus: status }),
+      setSyncStatus: (status) =>
+        set((state) => ({
+          syncStatus: status,
+          hasSaveFailed: status === 'offline' || (state.hasSaveFailed && status === 'saving'),
+        })),
       setScorePhase: (phase) => set({ scorePhase: phase }),
 
       markFrozen: () =>
         set({
           syncStatus: 'frozen',
+          hasSaveFailed: false,
           pending: EMPTY_PENDING,
         }),
 

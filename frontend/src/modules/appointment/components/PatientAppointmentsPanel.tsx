@@ -36,7 +36,7 @@ interface PatientAppointmentsPanelProps {
   patient: NonNullable<AppointmentFormPrefill['patient']>
 }
 
-const UPCOMING_LIMIT = 20
+const UPCOMING_LIMIT = 100
 
 /**
  * S10 — pestaña "Citas" del expediente: próxima cita sugerida (S7) y las citas

@@ -11,6 +11,7 @@ import { followUpTypeLabel } from '@/modules/followUp/utils/statusCopy'
 import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { Button } from '@/components/ui/button'
+import { useListBack } from '@/modules/patient/recordTrail'
 import { recordSectionUrl } from '@/modules/patient/recordSections'
 import { PermissionGuard } from '@/shared/components/PermissionGuard'
 import { Link } from 'react-router-dom'
@@ -26,6 +27,7 @@ interface FollowUpDetailProps {
  */
 export function FollowUpDetail({ followUpId }: FollowUpDetailProps) {
   const { followUp, isLoading, isError, notFound, invalidate } = useFollowUpDetail(followUpId)
+  const backToList = useListBack('/follow-up')
   const actions = useFollowUpActions(followUp, invalidate)
 
   if (isError && !isLoading) {
@@ -53,7 +55,7 @@ export function FollowUpDetail({ followUpId }: FollowUpDetailProps) {
   return (
     <div className='space-y-6'>
       <PageHeader
-        back={{ to: '/follow-up', label: 'Volver a seguimientos' }}
+        back={{ to: '/follow-up', label: 'Volver a seguimientos', onNavigate: backToList }}
         title={followUpPatientName(followUp.patient)}
         description={followUpTypeLabel(followUp.follow_up_type?.key)}
         meta={<FollowUpStatusMeta followUp={followUp} />}

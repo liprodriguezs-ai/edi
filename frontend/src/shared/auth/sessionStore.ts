@@ -1,3 +1,4 @@
+import { allowUnload } from '@/shared/hooks/useWarnBeforeUnload'
 import type { SessionProfile } from '@/shared/auth/Session'
 import { sessionEndedLoginUrl } from '@/shared/auth/loginRedirect'
 import { resetFcmGlobals } from '@/shared/firebase/fcmRuntime'
@@ -162,6 +163,7 @@ export const sessionStore = createStore<SessionState>((set) => ({
       isRestoring: false,
     })
     if (propagate && typeof window !== 'undefined') {
+      allowUnload()
       window.location.href = sessionEnded
         ? sessionEndedLoginUrl(window.location.pathname + window.location.search)
         : '/login'

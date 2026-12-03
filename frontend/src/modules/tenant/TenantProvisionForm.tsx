@@ -1,3 +1,4 @@
+import { useReportModalDirty } from '@/shared/components/modalContext'
 import {
   Field,
   FieldDescription,
@@ -80,7 +81,7 @@ export const TenantProvisionForm = ({ formId, onSuccess }: TenantProvisionFormPr
     control,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<TenantProvisionFormValues>({
     resolver: zodResolver(tenantProvisionFormSchema),
     defaultValues: {
@@ -91,6 +92,7 @@ export const TenantProvisionForm = ({ formId, onSuccess }: TenantProvisionFormPr
       notes: '',
     },
   })
+  useReportModalDirty(isDirty)
 
   const provisionMode = watch('provision_mode')
   const paymentMethod = watch('payment_method')

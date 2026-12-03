@@ -11,7 +11,9 @@ import { ERoleUserSlug } from '@/shared/interfaces/Entity'
 import { useTenantStore } from '@/modules/tenant/store/tenantStore'
 import { useUserStore } from '@/modules/user/store/userStore'
 import { IconCheck, IconUser, IconBuilding } from '@tabler/icons-react'
-import { useCallback, useMemo, useState } from 'react'
+import { ModalContext } from '@/shared/components/modalContext'
+import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const TENANT_FORM_ID = 'wizard-tenant-form'
@@ -53,7 +55,12 @@ export const TenantWizardPage = () => {
     setCurrentStep(1)
   }, [])
 
+  // The step's form tells whether it has edits, as it does inside a panel.
+  const [isDirty, setFormDirty] = useState(false)
+  const allowLeaveRef = useRef(false)
+
   const handleUserSuccess = useCallback(() => {
+    allowLeaveRef.current = true
     navigate('/tenant')
   }, [navigate])
 
@@ -61,8 +68,14 @@ export const TenantWizardPage = () => {
     navigate('/tenant')
   }, [navigate])
 
+  const formContext = useMemo(
+    () => ({ requestClose: handleCancel, setFormDirty }),
+    [handleCancel]
+  )
+
   return (
     <div className='space-y-8'>
+      <UnsavedChangesGuard when={isDirty} allowRef={allowLeaveRef} />
       <PageHeader
         back={{ to: '/tenant', label: 'Volver a organizaciones' }}
         title='Nueva organización'
@@ -124,6 +137,7 @@ export const TenantWizardPage = () => {
       </nav>
 
       {/* Step Content */}
+      <ModalContext.Provider value={formContext}>
       <Panel as='div' className='mx-auto max-w-2xl'>
         {currentStep === 0 && (
           <TenantProvisionForm formId={TENANT_FORM_ID} onSuccess={handleTenantSuccess} />
@@ -142,6 +156,7 @@ export const TenantWizardPage = () => {
 
         {currentStep === 1 && !accountOwnerRoleId && <InlineLoading name='tenant-wizard-roles' />}
       </Panel>
+      </ModalContext.Provider>
 
       {/* Footer Actions */}
       <div className='mx-auto flex max-w-2xl items-center justify-end gap-3'>

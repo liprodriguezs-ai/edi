@@ -141,8 +141,12 @@ export function VisitListPage() {
               ]}
               renderActions={(visit) => (
                 <PermissionGuard permission='create.screening'>
-                  <Button variant='ghost' size='icon' onClick={() => handleApplyScreening(visit)}>
-                    <ClipboardCheck className='h-4 w-4' />
+                  <Button variant='ghost' size='sm' onClick={() => handleApplyScreening(visit)}>
+                    <ClipboardCheck className='h-4 w-4' aria-hidden />
+                    Prueba EDI
+                  </Button>
+                  <Button variant='ghost' size='sm' onClick={() => setChosenGroupVisit(visit)}>
+                    A elección
                   </Button>
                 </PermissionGuard>
               )}

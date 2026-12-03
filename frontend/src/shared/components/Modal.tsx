@@ -8,17 +8,20 @@ import {
 } from '@/components/ui/sheet'
 import { CloseOnBack } from '@/shared/components/CloseOnBack'
 import { ModalContext } from '@/shared/components/modalContext'
-import { UnsavedChangesDialog } from '@/shared/components/UnsavedChangesGuard'
+import { UnsavedChangesDialog } from '@/shared/components/ConfirmDialog'
 import { useRegisterUnsavedPanel } from '@/shared/hooks/useUnsavedPanels'
 import { useWarnBeforeUnload } from '@/shared/hooks/useWarnBeforeUnload'
 import {
   useCallback,
+  useContext,
   useMemo,
   useState,
   type JSX,
+  type MouseEvent,
   type PropsWithChildren,
   type ReactNode,
 } from 'react'
+import { UNSAFE_NavigationContext } from 'react-router-dom'
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'fullscreen'
 
@@ -68,6 +71,13 @@ export const Modal = ({
 }: PropsWithChildren<ModalProps>): JSX.Element => {
   const [isFormDirty, setFormDirty] = useState(false)
   const [isConfirming, setIsConfirming] = useState(false)
+  /** Link inside the panel that waits for the answer. */
+  const [heldLink, setHeldLink] = useState<string | null>(null)
+  // Closed from outside (saved) with the notice open: do not show it next time.
+  if (!isOpen && isConfirming) setIsConfirming(false)
+  if (!isOpen && heldLink !== null) setHeldLink(null)
+  // Not useNavigate: some panels render (in tests) without a router.
+  const navigator = useContext(UNSAFE_NavigationContext)?.navigator
   const hasEdits = isOpen && (isDirty || isFormDirty)
   useWarnBeforeUnload(hasEdits)
   // Panels in the URL already ask through their own navigation guard.
@@ -81,6 +91,19 @@ export const Modal = ({
     setIsConfirming(false)
     onDiscard?.()
     onClose()
+    if (heldLink !== null) navigator?.push(heldLink)
+    setHeldLink(null)
+  }
+  const holdLink = (event: MouseEvent<HTMLElement>) => {
+    const link = (event.target as HTMLElement).closest('a[href]')
+    const isPlainClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey
+    if (!hasEdits || !isPlainClick || !link || link.getAttribute('target') === '_blank') return
+    const href = link.getAttribute('href') ?? ''
+    if (!href.startsWith('/')) return
+    event.preventDefault()
+    event.stopPropagation()
+    setHeldLink(href)
+    setIsConfirming(true)
   }
   const context = useMemo(() => ({ requestClose, setFormDirty }), [requestClose])
 
@@ -97,7 +120,7 @@ export const Modal = ({
             <SheetTitle className='text-lg'>{title}</SheetTitle>
             {description && <SheetDescription>{description}</SheetDescription>}
           </SheetHeader>
-          <div className='@container min-h-0 flex-1 overflow-y-auto px-6 py-6'>{children}</div>
+          <div onClickCapture={holdLink} className='@container min-h-0 flex-1 overflow-y-auto px-6 py-6'>{children}</div>
           {footer && (
             <SheetFooter className='shrink-0 flex-col-reverse gap-2 border-t border-border px-6 py-4 sm:flex-row sm:justify-end'>
               {footer}
@@ -106,7 +129,10 @@ export const Modal = ({
           <UnsavedChangesDialog
             isOpen={isConfirming}
             onLeave={discard}
-            onStay={() => setIsConfirming(false)}
+            onStay={() => {
+              setIsConfirming(false)
+              setHeldLink(null)
+            }}
           />
         </SheetContent>
       </Sheet>

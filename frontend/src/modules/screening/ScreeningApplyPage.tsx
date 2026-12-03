@@ -78,7 +78,7 @@ export function ScreeningApplyPage() {
     draft.syncStatus === 'saving' ||
     draft.syncStatus === 'offline'
   useWarnBeforeUnload(hasUnsavedChanges)
-  const hasUnsentAnswers = draft.syncStatus === 'offline'
+  const hasUnsentAnswers = draft.hasSaveFailed
 
   // Bring into view the previous-group block that just appeared (while
   // capturing, or after a score attempt), or the first item a score attempt

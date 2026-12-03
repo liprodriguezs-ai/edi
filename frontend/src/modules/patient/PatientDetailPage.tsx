@@ -78,6 +78,11 @@ const NO_ACCESS = (
 
 export function PatientDetailPage() {
   const { id } = useParams<{ id: string }>()
+  // Another patient is another page: no panel or form of the previous one survives.
+  return <PatientRecord key={id} id={id} />
+}
+
+function PatientRecord({ id }: { id: string | undefined }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const timeZone = useTenantTimeZone()
   const route = useRecordRoute()
@@ -96,7 +101,7 @@ export function PatientDetailPage() {
   const patientId = id ?? ''
   const patientQuery = usePatient(patientId)
   const patient = patientQuery.data ?? null
-  usePublishRecordPatient(undefined, { unavailable: patientQuery.isError })
+  usePublishRecordPatient(undefined, { unavailable: patientQuery.isError && !patient })
   const correctedAge = usePatientCorrectedAge(patient)
   const screenings = usePatientScreenings(patientId, Boolean(id) && permissions.readScreenings)
   const nextAppointment = usePatientNextAppointment(

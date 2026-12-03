@@ -10,7 +10,10 @@ import {
   AlertDialogTitle
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import type { JSX, ReactNode } from 'react'
+import { CloseOnBack } from '@/shared/components/CloseOnBack'
+import { useRegisterUnsavedPanel } from '@/shared/hooks/useUnsavedPanels'
+import { useWarnBeforeUnload } from '@/shared/hooks/useWarnBeforeUnload'
+import { useState, type JSX, type ReactNode } from 'react'
 import { Trash2 } from 'lucide-react'
 
 export type ConfirmDialogVariant = 'delete' | 'default'
@@ -33,6 +36,8 @@ interface ConfirmDialogProps {
   colorButtonCancel?: string
   /** Extra fields (e.g. a reason textarea) rendered between the description and the footer. */
   children?: ReactNode
+  /** The extra fields have unsaved edits: cancelling (button, Escape, Back) asks first. */
+  isDirty?: boolean
   /** Disables only the confirm button (e.g. while a required reason is empty). */
   confirmDisabled?: boolean
   /** Text on the confirm button while `isLoading` (defaults to "Procesando..." / "Eliminando..."). */
@@ -45,6 +50,30 @@ interface ConfirmDialogProps {
   media?: ReactNode
   /** A second way forward, between cancel and confirm (e.g. "Aplicar otra prueba"). */
   secondaryAction?: { label: string; onClick: () => void }
+}
+
+/** Shared by every "Hay cambios sin guardar" notice. */
+const UNSAVED_CHANGES_COPY = {
+  title: 'Hay cambios sin guardar',
+  description: 'Si sales ahora, se pierde lo que escribiste.',
+  confirmLabel: 'Salir sin guardar',
+  cancelLabel: 'Seguir editando',
+  destructive: true,
+} as const
+
+/** Asks before losing edits. */
+export function UnsavedChangesDialog({
+  isOpen,
+  onLeave,
+  onStay,
+}: {
+  isOpen: boolean
+  onLeave: () => void
+  onStay: () => void
+}) {
+  return (
+    <ConfirmDialog {...UNSAVED_CHANGES_COPY} isOpen={isOpen} onConfirm={onLeave} onCancel={onStay} />
+  )
 }
 
 const DELETE_DEFAULTS = {
@@ -105,6 +134,7 @@ export const ConfirmDialog = ({
   onCancel,
   colorButtonConfirm = 'bg-primary hover:bg-primary/90',
   children,
+  isDirty = false,
   confirmDisabled = false,
   loadingLabel: loadingLabelOverride,
   destructive = false,
@@ -118,8 +148,19 @@ export const ConfirmDialog = ({
     resolveCopy(variant, { title, description, entityName, confirmLabel })
   const loadingLabel = loadingLabelOverride ?? defaultLoadingLabel
 
+  const [isAsking, setIsAsking] = useState(false)
+  const hasEdits = isOpen && isDirty
+  useWarnBeforeUnload(hasEdits)
+  useRegisterUnsavedPanel(hasEdits)
+  const requestCancel = () => {
+    if (hasEdits) setIsAsking(true)
+    else onCancel()
+  }
+
   return (
-    <AlertDialog open={isOpen} onOpenChange={(open: boolean) => !open && onCancel()}>
+    <>
+    <AlertDialog open={isOpen} onOpenChange={(open: boolean) => !open && requestCancel()}>
+      {hasEdits && <CloseOnBack onClose={requestCancel} />}
       <AlertDialogContent>
         <AlertDialogHeader>
           {isDelete ? (
@@ -135,7 +176,7 @@ export const ConfirmDialog = ({
         {children && <div className="space-y-3">{children}</div>}
         <AlertDialogFooter>
           {!hideCancel && (
-            <AlertDialogCancel onClick={onCancel} disabled={isLoading}>
+            <AlertDialogCancel onClick={requestCancel} disabled={isLoading}>
               {cancelLabel}
             </AlertDialogCancel>
           )}
@@ -160,5 +201,17 @@ export const ConfirmDialog = ({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+    {hasEdits && (
+      <ConfirmDialog
+        {...UNSAVED_CHANGES_COPY}
+        isOpen={isAsking}
+        onConfirm={() => {
+          setIsAsking(false)
+          onCancel()
+        }}
+        onCancel={() => setIsAsking(false)}
+      />
+    )}
+    </>
   )
 }

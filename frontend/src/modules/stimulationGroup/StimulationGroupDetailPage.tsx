@@ -1,3 +1,4 @@
+import { PatientRecordLink } from '@/modules/patient/components/PatientRecordLink'
 import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { PageLoader } from '@/shared/components/PageLoader'
 import { Button } from '@/components/ui/button'
@@ -210,7 +211,11 @@ export function StimulationGroupDetailPage() {
                     key={member.id}
                     className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                   >
-                    <span className="font-medium">{member.patient ? patientFullName(member.patient) : '—'}</span>
+                    <span className="font-medium">
+                      <PatientRecordLink patientId={member.patient_id}>
+                        {member.patient ? patientFullName(member.patient) : '—'}
+                      </PatientRecordLink>
+                    </span>
                     <span className="text-xs text-muted-foreground">
                       {member.default_attendance_payment_status?.name ?? '—'}
                     </span>

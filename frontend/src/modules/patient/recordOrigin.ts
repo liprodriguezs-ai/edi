@@ -1,5 +1,5 @@
 import { resolveRecordRoute } from '@/modules/patient/recordContext'
-import { useRecordOriginStore, type RecordOrigin } from '@/modules/patient/store/recordOriginStore'
+import { sessionOwner, useRecordOriginStore, type RecordOrigin } from '@/modules/patient/store/recordOriginStore'
 import { useTrackTrail } from '@/modules/patient/recordTrail'
 import { useEffect } from 'react'
 import { matchPath, useLocation } from 'react-router-dom'
@@ -15,6 +15,8 @@ const ORIGIN_SCREENS: ReadonlyArray<{ path: string; label: string; name: string 
   { path: '/screening', label: 'Volver a Pruebas EDI', name: 'Prueba EDI' },
   { path: '/follow-up', label: 'Volver a seguimientos', name: 'Seguimientos' },
   { path: '/follow-up/:id', label: 'Volver al seguimiento', name: 'Seguimiento' },
+  { path: '/stimulation-group/:id', label: 'Volver al grupo', name: 'Grupo' },
+  { path: '/stimulation-group/:id/attendance', label: 'Volver a la asistencia', name: 'Asistencia' },
   { path: '/dashboard', label: 'Volver al inicio', name: 'Inicio' },
   { path: '/corrected-age', label: 'Volver a edad corregida', name: 'Edad corregida' },
   { path: '/reports/edi-concentrate', label: 'Volver al concentrado', name: 'Concentrado EDI' },
@@ -55,5 +57,7 @@ export function useTrackRecordOrigin(): void {
 }
 
 export function useRecordOrigin(): RecordOrigin {
-  return useRecordOriginStore((store) => store.origin) ?? DEFAULT_RECORD_ORIGIN
+  const { origin, owner } = useRecordOriginStore()
+  // Someone else signed in on this tab: theirs is not a way back.
+  return origin && owner === sessionOwner() ? origin : DEFAULT_RECORD_ORIGIN
 }

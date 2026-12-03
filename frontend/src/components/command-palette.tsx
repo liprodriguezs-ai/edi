@@ -1,14 +1,21 @@
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useNavSections } from '@/shared/hooks/useNavSections'
 import { PatientResource } from '@/modules/patient/services/PatientResource'
+import { useRecordRoute } from '@/modules/patient/recordContext'
+import {
+  DEFAULT_RECORD_SECTION,
+  recordSectionLabel,
+  recordSectionUrl,
+  type RecordSection,
+} from '@/modules/patient/recordSections'
 import { patientFullName } from '@/modules/patient/schema'
-import { UnsavedChangesDialog } from '@/shared/components/UnsavedChangesGuard'
+import { UnsavedChangesDialog } from '@/shared/components/ConfirmDialog'
 import { hasUnsavedPanels } from '@/shared/hooks/useUnsavedPanels'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useQuery } from '@tanstack/react-query'
 import { Search, UserRound } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 interface PaletteEntry {
   title: string
@@ -43,7 +50,7 @@ const MIN_PATIENT_TERM = 2
 const SEARCH_DELAY_MS = 300
 
 /** Patients matching the typed text; asks the server only once typing pauses. */
-function usePatientEntries(query: string, enabled: boolean) {
+function usePatientEntries(query: string, enabled: boolean, section: RecordSection) {
   const [term, setTerm] = useState('')
   useEffect(() => {
     const timer = setTimeout(() => setTerm(query.trim()), SEARCH_DELAY_MS)
@@ -63,12 +70,12 @@ function usePatientEntries(query: string, enabled: boolean) {
       isCurrent
         ? (data ?? []).map((patient) => ({
             title: patientFullName(patient),
-            url: `/patient/${patient.id}`,
+            url: recordSectionUrl(patient.id, section),
             section: `Paciente · Exp. ${patient.record_number}`,
             icon: UserRound,
           }))
         : [],
-    [data, isCurrent]
+    [data, isCurrent, section]
   )
   const isWaiting = query.trim().length >= MIN_PATIENT_TERM && canRead && (!isCurrent || isFetching)
   return { entries, isSearching: isWaiting }
@@ -88,12 +95,16 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const { pathname, search } = useLocation()
+  const here = `${pathname}${search}`
   const [heldUrl, setHeldUrl] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
   const entries = useMemo(() => flattenSections(sections), [sections])
 
-  const patients = usePatientEntries(query, open)
+  // From a record, another patient opens in the same section.
+  const section = useRecordRoute()?.section ?? DEFAULT_RECORD_SECTION
+  const patients = usePatientEntries(query, open, section)
 
   const modules = useMemo(() => {
     const q = normalize(query.trim())
@@ -114,6 +125,8 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   const goTo = (entry: PaletteEntry) => {
     handleOpenChange(false)
+    // Already there: an open panel keeps its edits.
+    if (entry.url === here) return
     if (hasUnsavedPanels()) setHeldUrl(entry.url)
     else navigate(entry.url)
   }
@@ -190,6 +203,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             })
           )}
         </div>
+        {patients.entries.length > 0 && section !== DEFAULT_RECORD_SECTION && (
+          <p className="border-t border-[var(--line-2)] px-4 py-2.5 text-xs text-muted-foreground">
+            El paciente se abre en la misma sección: {recordSectionLabel(section)}
+          </p>
+        )}
       </DialogContent>
     </Dialog>
     <UnsavedChangesDialog

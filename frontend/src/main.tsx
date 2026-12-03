@@ -4,6 +4,7 @@ import { captureClickIds } from '@/shared/analytics/clickIds'
 import { loadSnippets } from '@/shared/analytics/loadSnippets'
 import { queryClient } from '@/shared/api/queryClient'
 import { SessionProvider } from '@/shared/auth/SessionProvider'
+import { NavigationHolder } from '@/shared/components/NavigationHolder'
 import { PermissionsModal } from '@/shared/components/PermissionsModal'
 import { setupPwaUpdatePrompt } from '@/shared/pwa/setupPwaUpdatePrompt'
 import { setupStaleBuildRecovery } from '@/shared/pwa/staleBuildRecovery'
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
       <>
         <Toaster position='bottom-right' />
         <PermissionsModal />
+        <NavigationHolder />
         <App />
       </>
     ),

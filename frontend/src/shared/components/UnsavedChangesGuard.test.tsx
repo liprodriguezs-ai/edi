@@ -1,3 +1,4 @@
+import { NavigationHolder } from '@/shared/components/NavigationHolder'
 import { CloseOnBack } from '@/shared/components/CloseOnBack'
 import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -11,7 +12,15 @@ function renderAt(element: ReactNode) {
   const router = createMemoryRouter(
     [
       { path: '/', element: <p>Inicio</p> },
-      { path: '/form', element },
+      {
+        path: '/form',
+        element: (
+          <>
+            <NavigationHolder />
+            {element}
+          </>
+        ),
+      },
     ],
     { initialEntries: ['/', '/form?tab=a'], initialIndex: 1 }
   )
@@ -46,6 +55,20 @@ describe('UnsavedChangesGuard', () => {
     const router = renderAt(<UnsavedChangesGuard when allowRef={{ current: true }} />)
     await act(() => router.navigate('/'))
     expect(screen.getByText('Inicio')).toBeInTheDocument()
+  })
+})
+
+describe('a clean panel over a form with edits', () => {
+  it('still asks before leaving', async () => {
+    const router = renderAt(
+      <>
+        <UnsavedChangesGuard when />
+        <CloseOnBack onClose={vi.fn()} />
+      </>
+    )
+    act(() => void router.navigate('/'))
+    expect(await screen.findByText('Hay cambios sin guardar')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/form')
   })
 })
 

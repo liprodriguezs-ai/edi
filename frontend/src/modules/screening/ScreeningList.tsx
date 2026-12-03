@@ -1,3 +1,4 @@
+import { patientFullName } from '@/modules/patient/schema'
 import { Button } from '@/components/ui/button'
 import { TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ApplyVisitPickerDialog } from '@/modules/screening/components/ApplyVisitPickerDialog'
@@ -152,7 +153,7 @@ export function ScreeningList() {
                   onDetail={handleDetail}
                 />
               )}
-              renderCardTitle={(entity) => (entity.patient ? entity.patient.first_name : '—')}
+              renderCardTitle={(entity) => (entity.patient ? patientFullName(entity.patient) : '—')}
               renderCardFields={(entity) => [
                 { label: 'Estado', value: screeningStatusLabel(entity.screening_status?.key) },
                 { label: 'Color global', value: entity.result_color?.name ?? 'Sin calificar' },

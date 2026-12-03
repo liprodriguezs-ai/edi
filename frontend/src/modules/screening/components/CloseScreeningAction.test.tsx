@@ -1,3 +1,5 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 /**
  * After closing a test, the next appointment opens with the practitioner who
  * applied it, instead of an empty "Profesional" the user has to fill again.
@@ -23,6 +25,10 @@ vi.mock('@/modules/appointment/components/AppointmentFormSheet', () => ({
     isOpen ? <p>profesional: {prefill?.practitionerId ?? 'ninguno'}</p> : null,
 }))
 
+const queryWrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+)
+
 describe('CloseScreeningAction', () => {
   it('books the next appointment with the practitioner of the screened visit', async () => {
     render(
@@ -31,7 +37,8 @@ describe('CloseScreeningAction', () => {
         patient={{ id: 'c-1', first_name: 'Valeria', last_name_paternal: 'Torres' }}
         practitionerId='pp-1'
         onDone={vi.fn()}
-      />
+      />,
+      { wrapper: queryWrapper }
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar prueba y agendar cita' }))

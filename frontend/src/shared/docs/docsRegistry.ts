@@ -33,6 +33,9 @@ export const DOCS_BY_SECTION: Record<string, string> = {
   // Expediente del paciente y Prueba EDI
   patient: '/docs/expediente/paciente',
   screening: '/docs/expediente/prueba-edi',
+  visit: '/docs/expediente/visitas',
+  'follow-up': '/docs/expediente/seguimientos',
+  'corrected-age': '/docs/expediente/edad-corregida',
   // Cuenta: suscripción y notificaciones
   subscription: '/docs/cuenta/suscripcion',
   'notification-settings': '/docs/cuenta/canales-de-notificacion',

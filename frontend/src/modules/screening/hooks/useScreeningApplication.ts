@@ -65,6 +65,39 @@ interface UseScreeningApplicationParams {
   ageGroupId?: string
 }
 
+const LEFTOVER_FAILED =
+  'No se guardaron las últimas respuestas de la Prueba EDI. Vuelve a abrirla para contestarlas.'
+
+interface AnswerQueue {
+  answers: Record<string, string>
+  riskFactors: Record<string, boolean>
+}
+
+function answerPayload({ answers, riskFactors }: AnswerQueue) {
+  return {
+    answers: Object.entries(answers).map(([screening_item_id, screening_item_option_id]) => ({
+      screening_item_id,
+      screening_item_option_id,
+    })),
+    risk_factor_answers: Object.entries(riskFactors).map(([risk_factor_id, is_present]) => ({
+      risk_factor_id,
+      is_present,
+    })),
+  }
+}
+
+/** After leaving the capture: one last save of what was queued; says so if it fails. */
+async function sendLeftover(screeningId: string, queue: AnswerQueue | null): Promise<void> {
+  if (!queue) return
+  const payload = answerPayload(queue)
+  if (payload.answers.length === 0 && payload.risk_factor_answers.length === 0) return
+  try {
+    await ScreeningResource.answer(screeningId, payload)
+  } catch {
+    toast.error(LEFTOVER_FAILED)
+  }
+}
+
 /**
  * D1–D6, D13, D14 — owns create/resume hydration, the debounce/backoff
  * autosave engine, the flush barrier, `score()`, and freeze/staleness
@@ -85,6 +118,9 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
   const dirtyDuringFlightRef = useRef(false)
   const flushWaitersRef = useRef<Array<(_result: { flushed: boolean }) => void>>([])
   const isUnmountedRef = useRef(false)
+
+  /** Answers still queued when the page was left with a save under way. */
+  const leftoverRef = useRef<AnswerQueue | null>(null)
 
   const currentScreeningId = useRef<string | undefined>(screeningId)
 
@@ -118,18 +154,12 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
     state.setSyncStatus('saving')
 
     try {
-      const payload = {
-        answers: Object.entries(snapshot.answers).map(([screening_item_id, screening_item_option_id]) => ({
-          screening_item_id,
-          screening_item_option_id,
-        })),
-        risk_factor_answers: Object.entries(snapshot.riskFactors).map(([risk_factor_id, is_present]) => ({
-          risk_factor_id,
-          is_present,
-        })),
+      const response = await ScreeningResource.answer(id, answerPayload(snapshot))
+      // The store may already hold another test: this reply is not about it.
+      if (isUnmountedRef.current) {
+        await sendLeftover(id, leftoverRef.current)
+        return
       }
-
-      const response = await ScreeningResource.answer(id, payload)
 
       state.clearPending(snapshot)
       // With newer edits still queued, this response is already outdated (it
@@ -150,6 +180,11 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
         toast.info('El resultado quedó desactualizado; vuelve a calificar')
       }
     } catch (err) {
+      if (isUnmountedRef.current) {
+        if (leftoverRef.current) await sendLeftover(id, leftoverRef.current)
+        else toast.error(LEFTOVER_FAILED)
+        return
+      }
       if (err instanceof ApiError && err.status === 409) {
         state.markFrozen()
         toast.error('Esta Prueba EDI está congelada y ya no admite cambios')
@@ -167,7 +202,7 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
       state.setSyncStatus('offline')
       const delay = Math.min(backoffDelayRef.current, BACKOFF_CAP_MS)
       backoffDelayRef.current = Math.min(delay * 2, BACKOFF_CAP_MS)
-      if (!isUnmountedRef.current) backoffTimerRef.current = setTimeout(() => void flushNow(), delay)
+      backoffTimerRef.current = setTimeout(() => void flushNow(), delay)
       dirtyDuringFlightRef.current = false
       resolveFlushWaiters(false)
       return
@@ -235,11 +270,14 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
   }, [flushNow])
   useEffect(() => {
     isUnmountedRef.current = false
+    leftoverRef.current = null
     return () => {
       isUnmountedRef.current = true
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
       if (backoffTimerRef.current) clearTimeout(backoffTimerRef.current)
-      void flushNowRef.current()
+      // With a save under way, what is queued goes out when that save ends.
+      if (inFlightRef.current) leftoverRef.current = useScreeningDraftStore.getState().takePendingSnapshot()
+      else void flushNowRef.current()
     }
   }, [])
 

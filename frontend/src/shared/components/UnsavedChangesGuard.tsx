@@ -1,33 +1,7 @@
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
+import { useFormHold } from '@/shared/components/navigationHolds'
 import { useWarnBeforeUnload } from '@/shared/hooks/useWarnBeforeUnload'
-import { useCallback, useContext, useRef, type RefObject } from 'react'
-import {
-  UNSAFE_DataRouterContext,
-  useBlocker,
-  type BlockerFunction,
-  type Location,
-} from 'react-router-dom'
-
-interface UnsavedChangesDialogProps {
-  isOpen: boolean
-  onLeave: () => void
-  onStay: () => void
-}
-
-export function UnsavedChangesDialog({ isOpen, onLeave, onStay }: UnsavedChangesDialogProps) {
-  return (
-    <ConfirmDialog
-      isOpen={isOpen}
-      title='Hay cambios sin guardar'
-      description='Si sales ahora, se pierde lo que escribiste.'
-      confirmLabel='Salir sin guardar'
-      cancelLabel='Seguir editando'
-      destructive
-      onConfirm={onLeave}
-      onCancel={onStay}
-    />
-  )
-}
+import { useCallback, type RefObject } from 'react'
+import type { BlockerFunction, Location } from 'react-router-dom'
 
 interface UnsavedChangesGuardProps {
   when: boolean
@@ -47,35 +21,13 @@ function leavesForm(from: Location, to: Location, params: readonly string[]): bo
 }
 
 /** Asks before losing edits: links, Back, and closing or reloading the tab. */
-export function UnsavedChangesGuard(props: UnsavedChangesGuardProps) {
-  useWarnBeforeUnload(props.when)
-  // Component tests run without a data router, where nothing can be held.
-  const hasDataRouter = useContext(UNSAFE_DataRouterContext) !== null
-  return props.when && hasDataRouter ? <NavigationGuard {...props} /> : null
-}
-
-function NavigationGuard({ params = NO_PARAMS, allowRef }: UnsavedChangesGuardProps) {
-  const shouldBlock = useCallback<BlockerFunction>(
+export function UnsavedChangesGuard({ when, params = NO_PARAMS, allowRef }: UnsavedChangesGuardProps) {
+  useWarnBeforeUnload(when)
+  const leaves = useCallback<BlockerFunction>(
     ({ currentLocation, nextLocation }) =>
       !allowRef?.current && leavesForm(currentLocation, nextLocation, params),
     [params, allowRef]
   )
-  const blocker = useBlocker(shouldBlock)
-
-  // Confirming also closes the dialog, which reports a "cancel" right after.
-  const isLeavingRef = useRef(false)
-
-  return (
-    <UnsavedChangesDialog
-      isOpen={blocker.state === 'blocked'}
-      onLeave={() => {
-        isLeavingRef.current = true
-        blocker.proceed?.()
-      }}
-      onStay={() => {
-        if (isLeavingRef.current) isLeavingRef.current = false
-        else blocker.reset?.()
-      }}
-    />
-  )
+  useFormHold(when, leaves)
+  return null
 }

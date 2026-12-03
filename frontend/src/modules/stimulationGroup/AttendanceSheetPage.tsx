@@ -1,3 +1,4 @@
+import { PatientRecordLink } from '@/modules/patient/components/PatientRecordLink'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -155,6 +156,7 @@ export function AttendanceSheetPage() {
   return (
     <div className="space-y-6">
       <PageHeader
+        back={{ to: `/stimulation-group/${id}`, label: 'Volver al grupo' }}
         title={group ? `Asistencia — ${group.name}` : 'Asistencia'}
         description="Registra la asistencia, tarea y estatus de pago del día"
       />
@@ -195,7 +197,9 @@ export function AttendanceSheetPage() {
                   const isSaving = Boolean(savingPatientIds[member.patient_id])
                   return (
                     <TableRow key={member.patient_id}>
-                      <TableCell className="font-medium">{member.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <PatientRecordLink patientId={member.patient_id}>{member.name}</PatientRecordLink>
+                      </TableCell>
                       <TableCell className="text-center">
                         <Checkbox
                           checked={row.attended}

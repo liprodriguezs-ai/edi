@@ -1,5 +1,6 @@
 import { PageLoader } from '@/shared/components/PageLoader'
 import { Button } from '@/components/ui/button'
+import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { PageHeader } from '@/shared/components/atoms/PageHeader'
 import { FormCard } from '@/shared/components/molecules/FormCard'
 import { PatientFormFields } from '@/modules/patient/components/PatientFormFields'
@@ -9,7 +10,7 @@ import type { IPatient } from '@/modules/patient/schema'
 import { PatientResource } from '@/modules/patient/services/PatientResource'
 import { CrudMode } from '@/shared/enums/CrudMode'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
 /**
  * Create/edit patient as a full page, used from the patient list. Inside the
@@ -19,6 +20,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 export function PatientFormPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
+  const backTo = id ? `/patient/${id}` : '/patient'
   const mode = id ? CrudMode.EDIT : CrudMode.CREATE
 
   const [entity, setEntity] = useState<IPatient | null>(null)
@@ -29,6 +32,7 @@ export function PatientFormPage() {
     if (mode === CrudMode.EDIT && id) {
       PatientResource.show(id)
         .then(setEntity)
+        .catch(() => setEntity(null))
         .finally(() => setIsLoadingEntity(false))
     }
   }, [mode, id])
@@ -43,6 +47,16 @@ export function PatientFormPage() {
     return <PageLoader />
   }
 
+  if (mode === CrudMode.EDIT && !entity) {
+    return (
+      <EntityNotFound
+        title='No se encontró el expediente'
+        backTo='/patient'
+        backLabel='Volver a pacientes'
+      />
+    )
+  }
+
   return (
     <div className='max-w-4xl space-y-6'>
       <UnsavedChangesGuard when={isDirty} allowRef={allowLeaveRef} />
@@ -55,7 +69,7 @@ export function PatientFormPage() {
         <FormCard
           footer={
             <>
-              <Button type='button' variant='outline' onClick={() => navigate(-1)} disabled={isSaving}>
+              <Button type='button' variant='outline' onClick={() => (location.key === 'default' ? navigate(backTo) : navigate(-1))} disabled={isSaving}>
                 Cancelar
               </Button>
               <Button type='submit' loading={isSaving}>

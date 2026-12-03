@@ -220,6 +220,22 @@ describe('KpiTile', () => {
 })
 
 describe('ConfirmDialog children', () => {
+  it('asks before losing what was written', () => {
+    const onCancel = vi.fn()
+    render(
+      <ConfirmDialog isOpen isDirty title='Anular prueba' cancelLabel='Volver' onConfirm={vi.fn()} onCancel={onCancel}>
+        <textarea aria-label='Motivo' />
+      </ConfirmDialog>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }))
+    expect(onCancel).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir editando' }))
+    expect(onCancel).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Salir sin guardar' }))
+    expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+
   it('renders extra fields between description and footer', () => {
     render(
       <ConfirmDialog isOpen title='Cancelar seguimiento' onConfirm={vi.fn()} onCancel={vi.fn()}>

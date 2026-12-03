@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 /**
  * Capture flow UX: official section order, readable ages, and the review step
  * that replaces "Calificar de todos modos".
@@ -108,11 +109,13 @@ function renderResume(overrides: Partial<IScreening> = {}) {
   vi.mocked(ScreeningResource.show).mockResolvedValue(screening(overrides))
   vi.mocked(ScreeningResource.items).mockResolvedValue({ item_bank: BANK })
   return render(
-    <MemoryRouter initialEntries={['/screening/s-1/apply']}>
-      <Routes>
-        <Route path="/screening/:id/apply" element={<ScreeningApplyPage />} />
-      </Routes>
-    </MemoryRouter>
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/screening/s-1/apply']}>
+        <Routes>
+          <Route path="/screening/:id/apply" element={<ScreeningApplyPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>
   )
 }
 

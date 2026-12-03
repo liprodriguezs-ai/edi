@@ -22,7 +22,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 export const MY_HEALTH_CENTER_QUERY_KEY = ['health_center', 'me'] as const
 const ONBOARDING_CHECKLIST_QUERY_KEY = ['onboarding-checklist'] as const
@@ -41,6 +41,7 @@ const toFormValues = (center?: IHealthCenter | null): HealthCenterFormValues => 
  */
 export function MyHealthCenterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const queryClient = useQueryClient()
   const canEdit = usePermissions('update.health_center')
 
@@ -137,7 +138,7 @@ export function MyHealthCenterPage() {
                 <Button
                   type='button'
                   variant='outline'
-                  onClick={() => navigate(-1)}
+                  onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}
                   disabled={isSaving}
                 >
                   Cancelar

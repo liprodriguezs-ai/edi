@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FollowUpFormModal } from '@/modules/followUp/FollowUpFormModal'
 import { followUpPatientName, type IFollowUp } from '@/modules/followUp/schema'
-import { followUpStatusTone, followUpTypeLabel } from '@/modules/followUp/utils/statusCopy'
+import { followUpStatusTone, followUpTypeLabel, OPEN_FOLLOW_UP_STATUSES } from '@/modules/followUp/utils/statusCopy'
 import { useFollowUpList } from '@/modules/followUp/hooks/useFollowUpList'
 import { useFollowUpStore } from '@/modules/followUp/store/followUpStore'
 import { Pagination } from '@/shared/components/Pagination'
@@ -64,6 +64,15 @@ export function FollowUpList() {
 
       const filters: Filter[] = []
 
+      // Both quick filters are about work to do: closed follow-ups are not late.
+      if (window && window !== 'all') {
+        filters.push({
+          field: 'follow_up_status.key',
+          operator: 'in',
+          value: [...OPEN_FOLLOW_UP_STATUSES],
+        })
+      }
+
       if (status.length > 0) {
         filters.push({ field: 'follow_up_status_id', operator: 'in', value: status })
       }
@@ -115,7 +124,7 @@ export function FollowUpList() {
           paramsSearch={paramsSearch}
           onSearch={onSearch}
           onReset={handleReset}
-          placeholder='Buscar…'
+          placeholder='Buscar por nombre o CURP…'
         >
           <div className='flex flex-wrap gap-3'>
             <MultiSelectFilter

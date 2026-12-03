@@ -25,6 +25,9 @@ export function useScreeningDetail(screeningId: string | undefined) {
 
   const invalidate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ['screening-detail', screeningId] })
+    // Closing or invalidating a test also creates or closes follow-ups.
+    void queryClient.invalidateQueries({ queryKey: ['follow-up'] })
+    void queryClient.invalidateQueries({ queryKey: ['screening'] })
   }, [queryClient, screeningId])
 
   return {

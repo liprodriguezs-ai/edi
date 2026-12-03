@@ -23,7 +23,7 @@ export function FollowUpCancelModal({ followUpId, onClose, onDone }: FollowUpCan
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<FollowUpCancelFormValues>({
     resolver: zodResolver(followUpCancelFormSchema),
     defaultValues: { reason: '' },
@@ -54,6 +54,7 @@ export function FollowUpCancelModal({ followUpId, onClose, onDone }: FollowUpCan
       isLoading={isSaving}
       onConfirm={() => void doSubmit()}
       onCancel={onClose}
+      isDirty={isDirty}
     >
       <form
         onSubmit={(e) => {

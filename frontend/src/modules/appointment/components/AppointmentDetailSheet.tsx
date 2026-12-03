@@ -14,6 +14,7 @@ import { StatusPill } from '@/shared/components/atoms/StatusPill'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { Modal } from '@/shared/components/Modal'
 import { DescriptionItem, DescriptionList } from '@/shared/components/molecules/DescriptionList'
+import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import {
   formatDateOnly,
@@ -55,6 +56,7 @@ function AppointmentDetailBody({
   onClose,
 }: AppointmentDetailSheetProps & { appointment: IAppointment }) {
   const timeZone = useTenantTimeZone()
+  const canReadScreening = usePermissions('read.screening')
   const [panel, setPanel] = useState<Panel>('none')
   const [reason, setReason] = useState('')
   const [newStart, setNewStart] = useState(() =>
@@ -233,7 +235,8 @@ function AppointmentDetailBody({
           >
             Ver expediente
           </Link>
-          {statusKey === 'fulfilled' &&
+          {canReadScreening &&
+            statusKey === 'fulfilled' &&
             appointment.visit_id &&
             appointment.appointment_type?.key === 'screening' && (
               <Link
@@ -287,10 +290,12 @@ function AppointmentDetailBody({
         destructive
         loadingLabel='Cancelando…'
         isLoading={busy}
+        isDirty={reason.trim() !== ''}
         onConfirm={submitCancel}
         onCancel={() => {
           setPanel('none')
           setPanelError(null)
+          setReason('')
         }}
       >
         <Field>

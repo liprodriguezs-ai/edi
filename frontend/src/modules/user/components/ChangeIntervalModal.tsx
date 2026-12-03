@@ -5,6 +5,7 @@ import { CheckoutSubscriptionResource } from '@/modules/checkoutSubscription/ser
 import type { BillingInterval } from '@/modules/checkoutSubscription/schema'
 import { ProrationPreviewPanel } from '@/modules/user/components/ProrationPreviewPanel'
 import { useSubscriptionChange } from '@/modules/user/hooks/useSubscriptionChange'
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Modal } from '@/shared/components/Modal'
 import { useCallback, useState } from 'react'
 
@@ -60,14 +61,13 @@ export function ChangeIntervalModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      isDirty={target !== ''}
       title="Cambiar intervalo de cobro"
       description="Cambia entre cobro mensual y anual. Verás el prorrateo antes de confirmar."
       size="md"
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={isApplying} className="min-w-[80px]">
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isApplying} className="min-w-[80px]" />
           <Button
             onClick={() => void handleConfirm()}
             loading={isApplying}

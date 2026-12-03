@@ -11,6 +11,7 @@ import { resolveBillingError } from '@/modules/tenant/billing/billingErrors'
 import type { IPreferentialSwapPreview } from '@/modules/tenant/billing/schema'
 import { PlanPicker } from '@/modules/user/components/PlanPicker'
 import { useSubscriptionChange } from '@/modules/user/hooks/useSubscriptionChange'
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Modal } from '@/shared/components/Modal'
 import { InlineEmpty } from '@/shared/components/molecules/InlineEmpty'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
@@ -124,19 +125,13 @@ export function ChangeBillingPlanModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      isDirty={selectedPlanKey !== ''}
       title='Cambiar plan'
       description='Elige el plan al que quieres migrar. Verás el ajuste de cobro antes de confirmar.'
       size='lg'
       footer={
         <>
-          <Button
-            variant='outline'
-            onClick={onClose}
-            disabled={isApplying}
-            className='min-w-[80px]'
-          >
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isApplying} className='min-w-[80px]' />
           <Button
             onClick={() => void handleConfirm()}
             loading={isApplying}

@@ -9,9 +9,11 @@ import { ApiError, formatApiErrorMessage } from '@/shared/api/apiClient'
 import { sessionStore } from '@/shared/auth/sessionStore'
 import { Callout } from '@/shared/components/atoms/Callout'
 import { InlineLoading } from '@/shared/components/molecules/InlineLoading'
+import { ModalCancelButton } from '@/shared/components/ModalCancelButton'
 import { Modal } from '@/shared/components/Modal'
 import { SearchSelect } from '@/shared/components/SearchSelect'
 import { CatalogType, useCatalogs, type ICatalogItem } from '@/shared/hooks/useCatalogs'
+import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import { toast } from '@/shared/hooks/useToast'
 import { displayFormatDate } from '@/shared/utils/dateHelper'
@@ -62,6 +64,7 @@ function NewScreeningDialogBody({
   onClose,
 }: NewScreeningDialogProps) {
   const navigate = useNavigate()
+  const canRegisterPractitioner = usePermissions('read.practitioner_profile')
   const timeZone = useTenantTimeZone()
   const today = tenantToday(timeZone)
   const userId = useStore(sessionStore, (state) => state.profile?.user?.id)
@@ -98,6 +101,9 @@ function NewScreeningDialogBody({
       cancelled = true
     }
   }, [patient.id, today])
+
+  const hasChoices =
+    mode !== (initialMode ?? 'age') || ageGroupId !== null || chosenPractitionerId !== null
 
   const needsVisit = todayState.kind === 'none'
   const canStart =
@@ -147,12 +153,11 @@ function NewScreeningDialogBody({
     <Modal
       isOpen
       onClose={onClose}
+      isDirty={hasChoices}
       title='Nueva Prueba EDI'
       footer={
         <>
-          <Button type='button' variant='outline' onClick={onClose} disabled={isStarting}>
-            Cancelar
-          </Button>
+          <ModalCancelButton disabled={isStarting} />
           {inProgress ? (
             <Button type='button' onClick={() => continueTest(inProgress.id)}>
               Continuar captura
@@ -226,9 +231,13 @@ function NewScreeningDialogBody({
                   <Callout icon={TriangleAlert} tone='warning'>
                     No hay profesionales registrados en tu organización. Cada Prueba EDI se registra
                     con quien la aplica.{' '}
-                    <Link to='/practitioner' className='font-medium underline underline-offset-2'>
-                      Registrar profesional
-                    </Link>
+                    {canRegisterPractitioner ? (
+                      <Link to='/practitioner' className='font-medium underline underline-offset-2'>
+                        Registrar profesional
+                      </Link>
+                    ) : (
+                      'Pide a la administración que registre uno.'
+                    )}
                   </Callout>
                 ) : (
                   <FieldDescription>Por defecto, tu perfil de profesional.</FieldDescription>

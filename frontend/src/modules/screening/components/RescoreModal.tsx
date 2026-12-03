@@ -37,7 +37,7 @@ export function RescoreModal({ screening, onClose, onDone }: RescoreModalProps) 
     handleSubmit,
     control,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<RescoreFormValues>({
     resolver: zodResolver(rescoreFormSchema),
     defaultValues: { reason: '', authoritative: false, instrument_version_key: '' },
@@ -79,6 +79,7 @@ export function RescoreModal({ screening, onClose, onDone }: RescoreModalProps) 
       loadingLabel="Procesando…"
       onConfirm={() => void doSubmit()}
       onCancel={onClose}
+      isDirty={isDirty}
     >
       <form
         onSubmit={(e) => {

@@ -1,10 +1,11 @@
-import { ChevronLeft } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ArrowLeftRight, ChevronLeft } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
@@ -13,7 +14,7 @@ import {
   ageWithCorrectedCopy,
   usePatientCorrectedAge,
 } from '@/modules/patient/hooks/usePatientCorrectedAge'
-import { usePatient } from '@/modules/patient/hooks/usePatientRecord'
+import { usePatient, usePatientFollowUps } from '@/modules/patient/hooks/usePatientRecord'
 import type { RecordRoute } from '@/modules/patient/recordContext'
 import { useRecordOrigin } from '@/modules/patient/recordOrigin'
 import {
@@ -22,13 +23,16 @@ import {
   type RecordNavItem,
 } from '@/modules/patient/recordSections'
 import { patientFullName, type IPatient } from '@/modules/patient/schema'
+import { isOpenFollowUp } from '@/modules/followUp/utils/statusCopy'
 import { useCloseMobileSidebar } from '@/shared/hooks/useCloseMobileSidebar'
 import { useMultiplePermissions } from '@/shared/hooks/usePermissions'
+import { useCommandPalette } from '@/shared/store/commandPaletteStore'
 import { useTenantTimeZone } from '@/shared/hooks/useTenantTimeZone'
 import { formatCivilAge } from '@/shared/utils/ageFormat'
 import { tenantToday } from '@/shared/utils/tenantTime'
 
 const NAV_PERMISSIONS = {
+  'read.patient': 'read.patient',
   'read.screening': 'read.screening',
   'create.screening': 'create.screening',
   'read.nutritional_assessment': 'read.nutritional_assessment',
@@ -83,6 +87,14 @@ export function PatientRecordNav({ route }: { route: RecordRoute }) {
   const permissions = useMultiplePermissions(NAV_PERMISSIONS)
   const closeMobileSidebar = useCloseMobileSidebar()
   const origin = useRecordOrigin()
+  const openSearch = useCommandPalette((store) => store.setOpen)
+  // The record page already asks for them; a test screen would add a request just for a number.
+  const isRecordHome = useLocation().pathname.startsWith('/patient/') && Boolean(patientId)
+  const { data: followUps } = usePatientFollowUps(
+    patientId ?? '',
+    isRecordHome && permissions['read.follow_up']
+  )
+  const openFollowUps = isRecordHome ? (followUps ?? []).filter(isOpenFollowUp).length : 0
 
   const isActive = (item: RecordNavItem) =>
     item.opensChosenTest ? isChosenTestOpen : item.section === section && !isChosenTestOpen
@@ -112,6 +124,22 @@ export function PatientRecordNav({ route }: { route: RecordRoute }) {
           </SidebarMenuItem>
         </SidebarMenu>
         {patient && <PatientCard patient={patient} />}
+        {permissions['read.patient'] && (
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip='Cambiar de paciente'
+              onClick={() => {
+                closeMobileSidebar()
+                openSearch(true)
+              }}
+            >
+              <ArrowLeftRight />
+              <span>Cambiar de paciente</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        )}
       </SidebarGroup>
 
       {!patientId && <NavSkeleton />}
@@ -128,6 +156,12 @@ export function PatientRecordNav({ route }: { route: RecordRoute }) {
                     <span>{item.label}</span>
                   </Link>
                 </SidebarMenuButton>
+                {item.section === 'seguimientos' && openFollowUps > 0 && (
+                  <SidebarMenuBadge>
+                    {openFollowUps}
+                    <span className='sr-only'> abiertos</span>
+                  </SidebarMenuBadge>
+                )}
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
