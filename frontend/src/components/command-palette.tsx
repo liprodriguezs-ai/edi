@@ -10,6 +10,7 @@ import {
 } from '@/modules/patient/recordSections'
 import { patientFullName } from '@/modules/patient/schema'
 import { UnsavedChangesDialog } from '@/shared/components/ConfirmDialog'
+import { allowNextNavigation } from '@/shared/components/navigationHolds'
 import { hasUnsavedPanels } from '@/shared/hooks/useUnsavedPanels'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useQuery } from '@tanstack/react-query'
@@ -213,7 +214,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     <UnsavedChangesDialog
       isOpen={heldUrl !== null}
       onLeave={() => {
-        if (heldUrl) navigate(heldUrl)
+        if (heldUrl) {
+          allowNextNavigation()
+          navigate(heldUrl)
+        }
         setHeldUrl(null)
       }}
       onStay={() => setHeldUrl(null)}

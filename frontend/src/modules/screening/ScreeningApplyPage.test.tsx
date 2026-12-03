@@ -7,8 +7,8 @@ import { ScreeningApplyPage } from '@/modules/screening/ScreeningApplyPage'
 import type { IScreening, IScreeningItemBank } from '@/modules/screening/schema'
 import { useScreeningDraftStore } from '@/modules/screening/store/screeningDraftStore'
 import { ApiError } from '@/shared/api/apiClient'
-import { render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { createMemoryRouter, MemoryRouter, RouterProvider, Route, Routes } from 'react-router-dom'
 import { StrictMode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -298,5 +298,49 @@ describe('ScreeningApplyPage — not applicable', () => {
     const back = await screen.findByRole('button', { name: 'Volver' })
     back.click()
     expect(await screen.findByText('patient record')).toBeInTheDocument()
+  })
+})
+
+describe('ScreeningApplyPage — the address changes while it is open', () => {
+  const routes = [
+    { path: '/screening/apply/:visitId', element: <ScreeningApplyPage /> },
+    { path: '/screening/:id/apply', element: <ScreeningApplyPage /> },
+  ]
+
+  beforeEach(() => {
+    useScreeningDraftStore.getState().reset()
+    vi.mocked(ScreeningResource.createDraft).mockReset()
+    vi.mocked(ScreeningResource.show).mockReset()
+    vi.mocked(ScreeningResource.items).mockReset()
+    vi.mocked(ScreeningResource.items).mockResolvedValue({ item_bank: BANK })
+  })
+
+  it('another test replaces the open one', async () => {
+    vi.mocked(ScreeningResource.show).mockImplementation((id) =>
+      Promise.resolve(
+        draftScreening({
+          id: String(id),
+          patient: { id: `p-${id}`, first_name: id === 's-1' ? 'Ana' : 'Luis', last_name_paternal: 'Pérez' },
+        })
+      )
+    )
+    const router = createMemoryRouter(routes, { initialEntries: ['/screening/s-1/apply'] })
+    render(<RouterProvider router={router} />)
+    expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
+
+    await act(() => router.navigate('/screening/s-2/apply'))
+    expect(await screen.findByText('Luis Pérez')).toBeInTheDocument()
+    expect(screen.queryByText('Ana Pérez')).toBeNull()
+    expect(useScreeningDraftStore.getState().screening?.id).toBe('s-2')
+  })
+
+  it('a test just created stays open without loading again', async () => {
+    vi.mocked(ScreeningResource.createDraft).mockResolvedValue({ data: draftScreening(), item_bank: BANK })
+    const router = createMemoryRouter(routes, { initialEntries: ['/screening/apply/visit-1'] })
+    render(<RouterProvider router={router} />)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/screening/s-1/apply'))
+    expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
+    expect(ScreeningResource.show).not.toHaveBeenCalled()
   })
 })

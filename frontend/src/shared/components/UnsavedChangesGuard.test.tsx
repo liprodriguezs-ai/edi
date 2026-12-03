@@ -1,3 +1,4 @@
+import { allowNextNavigation } from '@/shared/components/navigationHolds'
 import { NavigationHolder } from '@/shared/components/NavigationHolder'
 import { CloseOnBack } from '@/shared/components/CloseOnBack'
 import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
@@ -69,6 +70,17 @@ describe('a clean panel over a form with edits', () => {
     act(() => void router.navigate('/'))
     expect(await screen.findByText('Hay cambios sin guardar')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/form')
+  })
+})
+
+describe('allowNextNavigation', () => {
+  it('lets one navigation through, and only one', async () => {
+    const router = renderAt(<UnsavedChangesGuard when params={PARAMS} />)
+    allowNextNavigation()
+    await act(() => router.navigate('/form?tab=b'))
+    expect(router.state.location.search).toBe('?tab=b')
+    act(() => void router.navigate('/form?tab=c'))
+    expect(await screen.findByText('Hay cambios sin guardar')).toBeInTheDocument()
   })
 })
 

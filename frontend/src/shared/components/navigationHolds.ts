@@ -48,6 +48,19 @@ export function topPanel(): PanelHold | undefined {
   return holds.filter((hold): hold is PanelHold => hold.kind === 'panel').at(-1)
 }
 
+let isNextAllowed = false
+
+/** The user was just asked: the navigation that follows does not ask again. */
+export function allowNextNavigation(): void {
+  isNextAllowed = true
+}
+
+export function takeNavigationAllowance(): boolean {
+  const isAllowed = isNextAllowed
+  isNextAllowed = false
+  return isAllowed
+}
+
 export function someFormLoses(args: Parameters<BlockerFunction>[0]): boolean {
   return holds.some((hold) => hold.kind === 'form' && hold.leaves(args))
 }

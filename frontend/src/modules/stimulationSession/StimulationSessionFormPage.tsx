@@ -1,3 +1,4 @@
+import { EntityNotFound } from '@/shared/components/EntityNotFound'
 import { useListBack } from '@/modules/patient/recordTrail'
 import { UnsavedChangesGuard } from '@/shared/components/UnsavedChangesGuard'
 import { PageLoader } from '@/shared/components/PageLoader'
@@ -49,6 +50,11 @@ import { practitionerName, type PractitionerLike } from '@/shared/utils/practiti
  */
 export function StimulationSessionFormPage() {
   const { id } = useParams<{ id: string }>()
+  // Another session is another form.
+  return <StimulationSessionForm key={id ?? 'new'} id={id} />
+}
+
+function StimulationSessionForm({ id }: { id: string | undefined }) {
   const navigate = useNavigate()
   const backToList = useListBack('/stimulation-session')
   const leave = () => (backToList ? backToList() : navigate('/stimulation-session'))
@@ -70,6 +76,7 @@ export function StimulationSessionFormPage() {
           setEntity(data)
           if (data.patient) setSelectedPatient(data.patient as unknown as IPatient)
         })
+        .catch(() => setEntity(null))
         .finally(() => setIsLoadingEntity(false))
     }
   }, [mode, id])
@@ -219,6 +226,16 @@ export function StimulationSessionFormPage() {
 
   if (isLoadingEntity) {
     return <PageLoader />
+  }
+
+  if (mode === CrudMode.EDIT && !entity) {
+    return (
+      <EntityNotFound
+        title='No se encontró la sesión'
+        backTo='/stimulation-session'
+        backLabel='Volver a sesiones'
+      />
+    )
   }
 
   return (

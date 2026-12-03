@@ -7,6 +7,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { CloseOnBack } from '@/shared/components/CloseOnBack'
+import { allowNextNavigation } from '@/shared/components/navigationHolds'
 import { ModalContext } from '@/shared/components/modalContext'
 import { UnsavedChangesDialog } from '@/shared/components/ConfirmDialog'
 import { useRegisterUnsavedPanel } from '@/shared/hooks/useUnsavedPanels'
@@ -91,7 +92,10 @@ export const Modal = ({
     setIsConfirming(false)
     onDiscard?.()
     onClose()
-    if (heldLink !== null) navigator?.push(heldLink)
+    if (heldLink !== null) {
+      allowNextNavigation()
+      navigator?.push(heldLink)
+    }
     setHeldLink(null)
   }
   const holdLink = (event: MouseEvent<HTMLElement>) => {

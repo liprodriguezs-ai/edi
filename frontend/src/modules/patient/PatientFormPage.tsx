@@ -19,6 +19,11 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
  */
 export function PatientFormPage() {
   const { id } = useParams<{ id: string }>()
+  // Another patient is another form.
+  return <PatientPageForm key={id ?? 'new'} id={id} />
+}
+
+function PatientPageForm({ id }: { id: string | undefined }) {
   const navigate = useNavigate()
   const location = useLocation()
   const backTo = id ? `/patient/${id}` : '/patient'

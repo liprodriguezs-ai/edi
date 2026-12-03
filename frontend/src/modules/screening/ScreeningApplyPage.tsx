@@ -48,6 +48,22 @@ import { Lock, TriangleAlert } from 'lucide-react'
  */
 export function ScreeningApplyPage() {
   const { visitId, id } = useParams<{ visitId?: string; id?: string }>()
+  const [capture, setCapture] = useState({ visitId, id, key: 0 })
+
+  if (capture.visitId !== visitId || capture.id !== id) {
+    // Starting a test swaps the visit's address for the test's own: same capture.
+    // Any other change is another test, and nothing of this one may stay.
+    const isTestJustCreated =
+      capture.visitId !== undefined &&
+      id !== undefined &&
+      useScreeningDraftStore.getState().screening?.id === id
+    setCapture({ visitId, id, key: isTestJustCreated ? capture.key : capture.key + 1 })
+  }
+
+  return <ScreeningCapture key={capture.key} visitId={visitId} id={id} />
+}
+
+function ScreeningCapture({ visitId, id }: { visitId?: string; id?: string }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()

@@ -287,11 +287,14 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
       const response = await ScreeningResource.createDraft(
         ageGroupId ? { visit_id: visitId, age_group_id: ageGroupId } : { visit_id: visitId }
       )
+      // Left meanwhile: the store and the screen already belong to something else.
+      if (isUnmountedRef.current) return
       currentScreeningId.current = response.data.id
       store.hydrate(response.data, response.item_bank)
       setPhase('ready')
       navigate(`/screening/${response.data.id}/apply`, { replace: true })
     } catch (err) {
+      if (isUnmountedRef.current) return
       const code = screeningErrorCode(err)
       if (code === 'SCREENING_NOT_APPLICABLE') {
         setNotApplicableMessage(screeningErrorMessage(err))
@@ -304,6 +307,7 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
         // the screening that does exist. Fall through to the error below instead,
         // which at least tells the user what happened.
         const existing = await ScreeningResource.findByVisitId(visitId).catch(() => null)
+        if (isUnmountedRef.current) return
         if (existing) {
           if (ageGroupId) {
             toast.info('Esta visita ya tenía una Prueba EDI: se abrió esa y no se aplicó el grupo que elegiste.')
@@ -327,6 +331,7 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
     if (!screeningId) return
     try {
       const screening = await ScreeningResource.show(screeningId)
+      if (isUnmountedRef.current) return
       const statusKey = screening.screening_status?.key
       if (statusKey === 'completed' || statusKey === 'invalidated') {
         setPhase('redirecting')
@@ -334,11 +339,13 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
         return
       }
       const items = await ScreeningResource.items(screeningId)
+      if (isUnmountedRef.current) return
       currentScreeningId.current = screeningId
       store.hydrate(screening, items.item_bank)
       if (items.alternate_requirements) applyAlternateRequirements(items.alternate_requirements, { announce: false })
       setPhase('ready')
     } catch {
+      if (isUnmountedRef.current) return
       toast.error('No se pudo cargar la Prueba EDI')
       setPhase('not_applicable')
       setNotApplicableMessage('No se pudo cargar la Prueba EDI.')
@@ -359,6 +366,7 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
     if (!id) return
     const screening = await ScreeningResource.show(id)
     const items = await ScreeningResource.items(id)
+    if (isUnmountedRef.current) return
     store.hydrate(screening, items.item_bank)
     if (items.alternate_requirements) applyAlternateRequirements(items.alternate_requirements, { announce: false })
   }, [store])
@@ -372,6 +380,7 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
         // D14 — locked flags (head circumference) depend on somatometry; re-fetch items.
         await refetchAndHydrate()
       } catch (err) {
+        if (isUnmountedRef.current) return
         if (err instanceof ApiError && err.status === 409) {
           store.markFrozen()
           toast.error('Esta Prueba EDI está congelada y ya no admite cambios')
@@ -387,6 +396,7 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
     const id = currentScreeningId.current
     if (!id) return
     const { flushed } = await flushBarrier()
+    if (isUnmountedRef.current) return
     if (!flushed) {
       const frozen = useScreeningDraftStore.getState().syncStatus === 'frozen'
       // When frozen, flushNow's 409 path (or markFrozen from saveSomatometry)
@@ -400,9 +410,11 @@ export function useScreeningApplication({ visitId, screeningId, ageGroupId }: Us
       // D6 — re-fetch GET show with result includes and render from that
       // canonical shape, never from the score response body.
       const screening = await ScreeningResource.show(id)
+      if (isUnmountedRef.current) return
       store.updateScreeningHeader(screening)
       store.setScorePhase('result')
     } catch (err) {
+      if (isUnmountedRef.current) return
       const code = screeningErrorCode(err)
       if (code === 'ALTERNATE_ITEMS_REQUIRED' && err instanceof ApiError) {
         const payload = err.payload as unknown as Extract<IScreeningApiError, { code: 'ALTERNATE_ITEMS_REQUIRED' }>
