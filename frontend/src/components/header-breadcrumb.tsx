@@ -18,6 +18,7 @@ const REPORT_LABELS: Record<string, string> = {
   'edi-concentrate': 'Concentrado EDI',
   nominal: 'Listado nominal',
   general: 'Reporte general',
+  scheduled: 'Reporte programado',
   indicators: 'Indicadores',
 }
 

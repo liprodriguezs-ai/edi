@@ -182,6 +182,11 @@ const EdiConcentratePage = lazy(() =>
 const GeneralReportPage = lazy(() =>
   import('@/modules/reports/GeneralReportPage').then((m) => ({ default: m.GeneralReportPage }))
 )
+const ScheduledReportFilePage = lazy(() =>
+  import('@/modules/reports/ScheduledReportFilePage').then((m) => ({
+    default: m.ScheduledReportFilePage,
+  }))
+)
 // Edad corregida (edi-legacy-parity, S6)
 const CorrectedAgePage = lazy(() =>
   import('@/modules/corrected-age/CorrectedAgePage').then((m) => ({ default: m.CorrectedAgePage }))
@@ -415,6 +420,9 @@ function App() {
                 <Route element={<PermissionRoute permissionEntity='corrected_age' />}>
                   <Route path='/corrected-age' element={<CorrectedAgePage />} />
                 </Route>
+
+                {/* No permission: the server gives the file only to its recipient */}
+                <Route path='/reports/scheduled/:id/:file' element={<ScheduledReportFilePage />} />
 
                 <Route path='*' element={<NotFoundPage />} />
               </Route>

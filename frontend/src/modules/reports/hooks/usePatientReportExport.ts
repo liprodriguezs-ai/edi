@@ -2,6 +2,7 @@ import type { IPatientReportQuery } from '@/modules/reports/schema'
 import { toPatientReportQuery } from '@/modules/reports/services/PatientReportResource'
 import { toast } from '@/shared/hooks/useToast'
 import type { ISearchParams } from '@/shared/interfaces/list.types'
+import { saveBlob } from '@/shared/utils/saveBlob'
 import { useCallback, useState } from 'react'
 
 interface ExportableResource {
@@ -30,14 +31,7 @@ export function usePatientReportExport(
         return
       }
 
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${fileName}.xlsx`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      window.URL.revokeObjectURL(url)
+      saveBlob(blob, `${fileName}.xlsx`)
       toast.success('Reporte descargado correctamente')
     } catch {
       toast.error('Error al descargar el reporte, inténtalo más tarde')

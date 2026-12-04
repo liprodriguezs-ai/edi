@@ -4,10 +4,13 @@ namespace Modules\Reports\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Modules\Reports\Http\Requests\ScheduledReportCreateRequest;
 use Modules\Reports\Http\Requests\ScheduledReportUpdateRequest;
 use Modules\Reports\Models\ScheduledReport;
+use Modules\Reports\Services\ScheduledReportRunner;
 use QCH\Core\Http\Controllers\Controller;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * CRUD for saved reports the nightly runner regenerates (REQ-RPT-013).
@@ -52,5 +55,19 @@ class ScheduledReportController extends Controller
     {
         $entity->fill(app(ScheduledReportUpdateRequest::class)->validated());
         $entity->save();
+    }
+
+    /**
+     * GET /api/reports/scheduled/{scheduledReport}/file/{file} — only for its recipient;
+     * for anyone else the file does not exist.
+     */
+    public function download(Request $request, ScheduledReport $scheduledReport, string $file): StreamedResponse
+    {
+        $path = ScheduledReportRunner::filePath($scheduledReport->id, $file);
+        $disk = Storage::disk(ScheduledReportRunner::disk());
+
+        abort_unless($scheduledReport->recipient_user_id === $request->user()->id && $disk->exists($path), 404);
+
+        return $disk->download($path, $file);
     }
 }

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Reports\Tests\Feature;
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use Modules\Notification\Models\Notification;
+use Modules\Notification\Models\NotificationUser;
 use Modules\Reports\Models\ReportFrequency;
 use Modules\Reports\Models\ScheduledReport;
 use Modules\Tenant\Models\Tenant;
@@ -29,6 +32,16 @@ final class RunScheduledReportsTest extends TestCase
 
     /** @var array<string> */
     protected $connectionsToTransact = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Never write reports into the real disks.
+        config(['filesystems.default' => 'public']);
+        Storage::fake('public');
+        Storage::fake('local');
+    }
 
     protected function tearDown(): void
     {
@@ -155,5 +168,40 @@ final class RunScheduledReportsTest extends TestCase
         $this->travelTo(Carbon::parse('2026-10-21T06:30:00Z'));
         Artisan::call('reports:run-scheduled');
         $this->assertGreaterThan($before, $this->notificationCount(), 'A new tenant day began: the report is due.');
+    }
+
+    public function test_the_file_is_private_and_only_its_recipient_hears_of_it_and_downloads_it(): void
+    {
+        [$tenantA, , $tenantB] = $this->twoTenants();
+        $schedule = $this->scheduleFor($tenantA, ReportFrequency::DAILY);
+        $recipient = User::withoutGlobalScopes()->findOrFail($schedule->recipient_user_id);
+        $colleague = $this->makeUser($tenantA);
+        $stranger = $this->makeUser($tenantB);
+
+        Artisan::call('reports:run-scheduled');
+
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        $files = Storage::disk('local')->allFiles("reports/scheduled/{$schedule->id}");
+        $this->assertCount(1, $files);
+
+        $file = basename($files[0]);
+        $notification = Notification::withoutGlobalScopes()->where('click_action', 'like', "/reports/scheduled/{$schedule->id}/%")->sole();
+        $this->assertSame("/reports/scheduled/{$schedule->id}/{$file}", $notification->click_action);
+        $this->assertSame(
+            [$recipient->id],
+            NotificationUser::withoutGlobalScopes()->where('notification_id', $notification->id)->pluck('user_id')->all()
+        );
+
+        $url = "/api/reports/scheduled/{$schedule->id}/file/{$file}";
+        $token = fn (User $user): string => $user->createToken('t', ['*'])->plainTextToken;
+
+        $this->tenantRequest($token($recipient), $tenantA)->get($url)->assertOk()->assertDownload($file);
+        $this->tenantRequest($token($colleague), $tenantA)->getJson($url)->assertNotFound();
+        $this->tenantRequest($token($stranger), $tenantB)->getJson($url)->assertNotFound();
+        $this->tenantRequest($token($recipient), $tenantA)
+            ->getJson("/api/reports/scheduled/{$schedule->id}/file/otro.xlsx")->assertNotFound();
+
+        $this->app['auth']->forgetGuards();
+        $this->withoutToken()->getJson($url)->assertUnauthorized();
     }
 }

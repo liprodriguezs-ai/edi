@@ -36,6 +36,9 @@ Route::middleware(['throttle:api', 'auth:sanctum', 'rejectRefreshToken', 'authAc
 
     // Saved schedules the nightly runner replays. Its own permission tier, like
     // the nominal listing: scheduling an export is not the same right as reading one.
+    Route::get('scheduled/{scheduledReport}/file/{file}', [ScheduledReportController::class, 'download'])
+        ->where('file', '[a-z0-9-]+\.xlsx');
+
     Orion::resource('scheduled', ScheduledReportController::class)
         ->only(['index', 'search', 'show', 'store', 'update', 'destroy'])
         ->middleware(['auth:sanctum', 'rejectRefreshToken', 'authActive', 'initializeTenancy']);
