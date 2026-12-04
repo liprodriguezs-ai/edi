@@ -11,16 +11,14 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * Per-tenant lifetime consumption counter for accumulating quota resources
-     * (amenity_reservation, visitor). unit is NOT tracked here — see
-     * UnitLimitService::activeUnitCount().
+     * Per-tenant lifetime consumption counter for accumulating quota resources.
      */
     public function up(): void
     {
         Schema::create('tenant_quota_usage', function (Blueprint $table) {
-            $table->comment('Per-tenant lifetime consumption counter for accumulating quota resources (amenity_reservation, visitor). unit is NOT tracked here — see UnitLimitService::activeUnitCount().');
+            $table->comment('Per-tenant lifetime consumption counter for accumulating quota resources.');
             BaseModel::columns($table, true);
-            $table->string('resource_key')->comment("Quota'd resource this counter tracks: 'amenity_reservation' or 'visitor'.");
+            $table->string('resource_key')->comment("Quota'd resource this counter tracks; one of PlanQuota::RESOURCES.");
             $table->bigInteger('used_count')->default(0)->comment('Lifetime count, never decremented on delete (locked product decision).');
         });
 

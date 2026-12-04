@@ -6,50 +6,11 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration
 {
     /**
-     * Condominium-template events with no emitter in EDI. Deleting them cascades
-     * their per-tenant notification_setting rows (FK ON DELETE CASCADE).
-     *
-     * @var array<int, string>
-     */
-    private const CONDOMINIUM_EVENT_KEYS = [
-        'payment_due_reminder',
-        'payment_registered',
-        'payment_accepted',
-        'payment_rejected',
-        'charge_overdue',
-        'charge_created',
-        'visitor_at_gate',
-        'new_board',
-        'payment_registered_direct',
-        'project_contribution_reminder',
-        'amenity_reservation.created',
-        'amenity_reservation.approved',
-        'amenity_reservation.rejected',
-        'amenity_reservation.payment_required',
-        'amenity_reservation.deposit_confirmed',
-        'amenity_reservation.payment_confirmed',
-        'amenity_reservation.payment_rejected',
-        'amenity_reservation.cancelled',
-        'amenity_reservation.surcharge_added',
-        'amenity_reservation.payment_reminder',
-        'amenity_reservation.expired',
-        'complaint_created',
-        'complaint_assigned',
-        'complaint_status_changed',
-        'complaint_message',
-    ];
-
-    /**
-     * Existing databases: drop the condominium events and add the subscription
-     * billing events. A fresh database gets the same end state from CatalogSeeder
-     * (source of truth for the rows); insertOrIgnore keeps both paths idempotent.
+     * Adds the subscription billing events. CatalogSeeder is the source of truth
+     * for the rows; insertOrIgnore keeps both paths idempotent.
      */
     public function up(): void
     {
-        DB::table('notification_event')
-            ->whereIn('key', self::CONDOMINIUM_EVENT_KEYS)
-            ->delete();
-
         $now = now();
 
         $billingEvent = fn (string $id, string $key, string $name, string $description, array $channels, int $order, bool $mandatory): array => [
@@ -58,7 +19,7 @@ return new class extends Migration
             'name' => $name,
             'description' => $description,
             'category' => 'system',
-            'audience' => 'board',
+            'audience' => 'staff',
             'supports_email' => false,
             'supports_push' => true,
             'supports_whatsapp' => true,
@@ -80,8 +41,7 @@ return new class extends Migration
     }
 
     /**
-     * The deleted condominium rows are not restored (they have no emitter); only
-     * the billing events added here are removed.
+     * Removes the billing events added here.
      */
     public function down(): void
     {

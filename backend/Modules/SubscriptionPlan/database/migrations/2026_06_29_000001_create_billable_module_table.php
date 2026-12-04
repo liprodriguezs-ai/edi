@@ -13,7 +13,7 @@ return new class extends Migration
             $table->comment('Central catalog of sellable modules/features (billing v2). A billable_module groups one or more platform `module` rows and is priced per plan in `plan_module_price`; shared across all tenants');
             BaseModel::columns($table, false);
 
-            $table->string('key')->unique()->comment('Stable machine key referenced by code/seeders (e.g. base, package, amenities)');
+            $table->string('key')->unique()->comment('Stable machine key referenced by code/seeders (e.g. base)');
             $table->string('name')->comment('Display name shown in billing UI (Spanish label)');
             $table->string('description')->nullable()->comment('Optional description of what the billable module provides');
             $table->unsignedSmallInteger('sort_order')->default(0)->comment('Display order in billing UI (ascending)');

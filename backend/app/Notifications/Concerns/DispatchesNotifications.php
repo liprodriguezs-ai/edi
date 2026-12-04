@@ -140,18 +140,17 @@ trait DispatchesNotifications
     /**
      * Dispatch a notification driven by the organization's per-event configuration.
      *
-     * Resolves active state, channel names, and (for board-audience events) board
-     * role recipients from NotificationSettingService, then delegates to
-     * notifyUsersFromTemplate. If the event is inactive for the current organization,
+     * Resolves active state, channel names, and role recipients from
+     * NotificationSettingService, then delegates to notifyUsersFromTemplate. If the event is inactive for the current organization,
      * returns immediately without recording any in-app rows or dispatching.
      *
      * Pass $preResolved (output of NotificationSettingService::resolve()) to skip the
      * internal resolve() call — eliminates the double-resolve when the caller already
-     * resolved to compute board recipients (arch W1).
+     * resolved to compute role recipients (arch W1).
      *
      * Pass $templateKey when the SAME event needs a DIFFERENT copy variant. The event
-     * key stays authoritative for configuration (is_active, channels, audience, board
-     * roles); $templateKey only selects which `notification_template.*` row — and which
+     * key stays authoritative for configuration (is_active, channels, audience,
+     * recipient roles); $templateKey only selects which `notification_template.*` row — and which
      * `email::*` view — renders the message. Use it when one dispatch needs copy with
      * different {tokens} than the event's default template (e.g. a plural summary of
      * several items); otherwise the default template would leak its unfilled tokens to

@@ -24,7 +24,7 @@ return new class extends Migration
             $table->foreignUuid('billing_package_id')->nullable()->references('id')->on('billing_package')
                 ->comment('FK to billing_package; NULL = applies to all plans (global row).');
             $table->string('scope')->comment("Subscription scope this row applies to: 'trial' or 'active'.");
-            $table->string('resource_key')->comment("Quota'd resource: 'unit', 'amenity_reservation', or 'visitor'.");
+            $table->string('resource_key')->comment("Quota'd resource key; must be one of PlanQuota::RESOURCES.");
             $table->integer('limit_value')->comment('-1 = unlimited; otherwise the max lifetime/live count allowed.');
         });
 

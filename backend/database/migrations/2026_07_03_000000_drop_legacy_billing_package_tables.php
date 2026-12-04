@@ -12,14 +12,14 @@ use QCH\Core\Models\BaseModel;
  * The public pricing catalog + quoter now run exclusively on the plan×module
  * matrix (plan_module_price via PlanPricingService). The legacy PricingService,
  * its billing_package_price / billing_package_module tables, the legacy
- * billing_package rows (base / base_preferential / package / amenities) and the
+ * billing_package rows (base / base_preferential) and the
  * legacy type / pricing_type columns are no longer read by anything. This drops
  * them, ordered so referencing rows/tables go before their parents.
  */
 return new class extends Migration
 {
     /** Legacy v1 module-as-package keys seeded by the removed BillingPackageSeeder. */
-    private const LEGACY_KEYS = ['base', 'base_preferential', 'package', 'amenities'];
+    private const LEGACY_KEYS = ['base', 'base_preferential'];
 
     public function up(): void
     {

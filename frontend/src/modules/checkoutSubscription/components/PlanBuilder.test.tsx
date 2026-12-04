@@ -64,7 +64,6 @@ describe('PlanBuilder — catálogo de un solo plan', () => {
 
     expect(screen.getByLabelText('Intervalo de facturación')).toBeInTheDocument()
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
-    expect(screen.queryByText(/unidad|casas|departamentos/i)).not.toBeInTheDocument()
     expect(screen.queryByText('Elige tu plan')).not.toBeInTheDocument()
     await waitFor(() => {
       expect(BillingResource.quote).toHaveBeenCalledWith({ plan_key: 'basico', interval: 'month' })

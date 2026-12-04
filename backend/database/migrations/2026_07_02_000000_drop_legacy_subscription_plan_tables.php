@@ -38,7 +38,6 @@ return new class extends Migration
             $table->string('interval')->default('month')->comment('Billing interval: month | year');
             $table->unsignedSmallInteger('interval_count')->default(1)->comment('Number of intervals between billings');
             $table->unsignedSmallInteger('trial_days')->default(0)->comment('Free-trial period in days before the first charge');
-            $table->unsignedInteger('unit_limit')->nullable()->comment('Max active units the plan allows (null = unlimited)');
             $table->json('features')->nullable()->comment('JSON array of feature strings shown on the pricing page');
             $table->unsignedSmallInteger('sort_order')->default(0)->comment('Display order on the pricing page (ascending)');
             $table->boolean('is_popular')->default(false)->comment('Highlights this plan as the recommended / popular option');

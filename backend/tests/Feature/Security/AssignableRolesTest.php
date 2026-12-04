@@ -58,15 +58,4 @@ final class AssignableRolesTest extends TestCase
     {
         $this->assertSame([], Role::assignableSlugsFor(null));
     }
-
-    public function test_condominium_roles_are_not_assignable_even_by_the_super_admin(): void
-    {
-        $superAdmin = $this->makeUserWithRole(Role::SLUG_SUPER_ADMIN);
-
-        $assignable = Role::assignableSlugsFor($superAdmin);
-
-        foreach (['president', 'treasurer', 'secretary', 'vocal', 'oversight_committee', 'security', 'operations_staff', 'resident', 'renter'] as $condoSlug) {
-            $this->assertNotContains($condoSlug, $assignable);
-        }
-    }
 }

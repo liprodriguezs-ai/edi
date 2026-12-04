@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('user', function (Blueprint $table) {
-            $table->string('city')->nullable()->comment('City of residence or location for the user.');
+            $table->string('city')->nullable()->comment('City where the user is located.');
         });
     }
 

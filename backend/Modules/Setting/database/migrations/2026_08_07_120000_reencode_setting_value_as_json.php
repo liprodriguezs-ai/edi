@@ -26,8 +26,7 @@ use Stancl\Tenancy\Database\TenantScope;
  * never trips the new `saving` guard and leaves no audit/timestamp churn.
  *
  * Plain model writes, no schema change, so the migration ->comment() column
- * rule does not apply (mirrors
- * Modules/Notification/database/migrations/2026_07_19_000001_enable_amenity_reservation_emails_on_existing_settings.php).
+ * rule does not apply.
  *
  * OUT OF SCOPE for `setting-value-native-json`'s apply: actually RUNNING
  * `php artisan migrate` anywhere. Writing this file does not mutate data —
@@ -58,8 +57,7 @@ return new class extends Migration
         // The safety argument for this migration is "skip rather than guess", so the
         // skip set MUST reach a human: a skipped row keeps its legacy bytes, and a
         // legacy type=string row decodes to null — which the read path may silently
-        // replace with a hard-coded default (see ConfigurationController::
-        // getDelinquencySettings). One summary line makes the deploy log
+        // replace with a hard-coded default). One summary line makes the deploy log
         // self-describing instead of forcing an operator to grep for warnings.
         Log::info('setting-value-native-json migration finished', [
             're_encoded' => $counts['update'],
@@ -105,7 +103,7 @@ return new class extends Migration
      * Why this is a hard abort rather than a warning. A skipped row keeps its
      * legacy bytes, and a legacy `type=string` row decodes to `null` under the new
      * cast. Two read paths then diverge, and the quiet one is the dangerous one:
-     * `getPackageSettings()` renders blank, but `getDelinquencySettings()` does
+     * one getter renders blank, but another does
      * `?->resolved_value ?? $default` — it substitutes a hard-coded default that
      * LOOKS like a saved value, and the next "Guardar" persists that default over
      * the organization's real customization. A 200 response, no error, data gone.

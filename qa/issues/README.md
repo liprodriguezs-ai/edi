@@ -41,12 +41,11 @@
 > catálogos de formularios · onboarding en bucle · fechas en horario universal ·
 > clic en filas (escritorio) · mensajes de validación en clave cruda · modales al 100% ·
 > campos en "—" · pantalla en blanco · recalificar inalcanzable · concordancia de
-> género, terminología de condominios y mensajes clínicos en inglés.
+> género y mensajes clínicos en inglés.
 >
 > **NO son defectos** (ver abajo): Inicio vacío y el catálogo de materiales/canciones.
 >
-> **Fuera de alcance de una corrección** (ver abajo): la pantalla de suscripción y las
-> categorías de notificación heredadas.
+> **Fuera de alcance de una corrección** (ver abajo): la pantalla de suscripción.
 
 
 Resultado de tres barridos independientes sobre el sistema construido: interfaz
@@ -92,8 +91,7 @@ ninguna sesión de estimulación ni ninguna visita desde la interfaz**.
 
 Ver [menores y cosméticos](08-menores-y-cosmeticos.md): claves crudas en pantalla,
 fechas en horario universal, migas de pan sin traducir, concordancia de género en
-botones, categorías de notificación heredadas del producto anterior, terminología de
-condominios que sobrevivió a la poda, un mensaje clínico en inglés y dos avisos de
+botones, un mensaje clínico en inglés y dos avisos de
 accesibilidad.
 
 ## Pendiente de revisar
@@ -118,11 +116,6 @@ solo se fue la capa HTTP, y hoy existen rutas equivalentes con otra forma
 (`tenant/{id}/billing`, `billing/plan-catalog`). Restaurarla es portar cinco endpoints
 y decidir el mapeo — trabajo con alcance propio, no un parche. Queda además una
 referencia colgada a esas rutas en el middleware de suscripción.
-
-**Las categorías de notificación heredadas siguen vivas.** Cobranza, Avisos, Accesos,
-Chat, Proyectos y Amenidades no son constantes muertas: están **referenciadas 24 veces**
-en código que sobrevivió. Quitarlas rompe esas referencias, así que es un refactor del
-módulo de Notificaciones y no un cambio de etiquetas.
 
 ## Un falso positivo, para que no se corrija de más
 

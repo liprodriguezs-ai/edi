@@ -1,6 +1,6 @@
 ---
 name: project-manual-state
-description: State of the EDI end-user manual after the condo→EDI rebrand; which pages exist, cleanup status, build quirks.
+description: State of the EDI end-user manual of EDI; which pages exist, cleanup status, build quirks.
 metadata:
   type: project
 ---
@@ -10,7 +10,7 @@ As of 2026-10-22 the manual has: `docs/index.md` (portada), `docs/agenda/citas.m
 - Registry `docsRegistry.ts` keys: `agenda`, `patient`, `screening`. Other routes fall back to `/docs`.
 - 2026-11-30: third org role **Profesional de salud** (slug `practitioner`, `seedPractitionerPermissions`): all clinical work, no admin, no deletes, no Anular/Verificar cálculo, home /agenda. Every "Quién puede usarlo" table now has 3 org-role columns; role explanation lives in citas.mdx (no Roles page yet). Role alone is not a practitioner: needs a profile in **Profesionales de Salud** (visit/agenda column). No Indicadores/reportes page exists yet (closed-tests-only counting rule from 7e4030d is undocumented until one does).
 - Roles that matter for docs: **Administrador** (everything) and **Recepción** (slug `assistant`, `roles.csv`): agenda + patient registry, no `create.visit` (can't Iniciar atención), no screening, no nutrition. Allow-list in `RolePermissionTableSeeder::seedAssistantPermissions`.
-- 2026-10-23 condo cleanup (`remove-condo-leftovers` T7): sidebar in `astro.config.mjs` now has only `Agenda` and `Expediente del paciente` (add a `group()` when a new docs dir appears); style guide §1/§6 rewritten to EDI personas (enfermera/médico, recepción, administrador del centro), EDI glossary and the example **Centro de Salud Las Palmas**; the 14 unused condo screenshots in `src/assets/docs/` were deleted. Still pending: the 7 landing bento card images (`src/assets/system/card-*.webp`, renamed to EDI names) still show the old product and need new EDI captures.
+- 2026-10-23 template cleanup: sidebar in `astro.config.mjs` now has only `Agenda` and `Expediente del paciente` (add a `group()` when a new docs dir appears); style guide §1/§6 rewritten to EDI personas (enfermera/médico, recepción, administrador del centro), EDI glossary and the example **Centro de Salud Las Palmas**; the 14 unused template screenshots in `src/assets/docs/` were deleted. Still pending: the 7 landing bento card images (`src/assets/system/card-*.webp`, renamed to EDI names) still show the old product and need new EDI captures.
 - `.claude/hooks/docs-drift-check.sh` maps Appointment→`/docs/agenda/**`, PatientRecord→`/docs/expediente/paciente`, Screening/Instrument→`/docs/expediente/prueba-edi`. It only scans `backend/`/`frontend/` when they have their own `.git`; in this flat monorepo they do not, so the hook is currently a silent no-op.
 - `pnpm build` in `landing/` may fail on `pnpm-workspace.yaml` parsing; fall back to `./node_modules/.bin/astro build`.
 - `check-docs-links.mjs` does not count same-page `#ancla` links; verify against `dist/.../index.html` ids.

@@ -178,13 +178,6 @@ final class TrialQuotaCatalogTest extends TestCase
         }
     }
 
-    public function test_condo_resources_are_no_longer_in_the_catalog(): void
-    {
-        foreach (['unit', 'amenity_reservation', 'visitor'] as $retired) {
-            $this->assertNotContains($retired, PlanQuota::RESOURCES);
-        }
-    }
-
     public function test_rerunning_the_seeder_preserves_an_operator_edited_value(): void
     {
         PlanQuota::create([

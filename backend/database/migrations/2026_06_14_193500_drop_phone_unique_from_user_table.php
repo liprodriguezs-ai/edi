@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Drop the partial unique index on user.phone.
  *
- * Phone uniqueness blocked bulk/data imports (and real residents legitimately
- * share a phone — e.g. a household landline or a billing contact). Phone stays
+ * Phone uniqueness blocked bulk/data imports (and real users legitimately
+ * share a phone — e.g. a shared clinic landline). Phone stays
  * a plain, non-unique column. Reverses 2026_06_02_102304_add_phone_unique_to_user_table.
  */
 return new class extends Migration

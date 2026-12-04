@@ -12,11 +12,11 @@ return new class extends Migration
         Schema::create('notification_event', function (Blueprint $table): void {
             $table->comment('Central catalog of all notifiable events in EDI (global, not tenant-scoped). Seeded once by CatalogSeeder; read-only for organization roles.');
             BaseModel::columns($table, false);
-            $table->string('key')->unique()->comment('Machine-readable event slug used in code (e.g. payment_due_reminder).');
+            $table->string('key')->unique()->comment('Machine-readable event slug used in code (e.g. appointment.reminder).');
             $table->string('name')->comment('Human-readable event name shown in the admin notification settings UI.');
             $table->string('description')->nullable()->comment('Optional description of when this event fires and who receives it.');
-            $table->string('category')->comment('Notification category matching NotificationCategory constants (e.g. collections, access).');
-            $table->string('audience')->comment('Primary recipient audience: resident or board.');
+            $table->string('category')->comment('Notification category matching NotificationCategory constants (e.g. appointment, follow_up).');
+            $table->string('audience')->comment('Primary recipient audience (e.g. staff = organization staff).');
             $table->boolean('supports_email')->default(true)->comment('Whether email delivery is available as a channel option for this event.');
             $table->boolean('supports_push')->default(true)->comment('Whether push notification delivery is available as a channel option for this event.');
             $table->boolean('supports_whatsapp')->default(true)->comment('Whether WhatsApp delivery is available as a channel option for this event (no-op until provider is configured).');

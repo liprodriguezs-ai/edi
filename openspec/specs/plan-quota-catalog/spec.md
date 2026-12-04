@@ -1,14 +1,13 @@
 # plan-quota-catalog Specification
 
-**Change:** `trial-usage-quotas` · **Status:** spec · **Date:** 2026-08-07 · **Revised:** 2026-10-23 (`remove-condo-leftovers`)
+**Change:** `trial-usage-quotas` · **Status:** spec · **Date:** 2026-08-07 · **Revised:** 2026-10-23
 
 ## Purpose
 
 Quota definition rows: which resource a plan may consume, per subscription scope, with `-1` meaning unlimited. Covers definition, resolution, uniqueness, and the shipped seed values. Enforcement behavior lives in `quota-enforcement`.
 
 > **Current state (2026-10-23).** The resource catalog `PlanQuota::RESOURCES` is
-> **empty**: the template's resources were removed and the data migration
-> `2026_10_22_200200_delete_condominium_quota_rows` deleted their rows. The
+> **empty**: no resource is metered yet. The
 > machinery (`plan_quota`, `tenant_quota_usage`, `QuotaService`, `PlanQuotaSeeder`)
 > stays wired for future EDI resources. The resource used in the scenarios below,
 > `screening` (Pruebas EDI applied per tenant), is **illustrative**: it is not in

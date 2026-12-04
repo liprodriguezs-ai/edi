@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
  *
  * A user's phone, when present, must be unique. Following the same pattern used for
  * user.email, this is a Postgres PARTIAL unique index that only constrains rows with
- * a non-null phone AND that are not soft-deleted — so multiple data-only residents
+ * a non-null phone AND that are not soft-deleted — so multiple data-only users
  * with a null phone can coexist, and a soft-deleted user frees its phone for reuse.
  *
  * NOTE: this only adds the uniqueness guarantee. There is NO OTP/phone login flow —

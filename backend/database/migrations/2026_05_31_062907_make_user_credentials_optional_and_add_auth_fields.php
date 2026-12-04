@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Step 1 — Auth/Onboarding:
  * - Make email NULLABLE with a POSTGRES PARTIAL unique (null emails do not conflict).
- * - Make password NULLABLE (data-only residents have no credentials).
+ * - Make password NULLABLE (data-only users have no credentials).
  * - Add auth_active boolean (only users with auth_active=true can log in).
  * - Add last_active_tenant_id uuid nullable FK → tenant (remembers the user's last organization).
  *

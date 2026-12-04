@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('email')->nullable()->after('phone')->comment('General contact email for the organization.');
             $table->string('website')->nullable()->after('email')->comment('Public website URL of the organization or company.');
             $table->string('short_name')->nullable()->after('website')->comment('Short display name shown in notifications and space-constrained UI.');
-            $table->string('tagline')->nullable()->after('short_name')->comment('Branding tagline (lema) displayed in the resident app.');
+            $table->string('tagline')->nullable()->after('short_name')->comment('Branding tagline (lema) displayed in the app.');
         });
     }
 

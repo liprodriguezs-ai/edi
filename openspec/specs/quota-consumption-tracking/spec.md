@@ -1,6 +1,6 @@
 # quota-consumption-tracking Specification
 
-**Change:** `trial-usage-quotas` · **Status:** spec · **Date:** 2026-08-07 · **Revised:** 2026-10-23 (`remove-condo-leftovers`)
+**Change:** `trial-usage-quotas` · **Status:** spec · **Date:** 2026-08-07 · **Revised:** 2026-10-23
 
 ## Purpose
 

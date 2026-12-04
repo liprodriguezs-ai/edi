@@ -20,7 +20,7 @@ use QCH\Core\Models\GlobalObserver;
  * @property string $name
  * @property string|null $description
  * @property string $category
- * @property string $audience recipient vocabulary of the catalog row (EDI events use 'board' = organization staff)
+ * @property string $audience recipient vocabulary of the catalog row (EDI events use 'staff' = organization staff)
  * @property bool $supports_email
  * @property bool $supports_push
  * @property bool $supports_whatsapp
@@ -41,25 +41,6 @@ class NotificationEvent extends CentralCatalogModel
 
     /** Notification sent to the organization administrator(s) when a module trial expires. */
     public const TRIAL_EXPIRED = '2f3a4b5c-6d7e-4f8a-9b0c-1d2e3f4a5b6c';
-
-    // ── Historical (template leftovers) ───────────────────────────────────────
-    // These events are not seeded nor emitted by EDI. The constants survive only
-    // because an already-shipped migration references them by name.
-
-    /** @deprecated Referenced only by historical migration 2026_07_19_000001; do not use. */
-    public const AMENITY_RESERVATION_CREATED = 'dd670ac6-a9ab-4f71-bb35-c865555fabf0';
-
-    /** @deprecated Referenced only by historical migration 2026_07_19_000001; do not use. */
-    public const AMENITY_RESERVATION_APPROVED = 'c7d5496e-c4fe-4858-9a77-fcc7b95081dd';
-
-    /** @deprecated Referenced only by historical migration 2026_07_19_000001; do not use. */
-    public const AMENITY_RESERVATION_PAYMENT_CONFIRMED = '20d7525e-fa8f-4687-8e07-328c5a031cf4';
-
-    /** @deprecated Referenced only by historical migration 2026_07_19_000001; do not use. */
-    public const AMENITY_RESERVATION_PAYMENT_REJECTED = '292eb906-b145-45c1-9b7a-c07fbe8adf46';
-
-    /** @deprecated Referenced only by historical migration 2026_07_19_000001; do not use. */
-    public const AMENITY_RESERVATION_SURCHARGE_ADDED = '2055aa61-bd3f-4408-9785-0fba454f8015';
 
     // ── FollowUp (edi-followup-and-referral) ──────────────────────────────────
 

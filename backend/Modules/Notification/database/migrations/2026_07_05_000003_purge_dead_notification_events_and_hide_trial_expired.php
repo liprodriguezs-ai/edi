@@ -11,7 +11,7 @@ return new class extends Migration
      * on existing databases (a fresh DB is corrected by CatalogSeeder).
      *
      * The FK notification_setting.notification_event_id is ON DELETE CASCADE, so
-     * deleting an event cascades its per-tenant settings and board-role pivots.
+     * deleting an event cascades its per-tenant settings and role pivots.
      * Runs after 2026_07_05_000002 so the is_hidden column already exists.
      */
     public function up(): void

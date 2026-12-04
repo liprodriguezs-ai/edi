@@ -53,9 +53,7 @@ Confirmed against the code (file:line verified by the advisor) unless marked oth
 - TESTS-05: untested screening presentational components (`AlternateEvaluationBlock`, `SomatometryFields`, …). Effort S; do together with plan 003's pass.
 
 **Tech debt** (the pivot residue; the new clinical code audited clean)
-- DEBT-01 (corrected during vetting): `RolePermissionTableSeeder::$commonPermissions` and `SystemTableSeeder` maps MIX live EDI entries with a dead condominium subset (tower/unit/charge/… — 0 matches in the CSVs). Prune the dead subset only; snapshot `role_has_permissions` before/after to prove identical output. Effort S.
-- DEBT-02: five zero-importer frontend utils, three with green tests measuring nothing (`targetSelector`, `buildQrCard`, `shareQr`, `currencyHelper`, `numberOrNull`) + condominium keys in `docsRegistry.ts`. Delete. Effort S.
-- DEBT-03 (needs verification): quota subsystem meters `unit/amenity_reservation/visitor` — resources EDI doesn't have — and `UnitLimitService` counts via `NullQuotaSubjectCounter` (always 0). References to `QuotaService` exist in `VisitService` and `SubscriptionStateService` — verify call-vs-comment before declaring it orphaned. Delete or re-target = product decision (see DIRECTION below). Effort M.
+- DEBT-02: five zero-importer frontend utils, three with green tests measuring nothing (`targetSelector`, `buildQrCard`, `shareQr`, `currencyHelper`, `numberOrNull`). Delete. Effort S.
 - DEBT-05: `ScreeningScoreService` is 580 lines mixing gating/orchestration/persistence, with the alternate-group lookup duplicated 3×. Extract `AlternateAdministrationGate` + shared resolver; oracle replay must stay byte-identical. Effort M, MED risk.
 - DEBT-04: two list-page conventions coexist (9 pass-through `*ListPage` wrappers vs direct pages). Pick one. Effort S, cosmetic.
 
@@ -68,7 +66,6 @@ Confirmed against the code (file:line verified by the advisor) unless marked oth
 - DX-02: git hooks never fire (`.husky/` lives under `frontend/`, `core.hooksPath` unset; `backend/package.json` uses the husky-v4 format that v9 ignores). Root husky + path-dispatched hooks + enable `@typescript-eslint/no-explicit-any` (codebase currently at 0 `any`). Effort S.
 - DX-03: `backend/.env.example` is template-era (`APP_NAME=Laravel`, sqlite, no `COMPOSE_PROJECT_NAME`, missing `LEGACY_DB_*`/`APP_FRONTEND_URL`/`CORS_ALLOWED_ORIGINS`, duplicated `RESEND_API_KEY`; a hardcoded third-party domain default sits in `config/cors.php:22`). `start.sh` warns-and-exits rather than failing silently, but onboarding is manual by construction. Rewrite the example (+ `frontend/.env.example`: 9 of 19 read vars listed, wrong API port). Effort S.
 - DOCS-01: all 73 in-app help links point at the previous product's manual (checker exits 1 today; `landing` manual is one placeholder page). Immediate: empty the registry so screens fall back to `DOCS_HOME`; wire the checker into CI; write clinical-module pages incrementally. Effort S now, L for the manual.
-- DOCS-02: the public landing ships condominium screenshots aliased as EDI features plus fictitious testimonials/logos (`landing/src/data/site.ts:8-24`, own TODO admits it) (the `landing/package.json` name was fixed to `edi-landing` on 2026-10-23; the screenshots are still pending). Pre-launch gate, not backlog decoration. Effort M.
 - DOCS-03: AGENTS.md "Deuda conocida" drifted — the `REPORT_MODEL_MAP` bullet is done (`ReportController:54-74` has 3 entries); other 4 bullets verified still true. Delete the stale bullet. Effort S.
 
 ## Direction findings (maintainer options, not defects — from the audit, evidence-cited)

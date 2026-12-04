@@ -20,13 +20,13 @@ return new class extends Migration
         Schema::create('user_profile', function (Blueprint $table) {
             BaseModel::columns($table, true); // adds id, timestamps, soft-delete, audit cols, tenant_id
             $table->uuid('user_id')->index()->comment('References user.id (no FK to avoid cross-connection issues in single-DB mode)');
-            $table->string('rfc', 13)->nullable()->comment('Mexican tax ID (RFC) of the resident; up to 13 characters');
+            $table->string('rfc', 13)->nullable()->comment('Mexican tax ID (RFC) of the user; up to 13 characters');
             $table->string('curp', 18)->nullable()->comment('Mexican CURP unique population registry code; 18 characters');
-            $table->date('birthdate')->nullable()->comment('Date of birth of the resident');
-            $table->text('address')->nullable()->comment('Personal address of the resident within or outside the organization');
+            $table->date('birthdate')->nullable()->comment('Date of birth of the user');
+            $table->text('address')->nullable()->comment('Personal address of the user');
             $table->string('emergency_contact_name')->nullable()->comment('Name of the person to contact in an emergency');
             $table->string('emergency_contact_phone', 30)->nullable()->comment('Phone number of the emergency contact');
-            $table->text('notes')->nullable()->comment('Internal notes about this resident profile (admin only)');
+            $table->text('notes')->nullable()->comment('Internal notes about this user profile (admin only)');
             $table->unique(['tenant_id', 'user_id']);
         });
     }
