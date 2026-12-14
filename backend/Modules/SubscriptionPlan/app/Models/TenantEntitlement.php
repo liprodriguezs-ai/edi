@@ -92,7 +92,7 @@ class TenantEntitlement extends BaseModel
     }
 
     /**
-     * The PLAN (billing_package: basico..premium) this module was granted under.
+     * The PLAN (billing_package, e.g. basico) this module was granted under.
      */
     public function billing_package(): BelongsTo
     {

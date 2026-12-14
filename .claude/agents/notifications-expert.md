@@ -46,8 +46,7 @@ Anything OUTSIDE this scope (the business logic that DECIDES to notify lives in 
 
 1. **A notification is an EVENT.** Every notifiable event is a row in the CENTRAL `notification_event`
    catalog (fixed UUID const, a `key`, an `audience`, `default_channels`). Every EDI event uses
-   `audience = 'board'`, which in this product means **organization staff** (the schema value is
-   inherited vocabulary — do not rename it without a schema decision).
+   `audience = 'staff'` (organization staff).
    To add a notification you add an event (const + `CatalogSeeder::seedNotificationEvents()` + per-tenant
    default in `TenantNotificationSettingSeeder`). The admin UI is data-driven — new events appear automatically.
 

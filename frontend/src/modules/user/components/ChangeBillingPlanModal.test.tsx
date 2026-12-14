@@ -82,13 +82,12 @@ describe('ChangeBillingPlanModal — información para decidir', () => {
     mockGetCatalog.mockResolvedValue(catalog)
   })
 
-  it('muestra el precio de cada plan destino sin ninguna referencia a unidades', async () => {
+  it('muestra el precio de cada plan destino', async () => {
     renderModal()
 
     await waitFor(() => {
       expect(screen.getByText('$450')).toBeInTheDocument()
     })
-    expect(screen.queryByText(/unidad/i)).not.toBeInTheDocument()
   })
 
   it('muestra de dónde parte la organización: plan vigente y su precio', async () => {

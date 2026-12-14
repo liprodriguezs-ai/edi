@@ -257,10 +257,9 @@ Cosas que se quitaron al derivar este proyecto de su plantilla y hay que reponer
 cuando exista el módulo EDI correspondiente:
 
 - **Plan único y cuotas.** Por ahora hay UN solo plan público, `basico` "Básico", a
-  10000 centavos al mes (`PlanModuleMatrixSeeder`); los demás planes están retirados
-  (`is_active=false`). El concepto de "unidades" (bandas de tamaño por organización, `UnitLimitService`,
-  `suggested_unit_*`) se eliminó. La maquinaria genérica de cuotas (`QuotaService`,
-  `PlanQuota`, `tenant_quota_usage`) sigue en pie con `PlanQuota::RESOURCES` vacío:
+  10000 centavos al mes (`PlanModuleMatrixSeeder`), y es el único del catálogo.
+  La maquinaria genérica de cuotas (`QuotaService`, `PlanQuota`,
+  `tenant_quota_usage`) sigue en pie con `PlanQuota::RESOURCES` vacío:
   cuando se defina qué se limita (tamizajes por período, pacientes), se agrega ahí.
   Un cambio de precio exige correr `billing:sync-stripe`.
 - **Destinatarios de notificaciones por rol.** El motor despacha por rol

@@ -144,7 +144,7 @@ class Tenant extends BaseTenant implements AuditableContract, TenantWithDatabase
     }
 
     /**
-     * Billing v2 plan (billing_package: basico..premium) the organization is on.
+     * Billing v2 plan (billing_package, e.g. basico) the organization is on.
      */
     public function billing_package()
     {

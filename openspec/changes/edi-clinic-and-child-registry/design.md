@@ -225,7 +225,7 @@ Practitioner dropdown requests `_with: 'user'` and renders `profile.user.name` (
 
 ## 8. Explicitly unchanged
 
-`UnitLimitService`/quota binding, `REPORT_MODEL_MAP`, notification resolvers, and every existing module. No `alter` migration touches an existing table.
+Quota binding, `REPORT_MODEL_MAP`, notification resolvers, and every existing module. No `alter` migration touches an existing table.
 
 ---
 

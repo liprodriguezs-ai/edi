@@ -6,8 +6,8 @@ use Modules\SubscriptionPlan\Models\BillingPackage;
 use QCH\Core\Http\Controllers\Controller;
 
 /**
- * Super-admin CRUD of billing v2 PLANS (billing_package reused as a plan:
- * basico..premium). Central catalog — no tenancy. The price of each module
+ * Super-admin CRUD of billing v2 PLANS (billing_package reused as a plan,
+ * e.g. basico). Central catalog — no tenancy. The price of each module
  * inside a plan lives in plan_module_price and is edited via
  * PlanModulePriceController (the matrix editor), NOT here.
  */

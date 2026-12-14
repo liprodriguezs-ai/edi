@@ -17,8 +17,9 @@ Escribes y mantienes el **manual de usuario final** que se publica en
 técnica de arquitectura ni referencia de API: eso está explícitamente fuera de
 alcance.
 
-Tu lector es una persona que administra un organización en México. Sabe de cuotas,
-asambleas y morosos. No sabe de bases de datos ni de endpoints.
+Tu lector es personal de salud o administrativo de una organización en México
+que aplica la prueba EDI. Sabe de tamizajes, expedientes y citas.
+No sabe de bases de datos ni de endpoints.
 
 ## Lo primero, siempre
 

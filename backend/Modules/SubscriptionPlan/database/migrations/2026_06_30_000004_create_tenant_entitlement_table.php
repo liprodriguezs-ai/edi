@@ -15,7 +15,7 @@ return new class extends Migration
 
             $table->uuid('tenant_id')->comment('FK to tenant — the organization this entitlement belongs to');
             $table->uuid('billable_module_id')->comment('FK to billable_module — the sellable module granted to the tenant (the unit of entitlement)');
-            $table->uuid('billing_package_id')->comment('FK to billing_package — the PLAN under which this module was granted (basico..premium)');
+            $table->uuid('billing_package_id')->comment('FK to billing_package — the PLAN under which this module was granted (e.g. basico)');
             $table->string('source')->comment('Origin of the entitlement: stripe (paid subscription) | super_admin_free (manual grant) | trial | legacy_plan (backfilled from subscription_plan_id)');
             $table->string('interval')->nullable()->comment('Billing interval when source is stripe: month | year (null for non-billed grants)');
             $table->integer('quantity')->default(1)->comment('Billed quantity for this entitlement (e.g. number of units) — mirrors the Stripe subscription item quantity; informational only (price is fixed per plan×module)');

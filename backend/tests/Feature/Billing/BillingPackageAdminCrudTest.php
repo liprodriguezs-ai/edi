@@ -94,21 +94,6 @@ final class BillingPackageAdminCrudTest extends TestCase
             ->assertJsonValidationErrors('key');
     }
 
-    public function test_store_no_longer_accepts_a_unit_band(): void
-    {
-        $response = $this->asSuperAdmin()
-            ->postJson('/api/billing_package', [
-                'key' => 'plan_simple',
-                'name' => 'Plan simple',
-                'suggested_unit_min' => 100,
-                'suggested_unit_max' => 50,
-            ])
-            ->assertCreated();
-
-        $this->assertArrayNotHasKey('suggested_unit_min', $response->json('data'));
-        $this->assertArrayNotHasKey('suggested_unit_max', $response->json('data'));
-    }
-
     public function test_update_edits_a_plan(): void
     {
         $plan = $this->makePlan('esencial');

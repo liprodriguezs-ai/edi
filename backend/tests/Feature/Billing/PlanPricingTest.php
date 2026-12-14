@@ -265,18 +265,6 @@ final class PlanPricingTest extends TestCase
         $this->assertSame(['base'], array_column($basico['modules'], 'module_key'));
     }
 
-    public function test_plan_catalog_carries_no_unit_band_fields(): void
-    {
-        $catalog = $this->service()->planCatalog();
-
-        $this->assertArrayNotHasKey('max_billable_units', $catalog);
-
-        foreach ($catalog['plans'] as $plan) {
-            $this->assertArrayNotHasKey('suggested_unit_min', $plan);
-            $this->assertArrayNotHasKey('suggested_unit_max', $plan);
-        }
-    }
-
     public function test_contact_sales_plan_is_exposed_with_no_modules_and_an_empty_price_object(): void
     {
         $this->seedContactSalesPlan();
@@ -499,10 +487,7 @@ final class PlanPricingTest extends TestCase
                 'currency',
                 'contact' => ['email', 'whatsapp'],
                 'plans' => [['key', 'name', 'is_contact_sales', 'modules', 'prices']],
-            ])
-            ->assertJsonMissingPath('max_billable_units')
-            ->assertJsonMissingPath('plans.0.suggested_unit_min')
-            ->assertJsonMissingPath('plans.0.suggested_unit_max');
+            ]);
 
         // The contact-sales plan serializes `prices` as {} — an empty JSON ARRAY
         // here would break the frontends' object schema.

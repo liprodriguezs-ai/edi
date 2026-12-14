@@ -22,7 +22,7 @@ use Stancl\Tenancy\Events\TenantCreated;
  * Shared fixtures for billing v2 (per-module + plan) tests.
  *
  * The entitlement model is: ONE tenant_entitlement PER granted billable_module,
- * carrying the PLAN (billing_package: basico..premium) it was granted under.
+ * carrying the PLAN (billing_package, e.g. basico) it was granted under.
  * recompute() derives access from billable_module.systemModules
  * (billable_module_system_module pivot).
  *

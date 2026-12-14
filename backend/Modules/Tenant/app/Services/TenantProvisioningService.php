@@ -21,8 +21,8 @@ use Modules\Tenant\Models\Tenant;
  * server-authored step (billing v2, per-module + plan).
  *
  * Access is driven by tenant_entitlement rows (SubscriptionStateService). Every
- * grant is PER billable module, carrying the PLAN (billing_package: basico..
- * premium) it was granted under. The four provision modes:
+ * grant is PER billable module, carrying the PLAN (billing_package, e.g.
+ * basico) it was granted under. The four provision modes:
  *
  *   - trial       → a base-module LOCAL, card-free trial (source=trial) lasting
  *                   config('billing.trial_days') days. This is the ONLY producer

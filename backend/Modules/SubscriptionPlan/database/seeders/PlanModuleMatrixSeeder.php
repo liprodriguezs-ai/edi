@@ -22,10 +22,6 @@ use Modules\SubscriptionPlan\Services\PlanPricingService;
  *  2. One priced plan reusing billing_package, with the base module priced for
  *     both intervals. Annual = round(monthly * 12 * 0.95) (5% annual discount).
  *
- * The plans retired from the catalog (inicial..premium, a_medida) are deactivated
- * by the 2026_10_22_200000_retire_unit_band_billing_plans migration; this seeder
- * simply stops recreating them.
- *
  * Idempotent: upsert by natural key everywhere; sync() for the module pivot.
  *
  * Amounts are integer minor units (cents). Each plan's (plan, module)

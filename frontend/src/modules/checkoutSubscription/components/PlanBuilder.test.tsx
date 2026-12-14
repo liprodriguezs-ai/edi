@@ -48,7 +48,7 @@ describe('PlanBuilder — catálogo de un solo plan', () => {
     })
   })
 
-  it('muestra el plan Básico con su precio e intervalo, sin ningún campo de unidades', async () => {
+  it('muestra el plan Básico con su precio e intervalo', async () => {
     render(
       <MemoryRouter>
         <PlanBuilder />

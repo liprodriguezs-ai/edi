@@ -73,7 +73,7 @@ class EntitlementService
     /**
      * Upsert a PER-MODULE entitlement for the tenant and (optionally) recompute its
      * access state. One entitlement row = one granted billable module ($module),
-     * carrying the plan ($plan, a billing_package: basico..premium) it was granted
+     * carrying the plan ($plan, a billing_package, e.g. basico) it was granted
      * under.
      *
      * Pass $recompute=false to defer the projection rebuild when granting several
