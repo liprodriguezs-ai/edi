@@ -76,7 +76,7 @@ final class PrivacyTest extends TestCase
                 'user_id' => $user->id,
                 'rfc' => $rfc,
                 'curp' => 'CUCU800101HDFRRN09',
-                'address' => 'Privada Encinos 12',
+                'address' => 'Av. Juárez 12',
                 'emergency_contact_name' => 'Contacto X',
                 'emergency_contact_phone' => '5512345678',
             ]);

@@ -82,7 +82,7 @@ final class AnonymizationTest extends TestCase
                 'user_id' => $user->id,
                 'rfc' => 'RERE800101AAA',
                 'curp' => 'CUCU800101HDFRRN09',
-                'address' => 'Privada Encinos 12',
+                'address' => 'Av. Juárez 12',
                 'emergency_contact_name' => 'Contacto X',
                 'emergency_contact_phone' => '5512345678',
             ]);
