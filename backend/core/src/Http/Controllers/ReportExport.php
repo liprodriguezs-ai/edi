@@ -13,7 +13,6 @@ use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
-use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ReportExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadingRow, WithHeadings, WithMapping, WithStyles
@@ -121,20 +120,6 @@ class ReportExport implements FromCollection, ShouldAutoSize, WithEvents, WithHe
         }
 
         return $generatedColData;
-    }
-
-    public function drawings()
-    {
-        $drawing = new Drawing;
-        $drawing->setName('logo');
-        $drawing->setDescription('logo-arke');
-        $drawing->setPath(public_path('logo-siarke.png'));
-        $drawing->setHeight(70);
-        $drawing->setOffsetX(0);
-        $drawing->setOffsetY(0);
-        $drawing->setCoordinates('A1');
-
-        return $drawing;
     }
 
     public function registerEvents(): array
